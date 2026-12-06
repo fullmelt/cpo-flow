@@ -1,0 +1,41 @@
+# CPO Flow
+
+Sistema interno de controle de despesas da Unicpo. Laravel 13 + Filament 5, PHP 8.3+, interface e domínio em português.
+Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Comandos
+
+- Testes: `php artisan test` (SQLite em memória; tudo tem de passar antes de commitar)
+- Estilo: `vendor/bin/pint` (o CI roda `pint --test`)
+- Servidor local: `composer dev`
+- Administrador: `php artisan cpo:criar-admin`
+- Perfis: `php artisan cpo:sincronizar-perfis` depois de mudar `app/Support/Perfis.php`
+
+## Convenções
+
+- Nomes de domínio em português: tabelas, colunas, models, enums, métodos e mensagens (`despesas`, `ativo`,
+  `definirPerfil()`). Nomes que vêm do framework ou de pacotes ficam como estão (`users`, `name`, `password`).
+- Dinheiro em centavos, `BIGINT`, nunca `float`. Datas exibidas como `d/m/Y`, fuso `America/Sao_Paulo`.
+- Telas só pelo Filament (painel `app`, na raiz do site, em `app/Providers/Filament/AppPanelProvider.php`).
+  Gere recursos com `php artisan make:filament-resource` para seguir a estrutura do Filament 5
+  (`Schemas/`, `Tables/`, `Pages/`) e depois ajuste.
+- Autorização por policy com as permissões de `App\Support\Perfis`. Nunca confie só em esconder botão.
+- Pacotes: `spatie/laravel-activitylog` está na v4 porque a v5 exige PHP 8.4. A API da v4 é `LogsActivity` +
+  `getActivitylogOptions()`; não use nomes da v5.
+- Railway: use só `.railway/railway.ts`. `railway.json` e `railway.toml` estão descontinuados.
+
+## Auditoria (regras que não podem quebrar)
+
+- Todo model de negócio novo usa `LogsActivity`, com `logOnlyDirty()` e a lista explícita de campos. Nunca registre
+  senha, tokens, segredos do 2FA ou chaves de integração. Acrescente o nome de tela do model em
+  `App\Support\DescricaoAtividade::TIPOS` (e os campos em `::CAMPOS`).
+- `AuditoriaAcesso` e `activity_log` são só de inclusão: sem tela de edição ou exclusão, sem `update`/`delete` no código.
+- Usuário não é excluído, é desativado (`ativo = false`); o middleware `App\Http\Middleware\Autenticar` encerra a sessão.
+- O IP vem de `$request->ip()`, que já considera o proxy do Railway (`bootstrap/app.php`).
+
+## Testes
+
+- Usuários de teste vêm com 2FA configurado (`User::factory()`); use `->semDoisFatores()` para o fluxo de configuração
+  e `->administrador()`, `->financeiro()`, `->consulta()` para o perfil.
+- Telas do Filament: teste com `Livewire::test(Pagina::class)` (`fillForm`, `call`, `callAction`, `assertHasFormErrors`).
+- Toda regra de permissão nova ganha um caso em `tests/Feature/Painel/AcessoAoPainelTest.php`.
