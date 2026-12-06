@@ -1,0 +1,91 @@
+<?php
+
+namespace Tests\Feature\Painel;
+
+use App\Enums\EventoAcesso;
+use App\Filament\Pages\Auth\Login;
+use App\Models\User;
+use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class AcessoAoPainelTest extends TestCase
+{
+    public function test_usuario_ativo_com_2fa_entra_no_painel(): void
+    {
+        $this->actingAs(User::factory()->consulta()->create())
+            ->get('/')
+            ->assertOk();
+    }
+
+    public function test_usuario_sem_2fa_e_levado_a_configurar(): void
+    {
+        $this->actingAs(User::factory()->consulta()->semDoisFatores()->create())
+            ->get('/')
+            ->assertRedirect('/multi-factor-authentication/set-up');
+    }
+
+    public function test_senha_certa_ainda_pede_o_codigo_do_2fa(): void
+    {
+        User::factory()->create(['email' => 'pessoa@unicpo.test']);
+
+        Livewire::test(Login::class)
+            ->fillForm(['email' => 'pessoa@unicpo.test', 'password' => 'SenhaForte12345'])
+            ->call('authenticate')
+            ->assertNoRedirect();
+
+        $this->assertGuest();
+    }
+
+    public function test_usuario_desativado_perde_a_sessao_na_hora(): void
+    {
+        $usuario = User::factory()->consulta()->create();
+
+        $this->actingAs($usuario)->get('/')->assertOk();
+
+        $usuario->update(['ativo' => false]);
+
+        $this->get('/')->assertRedirect('/login');
+        $this->assertGuest();
+        $this->assertDatabaseHas('auditoria_acessos', [
+            'user_id' => $usuario->id,
+            'evento' => EventoAcesso::SessaoEncerradaUsuarioInativo->value,
+        ]);
+    }
+
+    public function test_usuario_desativado_nao_consegue_entrar(): void
+    {
+        User::factory()->inativo()->create(['email' => 'saiu@unicpo.test']);
+
+        Livewire::test(Login::class)
+            ->fillForm(['email' => 'saiu@unicpo.test', 'password' => 'SenhaForte12345'])
+            ->call('authenticate')
+            ->assertHasFormErrors(['email']);
+
+        $this->assertGuest();
+    }
+
+    /**
+     * @return array<string, array{string, string, int}>
+     */
+    public static function rotasRestritas(): array
+    {
+        return [
+            'usuários para consulta' => ['consulta', '/usuarios', 403],
+            'usuários para financeiro' => ['financeiro', '/usuarios', 403],
+            'usuários para administrador' => ['administrador', '/usuarios', 200],
+            'acessos para financeiro' => ['financeiro', '/auditoria/acessos', 403],
+            'acessos para administrador' => ['administrador', '/auditoria/acessos', 200],
+            'ações para consulta' => ['consulta', '/auditoria/acoes', 403],
+            'ações para administrador' => ['administrador', '/auditoria/acoes', 200],
+        ];
+    }
+
+    #[DataProvider('rotasRestritas')]
+    public function test_telas_restritas_respeitam_o_perfil(string $perfil, string $rota, int $status): void
+    {
+        $this->actingAs(User::factory()->{$perfil}()->create())
+            ->get($rota)
+            ->assertStatus($status);
+    }
+}
