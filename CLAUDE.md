@@ -15,10 +15,16 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 
 - Nomes de domínio em português: tabelas, colunas, models, enums, métodos e mensagens (`despesas`, `ativo`,
   `definirPerfil()`). Nomes que vêm do framework ou de pacotes ficam como estão (`users`, `name`, `password`).
-- Dinheiro em centavos, `BIGINT`, nunca `float`. Datas exibidas como `d/m/Y`, fuso `America/Sao_Paulo`.
+- Dinheiro em centavos, `BIGINT`, nunca `float`. Na tela, use `App\Filament\Campos\CampoValor` (digita "1.234,56",
+  grava centavos) e `->money('BRL', divideBy: 100, locale: 'pt_BR')`; conversões em `App\Support\Dinheiro`.
+  Datas exibidas como `d/m/Y`, fuso `America/Sao_Paulo`.
+- Regras de negócio ficam no model (`Despesa::registrarPagamento()`, `estornarPagamento()`, `cancelar()`), que lança
+  `App\Exceptions\OperacaoInvalida`; a tela só chama e mostra a mensagem.
+- Arquivos (anexos, comprovantes) são privados, no disco padrão; links por `App\Support\Arquivos::link()`.
 - Telas só pelo Filament (painel `app`, na raiz do site, em `app/Providers/Filament/AppPanelProvider.php`).
   Gere recursos com `php artisan make:filament-resource` para seguir a estrutura do Filament 5
-  (`Schemas/`, `Tables/`, `Pages/`) e depois ajuste.
+  (`Schemas/`, `Tables/`, `Pages/`) e depois ajuste: `$slug` em português, `$modelLabel`/`$pluralModelLabel` em
+  minúsculas e o trait `App\Filament\Concerns\RotulosEmPortugues` (títulos "Centros de custo", não "Centros De Custo").
 - Autorização por policy com as permissões de `App\Support\Perfis`. Nunca confie só em esconder botão.
 - Pacotes: `spatie/laravel-activitylog` está na v4 porque a v5 exige PHP 8.4. A API da v4 é `LogsActivity` +
   `getActivitylogOptions()`; não use nomes da v5.

@@ -2,6 +2,12 @@
 
 namespace App\Support;
 
+use App\Models\Categoria;
+use App\Models\CentroCusto;
+use App\Models\ContaPagamento;
+use App\Models\Despesa;
+use App\Models\Fornecedor;
+use App\Models\Pagamento;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
@@ -19,6 +25,12 @@ final class DescricaoAtividade
      */
     public const TIPOS = [
         User::class => 'Usuário',
+        Despesa::class => 'Despesa',
+        Pagamento::class => 'Pagamento',
+        Fornecedor::class => 'Fornecedor',
+        Categoria::class => 'Categoria',
+        CentroCusto::class => 'Centro de custo',
+        ContaPagamento::class => 'Conta de pagamento',
     ];
 
     /**
@@ -31,6 +43,30 @@ final class DescricaoAtividade
         'email' => 'E-mail',
         'ativo' => 'Ativo',
         'perfil' => 'Perfil',
+        'nome' => 'Nome',
+        'documento' => 'CNPJ ou CPF',
+        'telefone' => 'Telefone',
+        'codigo' => 'Código',
+        'tipo' => 'Tipo',
+        'categoria_pai_id' => 'Categoria principal',
+        'descricao' => 'Descrição',
+        'fornecedor_id' => 'Fornecedor',
+        'categoria_id' => 'Categoria',
+        'centro_custo_id' => 'Centro de custo',
+        'valor_centavos' => 'Valor',
+        'vencimento' => 'Vencimento',
+        'competencia' => 'Competência',
+        'numero_documento' => 'Nº do documento',
+        'situacao' => 'Situação',
+        'observacoes' => 'Observações',
+        'anexos' => 'Anexos',
+        'motivo_cancelamento' => 'Motivo do cancelamento',
+        'despesa_id' => 'Despesa',
+        'pago_em' => 'Pago em',
+        'conta_pagamento_id' => 'Pago com',
+        'comprovante' => 'Comprovante',
+        'estornado_em' => 'Estornado em',
+        'motivo_estorno' => 'Motivo do estorno',
     ];
 
     /**
@@ -69,18 +105,19 @@ final class DescricaoAtividade
         foreach (array_unique([...array_keys($antes), ...array_keys($depois)]) as $campo) {
             $linhas[] = [
                 'campo' => self::CAMPOS[$campo] ?? (string) $campo,
-                'antes' => self::valor($antes[$campo] ?? null),
-                'depois' => self::valor($depois[$campo] ?? null),
+                'antes' => self::valor($campo, $antes[$campo] ?? null),
+                'depois' => self::valor($campo, $depois[$campo] ?? null),
             ];
         }
 
         return $linhas;
     }
 
-    private static function valor(mixed $valor): string
+    private static function valor(string $campo, mixed $valor): string
     {
         return match (true) {
             $valor === null => '—',
+            str_ends_with($campo, '_centavos') && is_numeric($valor) => Dinheiro::formatar((int) $valor),
             $valor === true => 'sim',
             $valor === false => 'não',
             is_scalar($valor) => (string) $valor,

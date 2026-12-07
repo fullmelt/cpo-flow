@@ -3,7 +3,13 @@
 namespace App\Providers;
 
 use App\Models\AuditoriaAcesso;
+use App\Models\Categoria;
+use App\Models\CentroCusto;
+use App\Models\ContaPagamento;
+use App\Models\Fornecedor;
 use App\Policies\AuditoriaPolicy;
+use App\Policies\CadastroPolicy;
+use Filament\Forms\Components\DatePicker;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -30,6 +36,17 @@ class AppServiceProvider extends ServiceProvider
 
         Gate::policy(AuditoriaAcesso::class, AuditoriaPolicy::class);
         Gate::policy(Activity::class, AuditoriaPolicy::class);
+
+        foreach ([Fornecedor::class, Categoria::class, CentroCusto::class, ContaPagamento::class] as $cadastro) {
+            Gate::policy($cadastro, CadastroPolicy::class);
+        }
+
+        // Uploads em andamento ficam no disco local do servidor; só o arquivo final vai para o
+        // bucket. Assim o navegador não precisa enviar direto ao bucket (o que exigiria CORS lá).
+        config(['livewire.temporary_file_upload.disk' => config('livewire.temporary_file_upload.disk') ?? 'local']);
+
+        // O seletor nativo segue o idioma do sistema operacional (mm/dd/aaaa em muitos computadores).
+        DatePicker::configureUsing(fn (DatePicker $campo) => $campo->native(false)->displayFormat('d/m/Y'));
 
         Password::defaults(function () {
             $regra = Password::min(12)->letters()->numbers();

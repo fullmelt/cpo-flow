@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Filament\Resources\Despesas\Pages;
+
+use App\Enums\SituacaoDespesa;
+use App\Filament\Resources\Despesas\DespesaResource;
+use App\Models\Despesa;
+use Filament\Actions\CreateAction;
+use Filament\Resources\Pages\ListRecords;
+use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Database\Eloquent\Builder;
+
+class ListDespesas extends ListRecords
+{
+    protected static string $resource = DespesaResource::class;
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            CreateAction::make()->label('Nova despesa'),
+        ];
+    }
+
+    public function getTabs(): array
+    {
+        return [
+            'em_aberto' => Tab::make('Em aberto')
+                ->modifyQueryUsing(fn (Builder $query) => $query->emAberto()),
+            'atrasadas' => Tab::make('Atrasadas')
+                ->modifyQueryUsing(fn (Builder $query) => $query->atrasadas())
+                ->badge(fn (): ?int => Despesa::query()->atrasadas()->count() ?: null)
+                ->badgeColor('danger'),
+            'aguardando_valor' => Tab::make('Aguardando valor')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('situacao', SituacaoDespesa::AguardandoValor))
+                ->badge(fn (): ?int => Despesa::query()->where('situacao', SituacaoDespesa::AguardandoValor)->count() ?: null)
+                ->badgeColor('warning'),
+            'pagas' => Tab::make('Pagas')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('situacao', SituacaoDespesa::Paga)),
+            'canceladas' => Tab::make('Canceladas')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('situacao', SituacaoDespesa::Cancelada)),
+            'todas' => Tab::make('Todas'),
+        ];
+    }
+}

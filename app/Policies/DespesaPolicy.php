@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Policies;
+
+use App\Enums\SituacaoDespesa;
+use App\Models\Despesa;
+use App\Models\User;
+
+/**
+ * Despesa paga ou cancelada não se edita: para mexer numa despesa paga,
+ * estorne o pagamento antes. Ninguém exclui despesa; cancela, com motivo.
+ */
+class DespesaPolicy
+{
+    public function viewAny(User $usuario): bool
+    {
+        return $usuario->can('despesas.ver');
+    }
+
+    public function view(User $usuario, Despesa $despesa): bool
+    {
+        return $usuario->can('despesas.ver');
+    }
+
+    public function create(User $usuario): bool
+    {
+        return $usuario->can('despesas.editar');
+    }
+
+    public function update(User $usuario, Despesa $despesa): bool
+    {
+        return $usuario->can('despesas.editar') && ! $despesa->situacao->encerrada();
+    }
+
+    public function cancelar(User $usuario, Despesa $despesa): bool
+    {
+        return $usuario->can('despesas.editar') && ! $despesa->situacao->encerrada();
+    }
+
+    public function registrarPagamento(User $usuario, Despesa $despesa): bool
+    {
+        return $usuario->can('pagamentos.registrar') && $despesa->situacao === SituacaoDespesa::APagar;
+    }
+
+    public function estornarPagamento(User $usuario, Despesa $despesa): bool
+    {
+        return $usuario->can('pagamentos.registrar') && $despesa->situacao === SituacaoDespesa::Paga;
+    }
+
+    public function delete(User $usuario, Despesa $despesa): bool
+    {
+        return false;
+    }
+
+    public function deleteAny(User $usuario): bool
+    {
+        return false;
+    }
+}

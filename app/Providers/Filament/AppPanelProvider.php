@@ -62,6 +62,8 @@ class AppPanelProvider extends PanelProvider
                 AccountWidget::class,
             ])
             ->navigationGroups([
+                'Financeiro',
+                'Cadastros',
                 'Administração',
             ])
             ->middleware([
