@@ -10,7 +10,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Fase | Conteúdo | Situação |
 | --- | --- | --- |
 | 1. Base | Login com 2FA, perfis, usuários, auditoria, temas, Railway, CI | Feita |
-| 2. Cadastros e despesas | Fornecedores, categorias, centros de custo, despesas, pagamentos, anexos | A fazer |
+| 2. Cadastros e despesas | Fornecedores, categorias, centros de custo, despesas, pagamentos, anexos | Feita |
 | 3. Recorrências e integrações | Séries recorrentes, conectores (CloudTalk primeiro), importação de planilha | A fazer |
 | 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | A fazer |
 
@@ -49,6 +49,17 @@ vendor/bin/pint
 ```
 
 O GitHub Actions (`.github/workflows/testes.yml`) roda os dois em todo push para `main` e `develop` e em todo pull request.
+
+## Despesas
+
+- **Situação**: *aguardando valor* (lançada sem valor, comum em contas variáveis), *a pagar*, *paga* e *cancelada*.
+  *Atrasada* é uma despesa a pagar com vencimento passado; não é gravada, é calculada.
+- **Pagamento**: data, valor pago (pode diferir do valor da despesa por juros ou desconto), conta usada e comprovante
+  (obrigatório). Um pagamento errado é **estornado** com motivo: fica no histórico e a despesa volta para *a pagar*.
+- **Cancelamento** pede motivo. Despesa paga não se cancela nem se edita: estorne antes.
+- Nada se exclui. Fornecedores, categorias, centros de custo e contas de pagamento são desativados quando saem de uso.
+- Categorias têm dois níveis (categoria e subcategoria); filtrar por uma categoria traz também as subcategorias.
+- Anexos e comprovantes ficam privados no bucket e abrem por link temporário (30 minutos).
 
 ## Perfis
 

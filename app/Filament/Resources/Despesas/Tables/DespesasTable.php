@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Filament\Resources\Despesas\Tables;
+
+use App\Enums\SituacaoDespesa;
+use App\Filament\Filtros\Periodo;
+use App\Filament\Resources\Despesas\Actions\CancelarDespesaAction;
+use App\Filament\Resources\Despesas\Actions\RegistrarPagamentoAction;
+use App\Filament\Resources\Despesas\DespesaResource;
+use App\Models\Categoria;
+use App\Models\Despesa;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\Summarizers\Sum;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+class DespesasTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['fornecedor', 'categoria.pai']))
+            ->defaultSort('vencimento')
+            ->striped()
+            ->columns([
+                TextColumn::make('vencimento')
+                    ->label('Vencimento')
+                    ->date('d/m/Y')
+                    ->sortable(),
+                TextColumn::make('descricao')
+                    ->label('Descrição')
+                    ->description(fn (Despesa $record): ?string => $record->fornecedor?->nome)
+                    ->searchable(['descricao', 'numero_documento'])
+                    ->wrap(),
+                TextColumn::make('fornecedor.nome')
+                    ->label('Fornecedor')
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('categoria.nome')
+                    ->label('Categoria')
+                    ->formatStateUsing(fn (Despesa $record): string => $record->categoria->nomeCompleto()),
+                TextColumn::make('competencia')
+                    ->label('Competência')
+                    ->date('m/Y')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('numero_documento')
+                    ->label('Nº do documento')
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('valor_centavos')
+                    ->label('Valor')
+                    ->money('BRL', divideBy: 100, locale: 'pt_BR')
+                    ->placeholder('A definir')
+                    ->alignEnd()
+                    ->sortable()
+                    ->summarize(Sum::make()->label('Total')->money('BRL', divideBy: 100, locale: 'pt_BR')),
+                TextColumn::make('situacao')
+                    ->label('Situação')
+                    ->badge()
+                    ->formatStateUsing(fn (Despesa $record): string => $record->exibicaoSituacao()['rotulo'])
+                    ->color(fn (Despesa $record): string => $record->exibicaoSituacao()['cor']),
+            ])
+            ->filters([
+                SelectFilter::make('situacao')
+                    ->label('Situação')
+                    ->options(SituacaoDespesa::opcoes())
+                    ->multiple(),
+                SelectFilter::make('fornecedor')
+                    ->label('Fornecedor')
+                    ->relationship('fornecedor', 'nome')
+                    ->searchable()
+                    ->preload()
+                    ->multiple(),
+                SelectFilter::make('categoria')
+                    ->label('Categoria')
+                    ->options(fn (): array => Categoria::opcoesParaSelecao())
+                    // Escolher uma categoria principal traz também as subcategorias dela.
+                    ->query(fn (Builder $query, array $data): Builder => $query->when(
+                        $data['value'] ?? null,
+                        fn (Builder $q, $id) => $q->whereHas(
+                            'categoria',
+                            fn (Builder $c) => $c->where('id', $id)->orWhere('categoria_pai_id', $id),
+                        ),
+                    ))
+                    ->searchable(),
+                SelectFilter::make('centro_custo')
+                    ->label('Centro de custo')
+                    ->relationship('centroCusto', 'nome')
+                    ->searchable()
+                    ->preload(),
+                Periodo::make('vencimento', 'periodo_vencimento', 'Vencimento'),
+                Periodo::make('competencia', 'periodo_competencia', 'Competência'),
+            ])
+            ->filtersFormColumns(2)
+            ->recordUrl(fn (Despesa $record): string => DespesaResource::getUrl('view', ['record' => $record]))
+            ->recordActions([
+                RegistrarPagamentoAction::make()->iconButton()->tooltip('Registrar pagamento'),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    CancelarDespesaAction::make(),
+                ]),
+            ]);
+    }
+}

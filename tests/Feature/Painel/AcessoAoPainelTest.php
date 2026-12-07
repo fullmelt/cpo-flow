@@ -78,6 +78,13 @@ class AcessoAoPainelTest extends TestCase
             'acessos para administrador' => ['administrador', '/auditoria/acessos', 200],
             'ações para consulta' => ['consulta', '/auditoria/acoes', 403],
             'ações para administrador' => ['administrador', '/auditoria/acoes', 200],
+            'despesas para consulta' => ['consulta', '/despesas', 200],
+            'nova despesa para consulta' => ['consulta', '/despesas/nova', 403],
+            'nova despesa para financeiro' => ['financeiro', '/despesas/nova', 200],
+            'fornecedores para consulta' => ['consulta', '/fornecedores', 200],
+            'categorias para financeiro' => ['financeiro', '/categorias', 200],
+            'centros de custo para administrador' => ['administrador', '/centros-de-custo', 200],
+            'contas de pagamento para consulta' => ['consulta', '/contas-de-pagamento', 200],
         ];
     }
 
