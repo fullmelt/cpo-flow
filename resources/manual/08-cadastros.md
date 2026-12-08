@@ -1,0 +1,57 @@
+# Cadastros
+
+Os cadastros ficam no menu **Cadastros**: fornecedores, categorias, centros de custo e contas de pagamento. Todos os
+perfis consultam; Administrador e Financeiro criam e editam.
+
+As quatro telas funcionam do mesmo jeito: a lista com busca e filtro, o botão de criar no alto (**Criar fornecedor**,
+**Criar categoria**…) e **Editar** em cada linha. A criação e a edição abrem numa janela, sem sair da lista.
+
+> **Nenhum cadastro é excluído.** O que não se usa mais é **desativado**: some das listas de escolha das despesas novas,
+> mas continua nas despesas antigas e nos relatórios.
+
+## Fornecedores
+
+Quem cobra as despesas.
+
+![Lista de fornecedores](/ajuda/fornecedores.jpg)
+
+Campos: **Nome** (obrigatório), **CNPJ ou CPF**, **E-mail**, **Telefone**, **Observações** e **Ativo**.
+
+![Cadastro de fornecedor](/ajuda/fornecedor-form.jpg)
+
+> **Cadastre o CNPJ.** É pelo CNPJ que o sistema reconhece o fornecedor nas faturas que chegam pelo Drive. Fornecedor
+> sem CNPJ faz a fatura ir para conferência.
+
+Fornecedores cadastrados automaticamente a partir de uma fatura trazem nas observações "Cadastrado automaticamente a
+partir da fatura…". Vale conferir e completar os dados.
+
+## Categorias
+
+Classificam as despesas para o painel e os relatórios (aluguel, telefonia, software…). Há dois níveis: a categoria
+principal e as subcategorias dentro dela. Na lista, uma subcategoria aparece como "Telefonia › Linhas móveis", logo
+abaixo da categoria principal.
+
+![Lista de categorias](/ajuda/categorias.jpg)
+
+Campos: **Nome**, **Dentro de** (em branco para uma categoria principal; escolha a principal para criar uma
+subcategoria) e **Ativa**.
+
+![Cadastro de subcategoria](/ajuda/categoria-form.jpg)
+
+No painel, o gasto das subcategorias soma na categoria principal. No filtro da lista de despesas, escolher a principal
+traz também as subcategorias.
+
+## Centros de custo
+
+As áreas da empresa que arcam com as despesas (Administrativo, Comercial, Operação…). Campos: **Código** (opcional e
+único, como "ADM"), **Nome** e **Ativo**. Nas outras telas o centro aparece como "ADM · Administrativo".
+
+![Lista de centros de custo](/ajuda/centros-de-custo.jpg)
+
+## Contas de pagamento
+
+As contas e cartões usados para pagar. Aparecem no campo **Pago com** do registro de pagamento. Campos: **Nome** (por
+exemplo "Itaú conta corrente"), **Tipo** (**Conta bancária**, **Cartão de crédito**, **Caixa (dinheiro)** ou **Outro**),
+**Observações** e **Ativa**.
+
+![Lista de contas de pagamento](/ajuda/contas-de-pagamento.jpg)

@@ -5,14 +5,15 @@ namespace App\Filament\Concerns;
 use Illuminate\Support\Str;
 
 /**
- * O Filament põe cada palavra do rótulo em maiúscula ("Centros De Custo").
- * Em português só a primeira: "Centros de custo", "Criar despesa".
+ * O Filament põe cada palavra do rótulo em maiúscula ("Centros De Custo", "Criar Despesa").
+ * Em português o plural, que aparece sozinho como título, leva maiúscula só na primeira palavra
+ * ("Centros de custo"); o singular aparece no meio da frase e fica em minúsculas ("Criar despesa").
  */
 trait RotulosEmPortugues
 {
     public static function getTitleCaseModelLabel(): string
     {
-        return Str::ucfirst(static::getModelLabel());
+        return static::getModelLabel();
     }
 
     public static function getTitleCasePluralModelLabel(): string

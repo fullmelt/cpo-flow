@@ -7,7 +7,8 @@ import { createRequire } from 'node:module';
 // Playwright fica fora do package.json (só serve para gerar o manual): vale a instalação global ou NODE_PATH.
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const [base, saida] = process.argv.slice(2);
+// O terceiro argumento, opcional, filtra as capturas pelo título (expressão regular) e pula o PDF.
+const [base, saida, filtro] = process.argv.slice(2);
 const SENHA = 'Demonstracao2026!';
 const SEGREDO = 'JBSWY3DPEHPK3PXP';
 mkdirSync(saida, { recursive: true });
@@ -56,6 +57,8 @@ async function foto(nome, alvo = null, opcoes = {}) {
 async function modal(nome) {
     await pagina.locator('.fi-modal-window').last().waitFor({ state: 'visible' });
     await pagina.waitForTimeout(500);
+    // Tira o foco do primeiro campo, que senão sai selecionado na foto.
+    await pagina.evaluate(() => document.activeElement?.blur());
     await foto(nome, '.fi-modal-window >> visible=true');
     await pagina.keyboard.press('Escape');
     await pagina.waitForTimeout(400);
@@ -66,34 +69,56 @@ async function botao(texto) {
     await pronto();
 }
 
+let usuarioAtual = null;
+let ultimaJanela = null;
+
 async function entrar(email, comCodigo = true) {
+    await sair();
     await ir('/login');
     await pagina.fill('input[type=email]', email);
     await pagina.fill('input[type=password]', SENHA);
     await pagina.locator('input[type=password]').press('Enter');
     await pronto();
     if (!comCodigo) return;
-    // Um código só vale uma vez: espera a próxima janela de 30 s se estiver no fim desta.
-    if (Date.now() % 30000 > 25000) await pagina.waitForTimeout(30000 - (Date.now() % 30000) + 500);
+    // Todos os usuários de demonstração têm o mesmo segredo e um código só vale uma vez: cada login usa uma
+    // janela de 30 s nova, e não começa no fim de uma janela.
+    while (Math.floor(Date.now() / 30000) === ultimaJanela || Date.now() % 30000 > 25000) {
+        await pagina.waitForTimeout(30000 - (Date.now() % 30000) + 500);
+    }
+    ultimaJanela = Math.floor(Date.now() / 30000);
     const campo = pagina.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first();
     await campo.fill(codigo(SEGREDO));
     await campo.press('Enter');
     await pagina.waitForURL((url) => !url.pathname.includes('login'), { timeout: 20000 });
     await pronto();
+    usuarioAtual = email;
+}
+
+// Entra com o usuário só se ainda não estiver com ele: cada captura pode rodar sozinha (filtro).
+async function como(email) {
+    if (usuarioAtual !== email) await entrar(email);
 }
 
 async function sair() {
     await contexto.clearCookies();
+    usuarioAtual = null;
 }
 
 const capturas = (await import('./capturas.mjs')).default;
 
 for (const [titulo, passos] of capturas) {
+    if (filtro && !new RegExp(filtro, 'i').test(titulo)) continue;
     console.log(titulo);
-    await passos({ pagina, ir, foto, modal, botao, entrar, sair, pronto, codigo: () => codigo(SEGREDO) });
+    await passos({ pagina, ir, foto, modal, botao, entrar, como, sair, pronto, codigo: (segredo = SEGREDO) => codigo(segredo) });
+}
+
+if (filtro) {
+    await navegador.close();
+    process.exit(0);
 }
 
 // PDF com todos os capítulos, já com as capturas novas.
+await como('ana@unicpo.test');
 await ir('/manual/completo');
 await pagina.emulateMedia({ media: 'print' });
 await pagina.pdf({ path: `${saida}/manual-cpo-flow.pdf`, format: 'A4', printBackground: true });

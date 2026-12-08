@@ -11,7 +11,7 @@
         .dark .cpo-manual-indice a:hover { background: rgb(255 255 255 / .05); color: #fff; }
         .dark .cpo-manual-indice a[aria-current="page"] { background: rgb(255 255 255 / .05); color: var(--primary-400); }
         .cpo-manual-texto { max-width: 52rem; }
-        .cpo-manual-texto img { border: 1px solid var(--gray-200); border-radius: .75rem; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+        .cpo-manual-texto img { max-width: 100%; height: auto; border: 1px solid var(--gray-200); border-radius: .75rem; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
         .dark .cpo-manual-texto img { border-color: rgb(255 255 255 / .1); }
         .cpo-manual-texto blockquote { border-inline-start: 4px solid var(--primary-500); background: var(--primary-50); padding: .75rem 1rem; border-radius: .5rem; font-style: normal; }
         .dark .cpo-manual-texto blockquote { background: rgb(255 255 255 / .04); }

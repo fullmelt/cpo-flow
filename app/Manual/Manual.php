@@ -49,11 +49,15 @@ final class Manual
      */
     public static function html(string $markdown): string
     {
-        return Str::markdown($markdown, [
+        $html = Str::markdown($markdown, [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,
             'heading_permalink' => [],
         ]);
+
+        // As capturas são tiradas com o dobro de pixels: com srcset 2x elas aparecem no tamanho da tela de verdade
+        // (uma janela pequena fica pequena) e continuam nítidas.
+        return preg_replace('#<img src="(/ajuda/[\w.-]+\.jpg)"#', '<img src="$1" srcset="$1 2x" loading="lazy"', $html);
     }
 
     public static function temPdf(): bool

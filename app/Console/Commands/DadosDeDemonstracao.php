@@ -4,13 +4,16 @@ namespace App\Console\Commands;
 
 use App\Enums\TipoContaPagamento;
 use App\Enums\TipoValorRecorrencia;
+use App\Exceptions\OperacaoInvalida;
 use App\Faturas\LeituraDeFatura;
+use App\Integracoes\ImportadorDeValor;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
 use App\Models\ContaPagamento;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Fornecedor;
+use App\Models\Integracao;
 use App\Models\Recorrencia;
 use App\Models\User;
 use App\Support\Arquivos;
@@ -20,8 +23,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Dados fictícios para as capturas de tela do manual (scripts/manual/capturar.mjs).
@@ -106,16 +111,7 @@ class DadosDeDemonstracao extends Command
             }
         }
 
-        // Situações que o manual mostra: aguardando valor, cancelada e um pagamento estornado.
-        $agora = $hoje->startOfMonth();
-        Despesa::create([
-            'descricao' => 'Ligações CloudTalk ('.$agora->format('m/Y').')',
-            'fornecedor_id' => $fornecedores['software']->id,
-            'categoria_id' => $categorias['Telefonia']->id,
-            'centro_custo_id' => $centros['COM']->id,
-            'vencimento' => $agora->addMonth()->day(10),
-            'competencia' => $agora,
-        ]);
+        // Situações que o manual mostra: cancelada, atrasada e um pagamento estornado.
         $cancelada = Despesa::create([
             'descricao' => 'Evento de lançamento',
             'fornecedor_id' => $fornecedores['agencia']->id,
@@ -147,6 +143,7 @@ class DadosDeDemonstracao extends Command
         $estornada->estornarPagamento('Pagamento lançado na despesa errada.');
 
         $this->recorrencias($fornecedores, $categorias, $centros);
+        $this->importacoesCloudTalk($hoje);
 
         // Conta variável do mês passado esperando a fatura: a fatura da Nuvem Telecom é lançada sozinha nela.
         Despesa::create([
@@ -280,9 +277,72 @@ class DadosDeDemonstracao extends Command
             'integracao' => 'cloudtalk',
             'dia_vencimento' => 10,
             'meses_apos_competencia' => 1,
-            'inicio' => $inicio,
+            'inicio' => $inicio->subMonths(3),
             'ativa' => true,
         ]);
+
+        // Como ao salvar na tela: cada recorrência gera as despesas até o mês seguinte.
+        Recorrencia::query()->each(fn (Recorrencia $recorrencia) => $recorrencia->gerarDespesas());
+    }
+
+    /**
+     * CloudTalk com credenciais fictícias e duas importações: uma que deu certo e uma recusada, para a aba
+     * Importações da despesa. As respostas do CloudTalk e do Banco Central são simuladas: nada sai da máquina.
+     */
+    private function importacoesCloudTalk(CarbonImmutable $hoje): void
+    {
+        $integracao = Integracao::para('cloudtalk');
+        $integracao->atualizarCredenciais(['api_key_id' => 'demonstracao', 'api_key_secret' => 'demonstracao']);
+        $integracao->fill([
+            'ativa' => true,
+            'configuracao' => ['moeda' => 'USD', 'licencas_centavos' => 15_000, 'acrescimo_percentual' => '4.38'],
+        ])->save();
+
+        $despesas = Recorrencia::where('integracao', 'cloudtalk')->sole()
+            ->despesas()->with('recorrencia')->where('competencia', '<', $hoje->startOfMonth())->orderBy('competencia')->get();
+        $ultimoDiaUtil = $despesas->first()->competencia->toImmutable()->endOfMonth();
+        while ($ultimoDiaUtil->isWeekend()) {
+            $ultimoDiaUtil = $ultimoDiaUtil->subDay();
+        }
+        $ligacoes = array_map(fn (int $i) => ['BillingCall' => ['price' => sprintf('0.%06d', 18_000 + ($i * 7_919) % 60_000)]], range(1, 412));
+
+        // Cada tentativa recebe a resposta de $resposta: 'ok' devolve as ligações, 'recusa' devolve 401.
+        $resposta = 'ok';
+        Http::fake([
+            'my.cloudtalk.io/*' => function () use (&$resposta, $ligacoes) {
+                return $resposta === 'ok'
+                    ? Http::response(['responseData' => ['itemsCount' => 412, 'pageCount' => 1, 'pageNumber' => 1, 'data' => $ligacoes]])
+                    : Http::response(['error' => 'Unauthorized'], 401);
+            },
+            'olinda.bcb.gov.br/*' => Http::response(['value' => [[
+                'cotacaoVenda' => 5.4987,
+                'dataHoraCotacao' => $ultimoDiaUtil->format('Y-m-d').' 13:05:00.000',
+                'tipoBoletim' => 'Fechamento PTAX',
+            ]]]),
+        ]);
+
+        // Mês retrasado: a importação automática é recusada, depois dá certo e a despesa é paga.
+        // Mês passado: recusada, e a despesa continua aguardando valor (com o botão "Importar valor").
+        [$retrasado, $passado] = $despesas->all();
+        $tentativas = [
+            [$retrasado, 'recusa', $retrasado->competencia->toImmutable()->addMonth()->setTime(6, 0)],
+            [$retrasado, 'ok', $retrasado->competencia->toImmutable()->addMonth()->addDay()->setTime(6, 0)],
+            [$passado, 'recusa', $hoje->setTime(6, 0)],
+        ];
+
+        foreach ($tentativas as [$despesa, $resultado, $quando]) {
+            $resposta = $resultado;
+            Carbon::setTestNow($quando);
+            try {
+                app(ImportadorDeValor::class)->importar($despesa->fresh(['recorrencia']));
+            } catch (OperacaoInvalida) {
+                // A recusa fica registrada na aba Importações, que é o que o manual mostra.
+            }
+        }
+        Carbon::setTestNow();
+
+        $retrasado->refresh();
+        $this->pagar($retrasado, ContaPagamento::where('nome', 'Cartão corporativo')->sole(), $retrasado->vencimento->toImmutable());
     }
 
     private function faturas(CarbonImmutable $hoje): void

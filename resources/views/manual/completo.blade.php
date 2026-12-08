@@ -11,7 +11,7 @@
         .capa p { color: #4b5563; font-size: 13pt; }
         h2 { color: #0A5A7D; font-size: 14pt; margin: 1.5rem 0 .5rem; page-break-after: avoid; }
         h3 { font-size: 12pt; margin: 1.25rem 0 .25rem; page-break-after: avoid; }
-        img { max-width: 100%; border: 1px solid #d1d5db; border-radius: 6px; margin: .5rem 0; page-break-inside: avoid; }
+        img { max-width: 100%; height: auto; border: 1px solid #d1d5db; border-radius: 6px; margin: .5rem 0; page-break-inside: avoid; }
         table { border-collapse: collapse; width: 100%; font-size: 10pt; page-break-inside: avoid; }
         th, td { border: 1px solid #d1d5db; padding: 4px 8px; text-align: left; vertical-align: top; }
         th { background: #EEF8FD; }

@@ -14,7 +14,11 @@ class ManualTest extends TestCase
     {
         $capitulos = Manual::capitulos();
 
-        $this->assertNotEmpty($capitulos);
+        // Cada tela do sistema tem o seu capítulo; um recurso novo ganha capítulo (ou seção) e captura.
+        foreach (['visao-geral', 'primeiro-acesso', 'painel', 'despesas', 'pagamentos', 'recorrencias', 'faturas',
+            'cadastros', 'usuarios', 'integracoes', 'auditoria', 'rotinas-automaticas', 'duvidas-frequentes'] as $slug) {
+            $this->assertTrue($capitulos->has($slug), "falta o capítulo {$slug}");
+        }
 
         foreach ($capitulos as $slug => $capitulo) {
             $this->assertStringStartsWith('# ', $capitulo['markdown'], "{$slug} começa pelo título");
@@ -24,6 +28,20 @@ class ManualTest extends TestCase
                 $this->assertFileExists(public_path($imagem), "{$slug} cita {$imagem}");
             }
         }
+
+        // E nenhuma captura sobra sem capítulo (sobra de tela que mudou de nome ou saiu do manual).
+        $citadas = $capitulos->pluck('markdown')->implode("\n");
+        foreach (glob(public_path('ajuda/*.jpg')) as $arquivo) {
+            $this->assertStringContainsString('/ajuda/'.basename($arquivo), $citadas, basename($arquivo).' não é citada');
+        }
+    }
+
+    public function test_capturas_aparecem_no_tamanho_real(): void
+    {
+        $html = Manual::html('![Painel](/ajuda/painel.jpg)');
+
+        $this->assertStringContainsString('srcset="/ajuda/painel.jpg 2x"', $html);
+        $this->assertStringContainsString('alt="Painel"', $html);
     }
 
     public function test_qualquer_perfil_le_o_manual_e_navega_pelos_capitulos(): void

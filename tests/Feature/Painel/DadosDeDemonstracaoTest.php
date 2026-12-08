@@ -3,8 +3,10 @@
 namespace Tests\Feature\Painel;
 
 use App\Enums\SituacaoFatura;
+use App\Enums\SituacaoImportacao;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
+use App\Models\Importacao;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -29,6 +31,10 @@ class DadosDeDemonstracaoTest extends TestCase
         $this->assertGreaterThan(90, Despesa::count());
         $this->assertSame(1, FaturaRecebida::where('situacao', SituacaoFatura::Lancada)->count());
         $this->assertSame(3, FaturaRecebida::where('situacao', SituacaoFatura::ParaConferir)->count());
+        $this->assertSame(
+            [SituacaoImportacao::Falha, SituacaoImportacao::Sucesso, SituacaoImportacao::Falha],
+            Importacao::orderBy('id')->pluck('situacao')->all(),
+        );
 
         // Rodar de novo no mesmo banco não duplica.
         $this->artisan('cpo:demonstracao')->assertFailed();

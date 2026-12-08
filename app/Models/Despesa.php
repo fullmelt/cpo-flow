@@ -90,6 +90,14 @@ class Despesa extends Model
             // Competência é sempre o primeiro dia do mês.
             $despesa->competencia = Carbon::parse($despesa->competencia ?? $despesa->vencimento)->startOfMonth();
 
+            // O campo de anexos da tela devolve [] quando está vazio: grava null, para a trilha não registrar
+            // "Anexos: — → []" em toda edição de despesa sem anexo.
+            foreach (['anexos', 'nomes_anexos'] as $campo) {
+                if ($despesa->{$campo} === []) {
+                    $despesa->{$campo} = null;
+                }
+            }
+
             if ($despesa->situacao?->encerrada()) {
                 return;
             }
