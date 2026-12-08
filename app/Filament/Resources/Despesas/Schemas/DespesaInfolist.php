@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Despesas\Schemas;
 
+use App\Filament\Resources\Recorrencias\RecorrenciaResource;
 use App\Models\Despesa;
 use App\Support\Arquivos;
 use App\Support\Dinheiro;
@@ -49,6 +50,13 @@ class DespesaInfolist
                         TextEntry::make('competencia')
                             ->label('Competência')
                             ->date('m/Y'),
+                        TextEntry::make('recorrencia.descricao')
+                            ->label('Recorrência')
+                            ->url(fn (Despesa $record): ?string => $record->recorrencia_id
+                                ? RecorrenciaResource::getUrl('edit', ['record' => $record->recorrencia_id])
+                                : null)
+                            ->color('primary')
+                            ->placeholder('Lançada avulsa'),
                         TextEntry::make('numero_documento')
                             ->label('Nº do documento')
                             ->placeholder('—'),

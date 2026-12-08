@@ -29,6 +29,10 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Autorização por policy com as permissões de `App\Support\Perfis`. Nunca confie só em esconder botão.
 - Pacotes: `spatie/laravel-activitylog` está na v4 porque a v5 exige PHP 8.4. A API da v4 é `LogsActivity` +
   `getActivitylogOptions()`; não use nomes da v5.
+- Integrações: cada sistema de terceiros é um `App\Integracoes\Conector` registrado em `Conectores::LISTA`. O conector
+  só apura o valor na moeda de origem; conversão (`Cambio\BancoCentral`) e gravação ficam no `ImportadorDeValor`.
+  Chamadas HTTP pelo `Http` do Laravel, para os testes usarem `Http::fake()`; nunca faça chamada real em teste.
+  Credenciais vão em `integracoes.credenciais` (criptografadas) e nunca em log, auditoria ou mensagem de erro.
 - Railway: use só `.railway/railway.ts`. `railway.json` e `railway.toml` estão descontinuados.
 
 ## Auditoria (regras que não podem quebrar)

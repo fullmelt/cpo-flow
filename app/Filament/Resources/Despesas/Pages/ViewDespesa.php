@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Despesas\Pages;
 
 use App\Filament\Resources\Despesas\Actions\CancelarDespesaAction;
 use App\Filament\Resources\Despesas\Actions\EstornarPagamentoAction;
+use App\Filament\Resources\Despesas\Actions\ImportarValorAction;
 use App\Filament\Resources\Despesas\Actions\RegistrarPagamentoAction;
 use App\Filament\Resources\Despesas\DespesaResource;
 use Filament\Actions\ActionGroup;
@@ -22,6 +23,7 @@ class ViewDespesa extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            ImportarValorAction::make(),
             RegistrarPagamentoAction::make(),
             EditAction::make(),
             ActionGroup::make([

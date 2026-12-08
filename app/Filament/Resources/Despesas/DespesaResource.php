@@ -7,6 +7,7 @@ use App\Filament\Resources\Despesas\Pages\CreateDespesa;
 use App\Filament\Resources\Despesas\Pages\EditDespesa;
 use App\Filament\Resources\Despesas\Pages\ListDespesas;
 use App\Filament\Resources\Despesas\Pages\ViewDespesa;
+use App\Filament\Resources\Despesas\RelationManagers\ImportacoesRelationManager;
 use App\Filament\Resources\Despesas\RelationManagers\PagamentosRelationManager;
 use App\Filament\Resources\Despesas\Schemas\DespesaForm;
 use App\Filament\Resources\Despesas\Schemas\DespesaInfolist;
@@ -58,6 +59,7 @@ class DespesaResource extends Resource
     {
         return [
             PagamentosRelationManager::class,
+            ImportacoesRelationManager::class,
         ];
     }
 

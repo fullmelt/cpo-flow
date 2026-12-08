@@ -11,7 +11,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | --- | --- | --- |
 | 1. Base | Login com 2FA, perfis, usuários, auditoria, temas, Railway, CI | Feita |
 | 2. Cadastros e despesas | Fornecedores, categorias, centros de custo, despesas, pagamentos, anexos | Feita |
-| 3. Recorrências e integrações | Séries recorrentes, conectores (CloudTalk primeiro), importação de planilha | A fazer |
+| 3. Recorrências e integrações | Recorrências, conector do CloudTalk com câmbio pela PTAX | Feita (importação de planilha fica para depois) |
 | 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | A fazer |
 
 ## Stack
@@ -61,6 +61,23 @@ e repete os testes num MySQL igual ao do Railway.
 - Nada se exclui. Fornecedores, categorias, centros de custo e contas de pagamento são desativados quando saem de uso.
 - Categorias têm dois níveis (categoria e subcategoria); filtrar por uma categoria traz também as subcategorias.
 - Anexos e comprovantes ficam privados no bucket e abrem por link temporário (30 minutos).
+
+## Recorrências e integrações
+
+- **Recorrência** é a regra de uma conta que se repete todo mês (aluguel, telefonia, CloudTalk). Ela gera as despesas
+  do mês corrente e do seguinte, uma por competência, com a descrição "Aluguel da sede (12/2026)". Editar a recorrência
+  não muda despesas já geradas; essas se editam uma a uma.
+- O valor pode ser **fixo** (vai para a despesa), **variável** (a despesa nasce *aguardando valor* e alguém digita) ou
+  **vir de integração** (o sistema busca o valor depois que o mês termina).
+- O vencimento é um dia do mês, no próprio mês ou no seguinte (conta de consumo). Em meses mais curtos vira o último dia.
+- **CloudTalk**: valor = licenças (valor fixo informado na tela de integração) + soma do custo das ligações do mês na
+  API do CloudTalk. Vem em dólar e é convertido pela PTAX de venda do Banco Central do último dia útil da competência,
+  com acréscimo opcional (IOF e spread do cartão). Cada tentativa fica registrada na despesa, aba *Importações*, com
+  valor original, cotação e erro, se houver.
+- Credenciais das integrações ficam criptografadas no banco e nunca voltam para a tela nem para a auditoria. Só o
+  administrador configura integrações (Administração › Integrações); o financeiro pode importar o valor pela despesa.
+- Rotinas diárias (serviço `agendador`): 05h30 gera as despesas das recorrências (`cpo:gerar-recorrencias`); 06h00
+  busca os valores pendentes das integrações (`cpo:importar-valores`). As duas podem ser rodadas à mão.
 
 ## Perfis
 
