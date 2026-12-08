@@ -47,6 +47,13 @@ class DespesaPolicy
         return $usuario->can('pagamentos.registrar') && $despesa->situacao === SituacaoDespesa::Paga;
     }
 
+    public function importarValor(User $usuario, Despesa $despesa): bool
+    {
+        return $usuario->can('integracoes.executar')
+            && $despesa->situacao === SituacaoDespesa::AguardandoValor
+            && $despesa->integracaoDeOrigem() !== null;
+    }
+
     public function delete(User $usuario, Despesa $despesa): bool
     {
         return false;

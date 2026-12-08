@@ -7,7 +7,7 @@ Cada ambiente tem cinco recursos:
 | --- | --- | --- |
 | `web` | Telas e login (Laravel + Filament). O Railway detecta o Laravel e serve com php-fpm + Caddy. | Antes do deploy: `php artisan migrate --force && php artisan cpo:sincronizar-perfis` |
 | `worker` | Fila: importações, e-mails, exportações | `php artisan optimize && php artisan queue:work --tries=3 --max-time=3600` |
-| `agendador` | Tarefas agendadas (`routes/console.php`) | `php artisan optimize && php artisan schedule:work` |
+| `agendador` | Tarefas agendadas (`routes/console.php`): gera as despesas das recorrências às 05h30 e importa os valores das integrações às 06h00 | `php artisan optimize && php artisan schedule:work` |
 | `MySQL` | Banco de dados | — |
 | bucket | Anexos e comprovantes (privado, compatível com S3) | — |
 

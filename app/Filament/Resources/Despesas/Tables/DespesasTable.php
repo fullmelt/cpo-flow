@@ -87,6 +87,11 @@ class DespesasTable
                         ),
                     ))
                     ->searchable(),
+                SelectFilter::make('recorrencia')
+                    ->label('Recorrência')
+                    ->relationship('recorrencia', 'descricao')
+                    ->searchable()
+                    ->preload(),
                 SelectFilter::make('centro_custo')
                     ->label('Centro de custo')
                     ->relationship('centroCusto', 'nome')

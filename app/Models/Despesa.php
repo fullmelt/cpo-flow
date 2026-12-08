@@ -37,6 +37,7 @@ class Despesa extends Model
     protected $table = 'despesas';
 
     protected $fillable = [
+        'recorrencia_id',
         'descricao',
         'fornecedor_id',
         'categoria_id',
@@ -52,6 +53,7 @@ class Despesa extends Model
 
     /** @var list<string> */
     protected array $camposAuditados = [
+        'recorrencia_id',
         'descricao',
         'fornecedor_id',
         'categoria_id',
@@ -122,6 +124,30 @@ class Despesa extends Model
     public function centroCusto(): BelongsTo
     {
         return $this->belongsTo(CentroCusto::class);
+    }
+
+    /**
+     * @return BelongsTo<Recorrencia, $this>
+     */
+    public function recorrencia(): BelongsTo
+    {
+        return $this->belongsTo(Recorrencia::class);
+    }
+
+    /**
+     * @return HasMany<Importacao, $this>
+     */
+    public function importacoes(): HasMany
+    {
+        return $this->hasMany(Importacao::class);
+    }
+
+    /**
+     * Se o valor desta despesa vem de uma integração, a chave dela (ex.: "cloudtalk").
+     */
+    public function integracaoDeOrigem(): ?string
+    {
+        return $this->recorrencia?->integracao;
     }
 
     /**

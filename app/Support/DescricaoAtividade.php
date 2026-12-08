@@ -7,7 +7,9 @@ use App\Models\CentroCusto;
 use App\Models\ContaPagamento;
 use App\Models\Despesa;
 use App\Models\Fornecedor;
+use App\Models\Integracao;
 use App\Models\Pagamento;
+use App\Models\Recorrencia;
 use App\Models\User;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
@@ -31,6 +33,8 @@ final class DescricaoAtividade
         Categoria::class => 'Categoria',
         CentroCusto::class => 'Centro de custo',
         ContaPagamento::class => 'Conta de pagamento',
+        Recorrencia::class => 'Recorrência',
+        Integracao::class => 'Integração',
     ];
 
     /**
@@ -67,6 +71,15 @@ final class DescricaoAtividade
         'comprovante' => 'Comprovante',
         'estornado_em' => 'Estornado em',
         'motivo_estorno' => 'Motivo do estorno',
+        'recorrencia_id' => 'Recorrência',
+        'tipo_valor' => 'Tipo de valor',
+        'integracao' => 'Integração',
+        'dia_vencimento' => 'Dia do vencimento',
+        'meses_apos_competencia' => 'Vence no mês',
+        'inicio' => 'Início',
+        'fim' => 'Fim',
+        'ativa' => 'Ativa',
+        'configuracao' => 'Configuração',
     ];
 
     /**

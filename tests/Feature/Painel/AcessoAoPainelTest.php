@@ -85,6 +85,11 @@ class AcessoAoPainelTest extends TestCase
             'categorias para financeiro' => ['financeiro', '/categorias', 200],
             'centros de custo para administrador' => ['administrador', '/centros-de-custo', 200],
             'contas de pagamento para consulta' => ['consulta', '/contas-de-pagamento', 200],
+            'recorrências para consulta' => ['consulta', '/recorrencias', 200],
+            'nova recorrência para consulta' => ['consulta', '/recorrencias/nova', 403],
+            'nova recorrência para financeiro' => ['financeiro', '/recorrencias/nova', 200],
+            'integrações para financeiro' => ['financeiro', '/integracoes', 403],
+            'integrações para administrador' => ['administrador', '/integracoes', 200],
         ];
     }
 

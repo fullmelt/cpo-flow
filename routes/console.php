@@ -1,8 +1,22 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+ * Tarefas agendadas. No Railway, o serviço "agendador" roda `php artisan schedule:work`.
+ * Horários no fuso de São Paulo.
+ */
+
+// Despesas das recorrências (mês corrente e o seguinte). Repetir não duplica.
+Schedule::command('cpo:gerar-recorrencias')
+    ->dailyAt('05:30')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+// Valores das integrações (CloudTalk...) para meses já encerrados.
+Schedule::command('cpo:importar-valores')
+    ->dailyAt('06:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

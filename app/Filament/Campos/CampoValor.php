@@ -13,7 +13,7 @@ use InvalidArgumentException;
  */
 final class CampoValor
 {
-    public static function make(string $nome): TextInput
+    public static function make(string $nome, bool $aceitaZero = false): TextInput
     {
         return TextInput::make($nome)
             ->prefix('R$')
@@ -22,7 +22,7 @@ final class CampoValor
             ->mask(RawJs::make("\$money(\$input, ',')"))
             ->formatStateUsing(fn (mixed $state): ?string => is_numeric($state) ? Dinheiro::formatar((int) $state, false) : $state)
             ->dehydrateStateUsing(fn (mixed $state): ?int => Dinheiro::paraCentavos($state))
-            ->rule(fn (): Closure => function (string $atributo, mixed $valor, Closure $falha): void {
+            ->rule(fn (): Closure => function (string $atributo, mixed $valor, Closure $falha) use ($aceitaZero): void {
                 try {
                     $centavos = Dinheiro::paraCentavos($valor);
                 } catch (InvalidArgumentException) {
@@ -31,8 +31,8 @@ final class CampoValor
                     return;
                 }
 
-                if ($centavos !== null && $centavos <= 0) {
-                    $falha('O valor precisa ser maior que zero.');
+                if ($centavos !== null && ($aceitaZero ? $centavos < 0 : $centavos <= 0)) {
+                    $falha($aceitaZero ? 'O valor não pode ser negativo.' : 'O valor precisa ser maior que zero.');
                 }
             });
     }
