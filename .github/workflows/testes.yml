@@ -51,13 +51,13 @@ jobs:
         run: php artisan optimize && php artisan optimize:clear
 
   # Os testes acima usam SQLite em memória (rápido). Este job roda os mesmos testes no
-  # MySQL, na versão do template do Railway, para pegar diferenças de SQL antes do deploy.
+  # MySQL, na mesma imagem do serviço MySQL do Railway (mysql:8), para pegar diferenças de SQL antes do deploy.
   testes-mysql:
     runs-on: ubuntu-latest
 
     services:
       mysql:
-        image: mysql:9.4
+        image: mysql:8
         env:
           MYSQL_ROOT_PASSWORD: senha-de-teste
           MYSQL_DATABASE: cpo_flow_testes

@@ -5,7 +5,7 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 
 ## Comandos
 
-- Testes: `php artisan test` (SQLite em memória; tudo tem de passar antes de commitar). O CI repete no MySQL 9.4:
+- Testes: `php artisan test` (SQLite em memória; tudo tem de passar antes de commitar). O CI repete no MySQL 8:
   SQL escrito à mão (`orderByRaw`, `whereRaw`) precisa valer nos dois
 - Estilo: `vendor/bin/pint` (o CI roda `pint --test`)
 - Servidor local: `composer dev`
