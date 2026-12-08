@@ -26,6 +26,8 @@ final class GoogleDrive implements Integravel
 
     private const ESCOPO = 'https://www.googleapis.com/auth/drive.readonly';
 
+    private const TIPO_PASTA = 'application/vnd.google-apps.folder';
+
     /** Trava de segurança contra paginação sem fim. */
     private const MAX_PAGINAS = 50;
 
@@ -98,20 +100,39 @@ final class GoogleDrive implements Integravel
 
     public function testarConexao(Integracao $integracao): string
     {
+        $nome = $this->conferirPasta($integracao);
+        $conteudo = $this->conteudoDaPasta($integracao);
+        $pdfs = count($conteudo['pdfs']);
+
+        return rtrim(sprintf('Conectado. Pasta "%s" com %d PDF%s. ', $nome, $pdfs, $pdfs === 1 ? '' : 's').self::descreverIgnorados($conteudo));
+    }
+
+    /**
+     * Confere se a conta de serviço enxerga a pasta e devolve o nome dela.
+     *
+     * Sem isso, uma pasta que não foi compartilhada passa por pasta vazia: a
+     * listagem do Drive devolve zero arquivos em vez de erro.
+     *
+     * @throws FalhaNaIntegracao
+     */
+    public function conferirPasta(Integracao $integracao): string
+    {
         $pasta = $this->pasta($integracao);
+        $email = self::lerContaDeServico($integracao->credencial('conta_de_servico'))['client_email'] ?? 'o e-mail da conta de serviço';
 
-        $resposta = $this->chamar(fn () => $this->cliente($integracao)->get("/files/{$pasta}", [
-            'fields' => 'id,name,mimeType',
-            'supportsAllDrives' => 'true',
-        ]));
+        $resposta = $this->chamar(
+            fn () => $this->cliente($integracao)->get("/files/{$pasta}", [
+                'fields' => 'id,name,mimeType',
+                'supportsAllDrives' => 'true',
+            ]),
+            naoEncontrado: "A conta de serviço não enxerga a pasta. No Drive, abra a pasta, clique em Compartilhar e adicione {$email} como leitor. Confira também se o link é o da pasta certa.",
+        );
 
-        if ($resposta->json('mimeType') !== 'application/vnd.google-apps.folder') {
+        if ($resposta->json('mimeType') !== self::TIPO_PASTA) {
             throw new FalhaNaIntegracao('O link informado não é de uma pasta do Drive.');
         }
 
-        $pdfs = count($this->listarPdfs($integracao));
-
-        return sprintf('Conectado. Pasta "%s" com %d PDF%s.', $resposta->json('name'), $pdfs, $pdfs === 1 ? '' : 's');
+        return (string) $resposta->json('name');
     }
 
     /**
@@ -123,14 +144,28 @@ final class GoogleDrive implements Integravel
      */
     public function listarPdfs(Integracao $integracao): array
     {
+        return $this->conteudoDaPasta($integracao)['pdfs'];
+    }
+
+    /**
+     * O que está direto na pasta: os PDFs, que são lidos, e a contagem do que
+     * fica de fora (outros tipos de arquivo e subpastas), para explicar uma
+     * busca que não trouxe nada.
+     *
+     * @return array{pdfs: list<array{id: string, nome: string, tamanho: int}>, outros: int, subpastas: int}
+     *
+     * @throws FalhaNaIntegracao
+     */
+    public function conteudoDaPasta(Integracao $integracao): array
+    {
         $pasta = $this->pasta($integracao);
-        $arquivos = [];
+        $conteudo = ['pdfs' => [], 'outros' => 0, 'subpastas' => 0];
         $pagina = null;
 
         for ($i = 0; $i < self::MAX_PAGINAS; $i++) {
             $resposta = $this->chamar(fn () => $this->cliente($integracao)->get('/files', array_filter([
-                'q' => "'{$pasta}' in parents and trashed = false and mimeType = 'application/pdf'",
-                'fields' => 'nextPageToken,files(id,name,size)',
+                'q' => "'{$pasta}' in parents and trashed = false",
+                'fields' => 'nextPageToken,files(id,name,size,mimeType)',
                 'orderBy' => 'createdTime',
                 'pageSize' => 200,
                 'supportsAllDrives' => 'true',
@@ -139,11 +174,16 @@ final class GoogleDrive implements Integravel
             ])));
 
             foreach ($resposta->json('files') ?? [] as $arquivo) {
-                $arquivos[] = [
-                    'id' => (string) $arquivo['id'],
-                    'nome' => (string) ($arquivo['name'] ?? $arquivo['id']),
-                    'tamanho' => (int) ($arquivo['size'] ?? 0),
-                ];
+                $tipo = (string) ($arquivo['mimeType'] ?? '');
+                $nome = (string) ($arquivo['name'] ?? $arquivo['id']);
+
+                if ($tipo === self::TIPO_PASTA) {
+                    $conteudo['subpastas']++;
+                } elseif (self::ehPdf($tipo, $nome)) {
+                    $conteudo['pdfs'][] = ['id' => (string) $arquivo['id'], 'nome' => $nome, 'tamanho' => (int) ($arquivo['size'] ?? 0)];
+                } else {
+                    $conteudo['outros']++;
+                }
             }
 
             $pagina = $resposta->json('nextPageToken');
@@ -153,7 +193,49 @@ final class GoogleDrive implements Integravel
             }
         }
 
-        return $arquivos;
+        return $conteudo;
+    }
+
+    /**
+     * Frase sobre o que a pasta tem e não é lido; vazia quando não há nada de fora.
+     *
+     * @param  array{outros: int, subpastas: int}  $conteudo
+     */
+    public static function descreverIgnorados(array $conteudo): string
+    {
+        $partes = array_filter([
+            match (true) {
+                $conteudo['outros'] === 0 => null,
+                $conteudo['outros'] === 1 => '1 arquivo que não é PDF',
+                default => "{$conteudo['outros']} arquivos que não são PDF",
+            },
+            match (true) {
+                $conteudo['subpastas'] === 0 => null,
+                $conteudo['subpastas'] === 1 => '1 subpasta',
+                default => "{$conteudo['subpastas']} subpastas",
+            },
+        ]);
+
+        if ($partes === []) {
+            return '';
+        }
+
+        $plural = $conteudo['outros'] + $conteudo['subpastas'] > 1;
+
+        return ($plural ? 'Ficaram' : 'Ficou').' de fora '.implode(' e ', $partes).': só PDFs soltos na pasta são lidos.';
+    }
+
+    /**
+     * PDF pelo tipo informado pelo Drive ou, quando quem subiu não informou o
+     * tipo (envio por robô), pela extensão. Documentos do Google nunca contam.
+     */
+    private static function ehPdf(string $tipo, string $nome): bool
+    {
+        if ($tipo === 'application/pdf') {
+            return true;
+        }
+
+        return ! str_starts_with($tipo, 'application/vnd.google-apps') && str_ends_with(mb_strtolower($nome), '.pdf');
     }
 
     /**
@@ -255,7 +337,7 @@ final class GoogleDrive implements Integravel
     /**
      * @param  Closure(): Response  $chamada
      */
-    private function chamar(Closure $chamada): Response
+    private function chamar(Closure $chamada, ?string $naoEncontrado = null): Response
     {
         try {
             $resposta = $chamada();
@@ -272,7 +354,7 @@ final class GoogleDrive implements Integravel
             403 => str_contains((string) $resposta->json('error.message'), 'has not been used')
                 ? 'A API do Google Drive não está ativada no projeto do Google Cloud. Ative "Google Drive API" e tente de novo.'
                 : 'A conta de serviço não tem acesso. Compartilhe a pasta com o e-mail da conta de serviço.',
-            404 => 'Pasta ou arquivo não encontrado. Confira o link e se a pasta foi compartilhada com o e-mail da conta de serviço.',
+            404 => $naoEncontrado ?? 'Pasta ou arquivo não encontrado. Confira o link e se a pasta foi compartilhada com o e-mail da conta de serviço.',
             default => 'O Google Drive respondeu com erro '.$resposta->status().'. Tente de novo em alguns minutos.',
         });
     }

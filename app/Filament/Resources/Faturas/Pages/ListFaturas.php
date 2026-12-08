@@ -7,6 +7,7 @@ use App\Exceptions\OperacaoInvalida;
 use App\Faturas\ReceptorDeFaturas;
 use App\Filament\Resources\Faturas\FaturaRecebidaResource;
 use App\Integracoes\FalhaNaIntegracao;
+use App\Integracoes\GoogleDrive\GoogleDrive;
 use App\Models\FaturaRecebida;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -36,11 +37,19 @@ class ListFaturas extends ListRecords
                         return;
                     }
 
-                    Notification::make()
-                        ->title($resultado['novas'] === 0 ? 'Nenhuma fatura nova na pasta' : "Faturas novas: {$resultado['novas']}")
-                        ->body($resultado['erros'] === [] ? null : implode("\n", $resultado['erros']))
-                        ->color($resultado['erros'] === [] ? 'success' : 'warning')
-                        ->send();
+                    // Sem novidade ou com erro, o aviso fica na tela até ser lido: a explicação está no texto.
+                    $atencao = $resultado['novas'] === 0 || $resultado['erros'] !== [];
+                    $linhas = [
+                        $resultado['novas'] === 0 ? ReceptorDeFaturas::descrever($resultado) : GoogleDrive::descreverIgnorados($resultado),
+                        ...$resultado['erros'],
+                    ];
+
+                    $aviso = Notification::make()
+                        ->title($resultado['novas'] === 0 ? 'Nenhuma fatura nova' : "Faturas novas: {$resultado['novas']}")
+                        ->body(implode("\n", array_filter($linhas)) ?: null)
+                        ->status($atencao ? 'warning' : 'success');
+
+                    ($atencao ? $aviso->persistent() : $aviso)->send();
                 }),
         ];
     }

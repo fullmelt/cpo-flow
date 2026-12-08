@@ -22,7 +22,7 @@ final class ReceptorDeFaturas
     public function __construct(private GoogleDrive $drive) {}
 
     /**
-     * @return array{novas: int, erros: list<string>}
+     * @return array{novas: int, erros: list<string>, pasta: string, pdfs: int, outros: int, subpastas: int}
      *
      * @throws OperacaoInvalida quando as integrações não estão prontas
      * @throws FalhaNaIntegracao quando o Drive não responde
@@ -40,7 +40,10 @@ final class ReceptorDeFaturas
             throw new OperacaoInvalida('A integração "Claude (leitura de faturas)" não está ativa ou falta a chave da API (Administração › Integrações).');
         }
 
-        $arquivos = collect($this->drive->listarPdfs($integracao));
+        // Pasta que a conta de serviço não enxerga é erro, não "nenhuma fatura nova".
+        $pasta = $this->drive->conferirPasta($integracao);
+        $conteudo = $this->drive->conteudoDaPasta($integracao);
+        $arquivos = collect($conteudo['pdfs']);
 
         $conhecidos = FaturaRecebida::query()
             ->where('origem', FaturaRecebida::ORIGEM_DRIVE)
@@ -61,7 +64,31 @@ final class ReceptorDeFaturas
             }
         }
 
-        return ['novas' => $novas, 'erros' => $erros];
+        return [
+            'novas' => $novas,
+            'erros' => $erros,
+            'pasta' => $pasta,
+            'pdfs' => $arquivos->count(),
+            'outros' => $conteudo['outros'],
+            'subpastas' => $conteudo['subpastas'],
+        ];
+    }
+
+    /**
+     * O resultado da busca em uma frase, dizendo por que nada entrou quando nada entrou.
+     *
+     * @param  array{novas: int, pasta: string, pdfs: int, outros: int, subpastas: int}  $resultado
+     */
+    public static function descrever(array $resultado): string
+    {
+        $principal = match (true) {
+            $resultado['novas'] > 0 => "Faturas novas: {$resultado['novas']}.",
+            $resultado['pdfs'] === 0 => "Nenhum PDF na pasta \"{$resultado['pasta']}\".",
+            $resultado['pdfs'] === 1 => "Nenhuma fatura nova: o único PDF da pasta \"{$resultado['pasta']}\" já tinha sido recebido.",
+            default => "Nenhuma fatura nova: os {$resultado['pdfs']} PDFs da pasta \"{$resultado['pasta']}\" já tinham sido recebidos.",
+        };
+
+        return trim($principal.' '.GoogleDrive::descreverIgnorados($resultado));
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Models\Fornecedor;
 use App\Models\Integracao;
 use App\Models\User;
 use App\Support\Arquivos;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -141,6 +142,38 @@ class TelasDeFaturaTest extends TestCase
             ->assertNotified('Não foi possível buscar');
 
         Http::assertNothingSent();
+    }
+
+    public function test_buscar_agora_explica_por_que_nada_entrou(): void
+    {
+        $chave = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        openssl_pkey_export($chave, $privada);
+
+        $drive = Integracao::para('google_drive');
+        $drive->fill(['ativa' => true, 'configuracao' => ['pasta' => 'PASTA123']]);
+        $drive->atualizarCredenciais(['conta_de_servico' => json_encode(['client_email' => 'robo@projeto.iam.gserviceaccount.com', 'private_key' => $privada])]);
+        $drive->save();
+
+        $claude = Integracao::para('claude');
+        $claude->ativa = true;
+        $claude->atualizarCredenciais(['api_key' => 'sk-ant-teste']);
+        $claude->save();
+
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 't']),
+            'www.googleapis.com/drive/v3/files?*' => Http::response(['files' => [['id' => 'f1', 'name' => 'conta.jpg', 'mimeType' => 'image/jpeg']]]),
+            'www.googleapis.com/drive/v3/files/PASTA123*' => Http::response(['id' => 'PASTA123', 'name' => 'Faturas', 'mimeType' => 'application/vnd.google-apps.folder']),
+        ]);
+
+        Livewire::test(ListFaturas::class)
+            ->callAction('buscarAgora')
+            ->assertNotified(
+                Notification::make()
+                    ->title('Nenhuma fatura nova')
+                    ->body('Nenhum PDF na pasta "Faturas". Ficou de fora 1 arquivo que não é PDF: só PDFs soltos na pasta são lidos.')
+                    ->status('warning')
+                    ->persistent(),
+            );
     }
 
     public function test_integracoes_novas_aparecem_e_a_chave_do_google_e_validada(): void
