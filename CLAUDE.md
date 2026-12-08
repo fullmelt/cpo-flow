@@ -45,6 +45,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Painel: os números saem de `App\Painel\Resumo` (testável sem tela); os widgets em `app/Filament/Widgets` só formatam
   e checam `despesas.ver` em `canView()`. Gráfico novo estende `App\Filament\Graficos\GraficoEmReais` (uma série, em
   centavos, azul da marca e tabela para leitor de tela).
+- Manual (Ajuda › Manual): capítulos em `resources/manual/NN-nome.md`, capturas e PDF em `public/ajuda`, gerados por
+  `scripts/manual/gerar.sh` (dados de `cpo:demonstracao`, passos em `scripts/manual/capturas.mjs`). Tela nova ou mudada
+  atualiza o capítulo e as capturas no mesmo PR. As capturas nunca confirmam ação que chama serviço de fora.
 - Railway: use só `.railway/railway.ts`. `railway.json` e `railway.toml` estão descontinuados.
 
 ## Auditoria (regras que não podem quebrar)

@@ -1,0 +1,55 @@
+# Dúvidas frequentes
+
+### Não aparece o botão que o manual cita.
+
+O seu perfil não tem essa permissão, ou a despesa está numa situação que não permite a ação (por exemplo, só despesa
+**a pagar** mostra **Registrar pagamento**). Veja a tabela de perfis no capítulo Visão geral.
+
+### Lancei uma despesa errada. Como apago?
+
+Nada é apagado no CPO Flow. Se ainda não foi paga, edite e corrija, ou **cancele** com o motivo. Se já foi paga,
+**estorne o pagamento** primeiro.
+
+### Registrei o pagamento na despesa errada.
+
+Abra a despesa, use **Estornar pagamento** com o motivo e registre o pagamento na despesa certa.
+
+### A despesa ficou "aguardando valor". O que faço?
+
+Quando a conta chegar, abra a despesa, clique em **Editar** e preencha o **Valor**. Se a conta chega em PDF, deixe na
+pasta do Drive que o sistema preenche sozinho. Se o valor vem do CloudTalk, ele chega no dia seguinte ao fim do mês.
+
+### A fatura do Drive não foi lançada sozinha.
+
+Veja a coluna **Por quê** em Faturas recebidas. As causas mais comuns são o fornecedor sem CNPJ no cadastro e a falta
+da despesa aguardando valor daquele mês. Corrija e use **Ler de novo**. A tabela no fim do capítulo Faturas do Drive diz
+o que fazer em cada caso.
+
+### Coloquei o PDF na pasta e ele não apareceu.
+
+Espere até uma hora, ou peça a quem tem permissão para clicar em **Buscar no Drive agora**. Confira se o arquivo está
+solto na pasta (não numa subpasta) e se é um PDF.
+
+### O valor do painel não bate com a minha conta.
+
+O gasto do painel é pela **competência** (o mês do consumo), sem as despesas canceladas e sem as que aguardam valor. O
+**Pago em** é pela **data do pagamento**. Confira qual dos dois você está comparando.
+
+### Troquei de celular.
+
+Antes de trocar, entre no **Perfil**, clique em **Desativar** no 2FA e configure de novo no celular novo. Se já perdeu o
+celular antigo, entre com um **código de recuperação** e faça o mesmo. Sem os códigos, peça a um administrador para
+redefinir o 2FA.
+
+### Esqueci a senha.
+
+Use **Esqueceu sua senha?** na tela de login. O link chega no seu e-mail. Se o e-mail não chegar, peça a um
+administrador para definir uma senha nova para você em Administração › Usuários.
+
+### O sistema me tirou da sessão.
+
+Se o seu acesso foi desativado, a sessão é encerrada na hora. Fale com um administrador.
+
+### Como baixo este manual?
+
+Na página do manual, clique em **Baixar PDF**, no alto.

@@ -1,0 +1,268 @@
+// Lista das capturas do manual, na ordem em que são tiradas. Cada item: [título, async (ferramentas) => {...}].
+// O nome do arquivo é o que o capítulo cita em ![...](/ajuda/<nome>.jpg). Os dados vêm de cpo:demonstracao.
+// Para refazer só uma parte: node scripts/manual/capturar.mjs <url> public/ajuda "<título>".
+//
+// Cuidado: nada aqui pode confirmar uma ação que chama serviço de fora (Importar valor, Buscar no Drive, Ler de
+// novo, Testar conexão). As janelas são fotografadas e fechadas com Esc.
+const ANA = 'ana@unicpo.test';
+const BRUNO = 'bruno@unicpo.test';
+
+async function linha(pagina, texto) {
+    return pagina.locator('.fi-ta-row', { hasText: texto }).first();
+}
+
+async function menu(pagina, item) {
+    await pagina.getByRole('button', { name: 'Ações', exact: true }).first().click();
+    await pagina.locator('.fi-dropdown-list-item', { hasText: item }).first().click();
+}
+
+async function aba(pagina, texto) {
+    await pagina.locator('.fi-tabs-item', { hasText: texto }).first().click();
+    await pagina.waitForLoadState('networkidle');
+    await pagina.waitForTimeout(500);
+}
+
+export default [
+    // 02 Primeiro acesso
+    ['Login', async ({ pagina, ir, foto, sair, pronto }) => {
+        await sair();
+        await ir('/login');
+        await foto('login', '.fi-simple-main');
+        // Uma senha errada, para a trilha de acessos ter uma falha de login.
+        await pagina.fill('input[type=email]', BRUNO);
+        await pagina.fill('input[type=password]', 'senha-errada-123');
+        await pagina.locator('input[type=password]').press('Enter');
+        await pronto();
+    }],
+    ['2FA: configuração', async ({ pagina, entrar, foto, modal, botao, codigo }) => {
+        await entrar('diego@unicpo.test', false);
+        await pagina.waitForURL(/set-up/);
+        await foto('2fa-configurar');
+        await botao('Configurar');
+        await pagina.locator('.fi-modal-window').last().waitFor({ state: 'visible' });
+        await pagina.waitForTimeout(500);
+        await foto('2fa-app', '.fi-modal-window >> visible=true');
+
+        // Segunda etapa: os códigos de recuperação. O segredo deste usuário aparece na própria janela.
+        const segredo = (await pagina.locator('.fi-modal-window').last().innerText()).match(/\b[A-Z2-7]{16,}\b/)[0];
+        await pagina.locator('.fi-modal-window input[type=password]').last().fill('Demonstracao2026!');
+        await pagina.locator('.fi-modal-window input:not([type=hidden]):not([type=password])').first().click();
+        await pagina.keyboard.type(codigo(segredo));
+        await botao('Próximo');
+        await modal('2fa-recuperacao');
+    }],
+    ['2FA: código', async ({ pagina, ir, foto, sair, pronto, codigo }) => {
+        await sair();
+        await ir('/login');
+        await pagina.fill('input[type=email]', BRUNO);
+        await pagina.fill('input[type=password]', 'Demonstracao2026!');
+        await pagina.locator('input[type=password]').press('Enter');
+        await pronto();
+        await foto('2fa-codigo', '.fi-simple-main');
+    }],
+    ['Perfil', async ({ como, ir, foto }) => {
+        await como(ANA);
+        await ir('/profile');
+        await foto('perfil', null, { fullPage: true });
+    }],
+
+    // 03 Painel
+    ['Painel', async ({ como, ir, foto }) => {
+        await como(ANA);
+        await ir('/');
+        await foto('painel', null, { fullPage: true });
+    }],
+
+    // 04 Despesas
+    ['Despesas: lista e filtros', async ({ pagina, como, ir, foto }) => {
+        await como(BRUNO);
+        await ir('/despesas');
+        await foto('despesas-lista');
+        await pagina.getByRole('button', { name: 'Filtrar', exact: true }).first().click();
+        await pagina.waitForTimeout(600);
+        await foto('despesas-filtros', '.fi-dropdown-panel >> visible=true');
+        await pagina.keyboard.press('Escape');
+    }],
+    ['Despesas: nova', async ({ pagina, como, ir, foto }) => {
+        await como(BRUNO);
+        await ir('/despesas/nova');
+        await pagina.getByLabel('Descrição').fill('Internet da sede (01/2027)');
+        await pagina.getByLabel('Descrição').press('Tab');
+        await pagina.waitForLoadState('networkidle');
+        await pagina.waitForTimeout(800);
+        await pagina.getByLabel('Nº do documento').fill('FAT-2027-0113');
+        await pagina.locator('input[placeholder="0,00"]').first().fill('899,90');
+        await pagina.locator('input[placeholder="0,00"]').first().press('Tab');
+        await pagina.waitForTimeout(400);
+        await foto('despesa-nova', null, { fullPage: true });
+    }],
+    ['Despesas: ver e cancelar', async ({ pagina, como, ir, foto, modal }) => {
+        await como(BRUNO);
+        await ir('/despesas?tab=atrasadas');
+        await (await linha(pagina, 'Seguro do escritório')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await foto('despesa-ver', null, { fullPage: true });
+        await menu(pagina, 'Cancelar despesa');
+        await modal('despesa-cancelar');
+    }],
+
+    // 05 Pagamentos
+    ['Pagamentos', async ({ pagina, como, ir, foto, modal, botao }) => {
+        await como(BRUNO);
+        await ir('/despesas?tab=atrasadas');
+        await (await linha(pagina, 'Seguro do escritório')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await botao('Registrar pagamento');
+        await modal('pagamento-registrar');
+
+        await ir('/despesas');
+        await pagina.locator('.fi-ta-search-field input').fill('ar-condicionado');
+        await pagina.waitForLoadState('networkidle');
+        await pagina.waitForTimeout(800);
+        await (await linha(pagina, 'Manutenção do ar-condicionado')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await foto('despesa-pagamentos', '.fi-resource-relation-manager');
+
+        await ir('/despesas?tab=pagas');
+        await pagina.locator('.fi-ta-search-field input').fill('CloudTalk');
+        await pagina.waitForLoadState('networkidle');
+        await pagina.waitForTimeout(800);
+        await (await linha(pagina, 'CloudTalk')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await menu(pagina, 'Estornar pagamento');
+        await modal('pagamento-estornar');
+    }],
+
+    // 06 Recorrências e integrações
+    ['Recorrências', async ({ pagina, como, ir, foto, modal, botao }) => {
+        await como(BRUNO);
+        await ir('/recorrencias');
+        await foto('recorrencias-lista');
+        await (await linha(pagina, 'Linhas móveis da operação')).click();
+        await pagina.waitForURL(/editar/);
+        await pagina.waitForLoadState('networkidle');
+        await foto('recorrencia-form', null, { fullPage: true });
+
+        // Despesa do CloudTalk já paga: tem as duas tentativas de importação, uma recusada e outra certa.
+        await ir('/despesas?tab=pagas');
+        await pagina.locator('.fi-ta-search-field input').fill('CloudTalk');
+        await pagina.waitForLoadState('networkidle');
+        await pagina.waitForTimeout(800);
+        await (await linha(pagina, 'CloudTalk')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await aba(pagina, 'Importações');
+        await foto('despesa-importacoes', '.fi-resource-relation-manager');
+
+        // Despesa do mês passado, aguardando valor: só a janela de confirmação, sem confirmar.
+        await ir('/despesas?tab=aguardando_valor');
+        await (await linha(pagina, 'CloudTalk')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await botao('Importar valor');
+        await modal('importar-valor');
+    }],
+
+    // 07 Faturas do Drive
+    ['Faturas', async ({ pagina, como, ir, foto, modal, botao }) => {
+        await como(BRUNO);
+        await ir('/faturas?tab=todas');
+        await foto('faturas-lista');
+
+        await ir('/faturas');
+        await (await linha(pagina, 'boleto-escritorio-verde.pdf')).getByText('Conferir', { exact: true }).click();
+        await pagina.waitForURL(/\/faturas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await foto('fatura-conferir', null, { fullPage: true });
+        await botao('Criar despesa');
+        await modal('fatura-criar-despesa');
+
+        await ir('/faturas');
+        await (await linha(pagina, 'fatura-nuvem-telecom-agosto.pdf')).getByText('Conferir', { exact: true }).click();
+        await pagina.waitForURL(/\/faturas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await botao('Lançar em despesa');
+        await modal('fatura-lancar');
+
+        await ir('/faturas');
+        await (await linha(pagina, 'comunicado-reajuste.pdf')).getByText('Conferir', { exact: true }).click();
+        await pagina.waitForURL(/\/faturas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await menu(pagina, 'Descartar');
+        await modal('fatura-descartar');
+    }],
+
+    // 08 Cadastros
+    ['Cadastros', async ({ pagina, como, ir, foto, modal }) => {
+        await como(BRUNO);
+        await ir('/fornecedores');
+        await foto('fornecedores');
+        await (await linha(pagina, 'Nuvem Telecom')).getByText('Editar', { exact: true }).click();
+        await modal('fornecedor-form');
+
+        await ir('/categorias');
+        await foto('categorias');
+        await (await linha(pagina, 'Linhas móveis')).getByText('Editar', { exact: true }).click();
+        await modal('categoria-form');
+
+        await ir('/centros-de-custo');
+        await foto('centros-de-custo');
+        await ir('/contas-de-pagamento');
+        await foto('contas-de-pagamento');
+    }],
+
+    // 09 Usuários
+    ['Usuários', async ({ pagina, como, ir, foto, modal, botao }) => {
+        await como(ANA);
+        await ir('/usuarios');
+        await foto('usuarios-lista');
+        await (await linha(pagina, 'Bruno Lima')).getByText('Editar', { exact: true }).click();
+        await pagina.waitForURL(/editar/);
+        await pagina.waitForLoadState('networkidle');
+        await foto('usuario-form', null, { fullPage: true });
+        await botao('Redefinir 2FA');
+        await modal('usuario-redefinir-2fa');
+    }],
+
+    // 10 Integrações
+    ['Integrações', async ({ pagina, como, ir, foto }) => {
+        await como(ANA);
+        await ir('/integracoes');
+        await foto('integracoes-lista');
+        await (await linha(pagina, 'CloudTalk')).getByText('Configurar', { exact: true }).click();
+        await pagina.waitForURL(/editar/);
+        await pagina.waitForLoadState('networkidle');
+        await foto('integracao-cloudtalk', null, { fullPage: true });
+    }],
+
+    // 11 Auditoria
+    ['Auditoria', async ({ pagina, como, ir, foto, pronto }) => {
+        await como(ANA);
+        // Uma alteração de verdade, para o detalhe mostrar "antes" e "depois".
+        await ir('/despesas?tab=atrasadas');
+        await (await linha(pagina, 'Seguro do escritório')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.getByRole('link', { name: 'Editar', exact: true }).first().click();
+        await pagina.waitForURL(/editar/);
+        await pronto();
+        const valor = pagina.locator('input[placeholder="0,00"]').first();
+        await valor.fill('1.012,40');
+        await pagina.getByLabel('Nº do documento').fill('APL-55102');
+        await pagina.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pronto();
+
+        await ir('/auditoria/acessos');
+        await foto('trilha-acessos');
+        await ir('/auditoria/acoes');
+        await foto('trilha-acoes');
+        await pagina.locator('.fi-ta-row').first().getByText('Visualizar', { exact: true }).click();
+        await pagina.waitForURL(/\/auditoria\/acoes\/\d+$/);
+        await pronto();
+        await foto('trilha-acao-detalhe', null, { fullPage: true });
+    }],
+];

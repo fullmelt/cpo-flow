@@ -18,6 +18,9 @@ final class Periodo
         $ate = $rotulo ? "{$rotulo} até" : 'Até';
 
         return Filter::make($nome)
+            // Os dois campos lado a lado, numa linha inteira do painel de filtros.
+            ->columns(2)
+            ->columnSpanFull()
             ->schema([
                 DatePicker::make('de')->label($de),
                 DatePicker::make('ate')->label($ate),

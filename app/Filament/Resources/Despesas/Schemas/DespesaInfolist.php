@@ -52,10 +52,11 @@ class DespesaInfolist
                             ->date('m/Y'),
                         TextEntry::make('recorrencia.descricao')
                             ->label('Recorrência')
-                            ->url(fn (Despesa $record): ?string => $record->recorrencia_id
+                            // A recorrência não tem página de visualização: o link só aparece para quem pode editá-la.
+                            ->url(fn (Despesa $record): ?string => $record->recorrencia && auth()->user()?->can('update', $record->recorrencia)
                                 ? RecorrenciaResource::getUrl('edit', ['record' => $record->recorrencia_id])
                                 : null)
-                            ->color('primary')
+                            ->color(fn (Despesa $record): ?string => $record->recorrencia && auth()->user()?->can('update', $record->recorrencia) ? 'primary' : null)
                             ->placeholder('Lançada avulsa'),
                         TextEntry::make('numero_documento')
                             ->label('Nº do documento')

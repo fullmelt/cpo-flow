@@ -1,0 +1,48 @@
+# Pagamentos
+
+Pagar uma conta no banco e registrar o pagamento no CPO Flow são passos separados: o sistema não faz pagamentos. O
+registro guarda quando foi pago, quanto, com qual conta e o comprovante.
+
+## Registrar um pagamento
+
+O botão **Registrar pagamento** aparece nas despesas **a pagar**: na página da despesa e, na lista, como o ícone de
+cédulas na linha.
+
+1. Clique em **Registrar pagamento**.
+2. Confira os campos:
+   - **Data do pagamento**: vem com a data de hoje. Não aceita data futura.
+   - **Valor pago**: vem com o valor da despesa. Ajuste se houve juros, multa ou desconto.
+   - **Pago com**: a conta bancária ou o cartão usado (cadastrados em Cadastros › Contas de pagamento).
+   - **Comprovante**: obrigatório. O PDF ou a imagem do comprovante do banco.
+   - **Observações**: opcional.
+3. Clique em **Registrar**.
+
+![Janela de registro de pagamento](/ajuda/pagamento-registrar.jpg)
+
+A despesa passa para **Paga** e o pagamento aparece na aba **Pagamentos** da despesa.
+
+Despesa **aguardando valor** não pode ser paga: informe o valor antes, editando a despesa.
+
+## A aba Pagamentos
+
+Na página da despesa, a aba **Pagamentos** mostra cada pagamento com a data, o valor, a conta, o comprovante (clique
+para abrir) e quem registrou. Um pagamento estornado continua na lista, marcado como **Estornado**, com a data, quem
+estornou e o motivo.
+
+![Aba de pagamentos com um pagamento estornado](/ajuda/despesa-pagamentos.jpg)
+
+## Estornar um pagamento
+
+Use quando o pagamento foi registrado errado: na despesa errada, com valor errado, ou o pagamento não foi concluído no
+banco.
+
+1. Abra a despesa paga.
+2. No menu **⋮** ao lado dos botões, clique em **Estornar pagamento**.
+3. Escreva o **Motivo** e clique em **Estornar**.
+
+![Janela de estorno](/ajuda/pagamento-estornar.jpg)
+
+O pagamento fica marcado como estornado e a despesa volta para **a pagar** (ou **atrasada**, se o vencimento passou).
+Aí dá para editar a despesa, se preciso, e registrar o pagamento certo.
+
+> Os pagamentos estornados não contam no indicador **Pago em** do painel.

@@ -15,6 +15,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 3. Recorrências e integrações | Recorrências, conector do CloudTalk com câmbio pela PTAX | Feita (importação de planilha fica para depois) |
 | 3b. Faturas do Drive | Pasta do Google Drive lida de hora em hora, leitura do PDF pela API da Anthropic, fila de conferência | Feita |
 | 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | Feita |
+| Manual | Manual de utilização dentro do sistema (Ajuda › Manual), com capturas de tela e PDF | Feito |
 
 ## Stack
 
@@ -145,6 +146,24 @@ As duas precisam estar ativas. "Testar conexão" em cada tela confere a chave e,
 
 Quando a busca não traz nada, ela diz por quê: a pasta não foi compartilhada com a conta de serviço (erro), não tem
 PDF, tem só arquivos de outro tipo ou subpastas (que ficam de fora), ou os PDFs já tinham sido recebidos.
+
+## Manual de utilização
+
+Fica no sistema, em **Ajuda › Manual**, com um botão para baixar o PDF. Cada capítulo é um arquivo Markdown em
+[`resources/manual`](resources/manual) (`NN-nome.md`; o número dá a ordem, a primeira linha `# ` dá o título). As capturas
+de tela e o PDF ficam em `public/ajuda` e são gerados por um script, com dados fictícios:
+
+```bash
+scripts/manual/gerar.sh
+```
+
+O script cria um banco SQLite separado em `storage/manual` com `php artisan cpo:demonstracao` (que só roda em ambiente
+local com SQLite e banco vazio), sobe um servidor na porta 8123 e tira as fotos com o Playwright, pela lista de
+[`scripts/manual/capturas.mjs`](scripts/manual/capturas.mjs). Precisa de Node e do Playwright com o Chromium. Para refazer
+só uma parte, com o servidor no ar: `node scripts/manual/capturar.mjs http://127.0.0.1:8123 public/ajuda "Faturas"`.
+
+Quem muda uma tela atualiza o capítulo e as capturas no mesmo PR. O teste `ManualTest` confere que toda imagem citada
+existe e que toda captura é citada.
 
 ## Perfis
 

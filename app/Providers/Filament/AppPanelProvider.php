@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Avatares\IniciaisLocais;
 use App\Filament\Pages\Auth\Login;
 use App\Http\Middleware\Autenticar;
+use App\Manual\Manual;
 use App\Support\Cores;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -18,6 +19,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class AppPanelProvider extends PanelProvider
@@ -57,7 +59,12 @@ class AppPanelProvider extends PanelProvider
                 'Financeiro',
                 'Cadastros',
                 'Administração',
+                'Ajuda',
             ])
+            // Versão do manual para imprimir ou gerar o PDF, sem o menu do sistema.
+            ->authenticatedRoutes(fn () => Route::get('manual/completo', fn () => view('manual.completo', [
+                'capitulos' => Manual::capitulos(),
+            ]))->name('manual.completo'))
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

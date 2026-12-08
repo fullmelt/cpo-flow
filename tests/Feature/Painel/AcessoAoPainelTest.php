@@ -8,6 +8,7 @@ use App\Filament\Pages\Painel;
 use App\Filament\Widgets\GastoPorMes;
 use App\Filament\Widgets\IndicadoresDoPainel;
 use App\Filament\Widgets\ProximosVencimentos;
+use App\Models\Recorrencia;
 use App\Models\User;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -112,6 +113,25 @@ class AcessoAoPainelTest extends TestCase
             ->assertDontSeeLivewire(IndicadoresDoPainel::class)
             ->assertDontSeeLivewire(GastoPorMes::class)
             ->assertDontSeeLivewire(ProximosVencimentos::class);
+    }
+
+    public function test_link_da_recorrencia_na_despesa_so_para_quem_pode_editar(): void
+    {
+        $recorrencia = Recorrencia::factory()->create(['descricao' => 'Aluguel da sede']);
+        $recorrencia->gerarDespesas();
+        $despesa = $recorrencia->despesas()->firstOrFail();
+        $edicao = '/recorrencias/'.$recorrencia->id.'/editar';
+
+        $this->actingAs(User::factory()->financeiro()->create())
+            ->get('/despesas/'.$despesa->id)
+            ->assertOk()
+            ->assertSee($edicao);
+
+        $this->actingAs(User::factory()->consulta()->create())
+            ->get('/despesas/'.$despesa->id)
+            ->assertOk()
+            ->assertSee('Aluguel da sede')
+            ->assertDontSee($edicao);
     }
 
     #[DataProvider('rotasRestritas')]

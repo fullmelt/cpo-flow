@@ -17,6 +17,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Support\ClassificadorFalso;
 use Tests\TestCase;
 
@@ -129,6 +130,10 @@ class TelasDeDespesaTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame(150000, $despesa->fresh()->valor_centavos);
+
+        // A trilha registra só o que mudou: o campo de anexos vazio não vira "Anexos: — → []".
+        $alteracao = Activity::query()->where('subject_id', $despesa->id)->where('event', 'updated')->latest('id')->firstOrFail();
+        $this->assertSame(['valor_centavos'], array_keys($alteracao->attribute_changes['attributes'] ?? $alteracao->properties['attributes']));
     }
 
     public function test_registra_pagamento_com_comprovante(): void

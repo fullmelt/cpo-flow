@@ -6,6 +6,7 @@ use App\Enums\SituacaoFatura;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Models\FaturaRecebida;
 use App\Support\Dinheiro;
+use App\Support\Documento;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -64,7 +65,7 @@ class FaturaInfolist
                     ->schema([
                         TextEntry::make('fornecedor_nome')
                             ->label('Emitida por')
-                            ->helperText(fn (FaturaRecebida $record): ?string => $record->fornecedor_documento ? 'CNPJ/CPF '.$record->fornecedor_documento : null)
+                            ->helperText(fn (FaturaRecebida $record): ?string => $record->fornecedor_documento ? 'CNPJ/CPF '.Documento::formatar($record->fornecedor_documento) : null)
                             ->placeholder('Não lido'),
                         TextEntry::make('fornecedor.nome')
                             ->label('Fornecedor no cadastro')
