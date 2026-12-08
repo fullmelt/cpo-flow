@@ -39,6 +39,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   interface `LeitorDeFaturas`. Em teste, troque por `Tests\Support\LeitorFalso` ou injete um transporte Guzzle falso
   em `Integracoes\Claude\Claude`. O que o modelo devolve é dado não confiável: passa por `LeituraDeFatura::deResposta()`
   e a decisão de lançar ou mandar para conferência fica em `FaturaRecebida`. Na dúvida, conferência.
+- Painel: os números saem de `App\Painel\Resumo` (testável sem tela); os widgets em `app/Filament/Widgets` só formatam
+  e checam `despesas.ver` em `canView()`. Gráfico novo estende `App\Filament\Graficos\GraficoEmReais` (uma série, em
+  centavos, azul da marca e tabela para leitor de tela).
 - Railway: use só `.railway/railway.ts`. `railway.json` e `railway.toml` estão descontinuados.
 
 ## Auditoria (regras que não podem quebrar)

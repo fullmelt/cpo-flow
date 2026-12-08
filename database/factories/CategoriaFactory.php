@@ -13,7 +13,7 @@ class CategoriaFactory extends Factory
     public function definition(): array
     {
         return [
-            'nome' => fake()->unique()->randomElement(['Software', 'Telefonia', 'Aluguel', 'Marketing', 'Impostos', 'Serviços', 'Viagens', 'Energia']).' '.fake()->numberBetween(1, 999),
+            'nome' => fake()->randomElement(['Software', 'Telefonia', 'Aluguel', 'Marketing', 'Impostos', 'Serviços', 'Viagens', 'Energia']).' '.fake()->unique()->numberBetween(1, 99999),
             'ativo' => true,
         ];
     }

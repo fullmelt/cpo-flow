@@ -4,6 +4,10 @@ namespace Tests\Feature\Painel;
 
 use App\Enums\EventoAcesso;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Painel;
+use App\Filament\Widgets\GastoPorMes;
+use App\Filament\Widgets\IndicadoresDoPainel;
+use App\Filament\Widgets\ProximosVencimentos;
 use App\Models\User;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -92,6 +96,22 @@ class AcessoAoPainelTest extends TestCase
             'integrações para financeiro' => ['financeiro', '/integracoes', 403],
             'integrações para administrador' => ['administrador', '/integracoes', 200],
         ];
+    }
+
+    public function test_painel_so_mostra_numeros_para_quem_ve_despesas(): void
+    {
+        $this->actingAs(User::factory()->consulta()->create());
+
+        Livewire::test(Painel::class)
+            ->assertSeeLivewire(IndicadoresDoPainel::class)
+            ->assertSeeLivewire(ProximosVencimentos::class);
+
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(Painel::class)
+            ->assertDontSeeLivewire(IndicadoresDoPainel::class)
+            ->assertDontSeeLivewire(GastoPorMes::class)
+            ->assertDontSeeLivewire(ProximosVencimentos::class);
     }
 
     #[DataProvider('rotasRestritas')]
