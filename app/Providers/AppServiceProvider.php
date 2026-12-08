@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Faturas\LeitorClaude;
+use App\Faturas\LeitorDeFaturas;
 use App\Models\AuditoriaAcesso;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
@@ -21,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(LeitorDeFaturas::class, LeitorClaude::class);
     }
 
     public function boot(): void

@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use App\Integracoes\Conector;
 use App\Integracoes\Conectores;
+use App\Integracoes\Integravel;
 use App\Models\Concerns\RegistraAtividade;
 use Illuminate\Database\Eloquent\Model;
 
@@ -46,7 +46,7 @@ class Integracao extends Model
         ]);
     }
 
-    public function conector(): Conector
+    public function conector(): Integravel
     {
         return Conectores::pela($this->chave);
     }

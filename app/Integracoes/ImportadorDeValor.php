@@ -46,7 +46,7 @@ final class ImportadorDeValor
         }
 
         try {
-            $apuracao = $integracao->conector()->apurar($integracao, $competencia);
+            $apuracao = Conectores::deValor($chave)->apurar($integracao, $competencia);
             $cambio = $this->bancoCentral->ptaxVenda($apuracao->moeda, $fimDoMes->startOfDay());
         } catch (FalhaNaIntegracao $falha) {
             Importacao::create([

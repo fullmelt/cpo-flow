@@ -19,7 +19,7 @@ class IntegracaoForm
                     ->schema([
                         Toggle::make('ativa')
                             ->label('Ativa')
-                            ->helperText('Ativa: depois que o mês termina, o valor das despesas desta integração é buscado toda madrugada até dar certo (ou pelo botão "Importar valor" na despesa).'),
+                            ->helperText(fn (?Integracao $record): ?string => $record?->conector()->textoAtiva()),
                     ]),
                 Section::make('Credenciais')
                     ->description(fn (?Integracao $record): string => $record?->estaConfigurada()
@@ -30,6 +30,7 @@ class IntegracaoForm
                     ->columnSpanFull()
                     ->schema(fn (?Integracao $record): array => $record?->conector()->camposDeCredenciais() ?? []),
                 Section::make('Configuração')
+                    ->visible(fn (?Integracao $record): bool => ($record?->conector()->camposDeConfiguracao() ?? []) !== [])
                     ->statePath('configuracao')
                     ->columns(3)
                     ->columnSpanFull()

@@ -6,8 +6,8 @@ Cada ambiente tem cinco recursos:
 | Recurso | O que roda | Comando |
 | --- | --- | --- |
 | `web` | Telas e login (Laravel + Filament). O Railway detecta o Laravel e serve com php-fpm + Caddy. | Antes do deploy: `php artisan migrate --force && php artisan cpo:sincronizar-perfis` |
-| `worker` | Fila: importações, e-mails, exportações | `php artisan optimize && php artisan queue:work --tries=3 --max-time=3600` |
-| `agendador` | Tarefas agendadas (`routes/console.php`): gera as despesas das recorrências às 05h30 e importa os valores das integrações às 06h00 | `php artisan optimize && php artisan schedule:work` |
+| `worker` | Fila: importações, leitura das faturas em PDF, e-mails, exportações | `php artisan optimize && php artisan queue:work --tries=3 --max-time=3600` |
+| `agendador` | Tarefas agendadas (`routes/console.php`): gera as despesas das recorrências às 05h30, importa os valores das integrações às 06h00 e busca faturas novas no Google Drive de hora em hora | `php artisan optimize && php artisan schedule:work` |
 | `MySQL` | Banco de dados | — |
 | bucket | Anexos e comprovantes (privado, compatível com S3) | — |
 
@@ -43,6 +43,10 @@ Cadastre no painel, em **Shared Variables** de cada ambiente. Nenhum segredo vai
 | `MAIL_MAILER` | `resend` (ou `log` em homologação) |
 | `MAIL_FROM_ADDRESS` | Remetente com o domínio verificado no provedor |
 | `RESEND_API_KEY` | Chave do provedor de e-mail |
+
+Opcional: `ANTHROPIC_MODELO` troca o modelo que lê as faturas em PDF (padrão `claude-opus-5-5`). As chaves do Google
+Drive e da Anthropic **não** são variáveis: o administrador cola na tela Administração › Integrações, e elas ficam
+criptografadas no banco com a `APP_KEY` (trocar a `APP_KEY` obriga a informar as chaves de novo).
 
 As variáveis do banco (`DB_*`) e as fixas (`APP_ENV`, `LOG_CHANNEL` etc.) já vêm do `railway.ts`.
 
@@ -80,6 +84,7 @@ Teste uma restauração completa em homologação antes de entrar em produção.
 - [ ] E-mail enviando (teste de redefinição de senha).
 - [ ] Upload e download de anexo funcionando pelo bucket.
 - [ ] Worker processando a fila e agendador rodando.
+- [ ] Integrações configuradas e testadas ("Testar conexão"): CloudTalk, Google Drive e Claude.
 - [ ] Backups agendados e uma restauração testada.
 - [ ] Administrador criado, com 2FA ativo.
 - [ ] Auditoria mostrando o IP real de um login de teste.

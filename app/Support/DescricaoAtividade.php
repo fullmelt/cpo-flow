@@ -6,6 +6,7 @@ use App\Models\Categoria;
 use App\Models\CentroCusto;
 use App\Models\ContaPagamento;
 use App\Models\Despesa;
+use App\Models\FaturaRecebida;
 use App\Models\Fornecedor;
 use App\Models\Integracao;
 use App\Models\Pagamento;
@@ -35,6 +36,7 @@ final class DescricaoAtividade
         ContaPagamento::class => 'Conta de pagamento',
         Recorrencia::class => 'Recorrência',
         Integracao::class => 'Integração',
+        FaturaRecebida::class => 'Fatura recebida',
     ];
 
     /**
@@ -80,6 +82,7 @@ final class DescricaoAtividade
         'fim' => 'Fim',
         'ativa' => 'Ativa',
         'configuracao' => 'Configuração',
+        'motivo' => 'Motivo',
     ];
 
     /**

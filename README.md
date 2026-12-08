@@ -1,7 +1,8 @@
 # CPO Flow
 
 Controle interno de despesas da Unicpo: lançamento de despesas, registro de pagamentos com comprovante,
-despesas recorrentes de valor variável importadas de sistemas terceiros (CloudTalk e outros) e painel de acompanhamento.
+despesas recorrentes de valor variável importadas de sistemas terceiros (CloudTalk e outros), faturas em PDF lidas
+automaticamente de uma pasta do Google Drive e painel de acompanhamento.
 
 Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de acessos e de ações.
 
@@ -12,6 +13,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 1. Base | Login com 2FA, perfis, usuários, auditoria, temas, Railway, CI | Feita |
 | 2. Cadastros e despesas | Fornecedores, categorias, centros de custo, despesas, pagamentos, anexos | Feita |
 | 3. Recorrências e integrações | Recorrências, conector do CloudTalk com câmbio pela PTAX | Feita (importação de planilha fica para depois) |
+| 3b. Faturas do Drive | Pasta do Google Drive lida de hora em hora, leitura do PDF pela API da Anthropic, fila de conferência | Feita |
 | 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | A fazer |
 
 ## Stack
@@ -78,6 +80,39 @@ e repete os testes num MySQL igual ao do Railway.
   administrador configura integrações (Administração › Integrações); o financeiro pode importar o valor pela despesa.
 - Rotinas diárias (serviço `agendador`): 05h30 gera as despesas das recorrências (`cpo:gerar-recorrencias`); 06h00
   busca os valores pendentes das integrações (`cpo:importar-valores`). As duas podem ser rodadas à mão.
+
+## Faturas do Drive
+
+Para contas que não têm API (linhas de telefone, por exemplo): o PDF da fatura é colocado em uma pasta do Google Drive,
+por uma pessoa ou por um robô externo, e o sistema faz o resto.
+
+1. De hora em hora (minuto 10) o `agendador` roda `cpo:buscar-faturas`, que baixa os PDFs novos da pasta e guarda cada
+   um no bucket. O Drive é só lido: nada é movido nem apagado lá. Só valem PDFs soltos na pasta (subpastas não entram).
+2. O `worker` manda cada PDF para a API da Anthropic (Claude), que devolve emissor, CNPJ, valor, vencimento, mês de
+   referência, número do documento e linha digitável. Campo que não está claro no documento volta vazio.
+3. **Lançamento automático**: se o CNPJ é de um fornecedor cadastrado e existe **uma única** despesa *aguardando valor*
+   desse fornecedor naquele mês, o valor e o vencimento vão para ela e o PDF vira anexo. Fica registrado na trilha de
+   ações como feito pelo sistema.
+4. **Fila de conferência** (Financeiro › Faturas recebidas): tudo o que não fecha sozinho. A tela diz o porquê
+   (fornecedor não cadastrado, nenhuma ou mais de uma despesa esperando, valor ilegível, documento que não é cobrança,
+   falha na leitura) e o financeiro escolhe: lançar em uma despesa existente, criar uma despesa nova, ler de novo ou
+   descartar com motivo.
+
+Para funcionar: o fornecedor precisa ter o CNPJ no cadastro (vale também a mesma raiz de CNPJ, se for única) e a conta
+precisa de uma recorrência de valor **variável**, que é quem cria a despesa *aguardando valor* todo mês.
+
+O mesmo arquivo nunca é lido duas vezes: o sistema lembra o ID do arquivo no Drive e o conteúdo (um PDF idêntico com
+outro nome entra como descartado). Arquivos acima de 20 MB não são lidos.
+
+Configuração, só pelo administrador, em Administração › Integrações:
+
+- **Google Drive (faturas)**: chave JSON de uma conta de serviço do Google Cloud (com a API do Google Drive ativada no
+  projeto) e o link da pasta. A pasta precisa ser compartilhada, como leitor, com o e-mail da conta de serviço, que a
+  tela mostra depois de salvar a chave.
+- **Claude (leitura de faturas)**: chave da API da Anthropic. O uso é cobrado pela Anthropic por documento lido. O
+  modelo padrão é `claude-opus-5-5`; para trocar, defina `ANTHROPIC_MODELO`.
+
+As duas precisam estar ativas. "Testar conexão" em cada tela confere a chave e, no Drive, o acesso à pasta.
 
 ## Perfis
 

@@ -88,6 +88,7 @@ class AcessoAoPainelTest extends TestCase
             'recorrências para consulta' => ['consulta', '/recorrencias', 200],
             'nova recorrência para consulta' => ['consulta', '/recorrencias/nova', 403],
             'nova recorrência para financeiro' => ['financeiro', '/recorrencias/nova', 200],
+            'faturas para consulta' => ['consulta', '/faturas', 200],
             'integrações para financeiro' => ['financeiro', '/integracoes', 403],
             'integrações para administrador' => ['administrador', '/integracoes', 200],
         ];

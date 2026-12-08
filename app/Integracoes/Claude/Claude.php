@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Integracoes\Claude;
+
+use Anthropic\Client;
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\AuthenticationException;
+use Anthropic\Core\Exceptions\NotFoundException;
+use Anthropic\Core\Exceptions\PermissionDeniedException;
+use App\Integracoes\FalhaNaIntegracao;
+use App\Integracoes\Integravel;
+use App\Models\Integracao;
+use Filament\Forms\Components\TextInput;
+use GuzzleHttp\Client as Guzzle;
+use Psr\Http\Client\ClientInterface;
+
+/**
+ * Claude (API da Anthropic): lê o PDF de uma fatura e devolve os dados para o
+ * lançamento. Aqui ficam a chave e o cliente; a leitura está em LeitorClaude.
+ */
+final class Claude implements Integravel
+{
+    /** Segundos para uma resposta; um PDF grande pode levar mais de um minuto. */
+    private const TEMPO_LIMITE = 180;
+
+    /**
+     * @param  ?ClientInterface  $transporte  Só os testes passam um, para não chamar a API de verdade.
+     */
+    public function __construct(private ?ClientInterface $transporte = null) {}
+
+    public function chave(): string
+    {
+        return 'claude';
+    }
+
+    public function nome(): string
+    {
+        return 'Claude (leitura de faturas)';
+    }
+
+    public function descricao(): string
+    {
+        return 'Lê o PDF de cada fatura e extrai fornecedor, valor, vencimento e mês de referência, pela API da Anthropic.';
+    }
+
+    public function textoAtiva(): string
+    {
+        return 'Ativa: as faturas que chegam são lidas automaticamente. O uso é cobrado pela Anthropic por documento lido.';
+    }
+
+    public function credenciaisObrigatorias(): array
+    {
+        return ['api_key'];
+    }
+
+    public function camposDeCredenciais(): array
+    {
+        return [
+            TextInput::make('api_key')
+                ->label('Chave da API')
+                ->password()
+                ->helperText('Console da Anthropic (platform.claude.com) › API keys › Create key.')
+                ->columnSpanFull(),
+        ];
+    }
+
+    public function camposDeConfiguracao(): array
+    {
+        return [];
+    }
+
+    public function configuracaoPadrao(): array
+    {
+        return [];
+    }
+
+    public function testarConexao(Integracao $integracao): string
+    {
+        $modelo = self::modelo();
+
+        try {
+            $resposta = $this->cliente($integracao)->models->retrieve($modelo);
+        } catch (AuthenticationException|PermissionDeniedException) {
+            throw new FalhaNaIntegracao('A Anthropic recusou a chave da API. Confira se ela foi copiada inteira e não foi revogada.');
+        } catch (NotFoundException) {
+            throw new FalhaNaIntegracao("A chave funciona, mas não tem acesso ao modelo {$modelo}.");
+        } catch (APIStatusException $erro) {
+            throw new FalhaNaIntegracao('A Anthropic respondeu com erro '.$erro->status.'. Tente de novo em alguns minutos.');
+        } catch (APIConnectionException) {
+            throw new FalhaNaIntegracao('Não foi possível conectar à Anthropic. Tente de novo em alguns minutos.');
+        }
+
+        return 'Conectado. Modelo: '.($resposta->displayName ?? $modelo).'.';
+    }
+
+    /**
+     * @throws FalhaNaIntegracao
+     */
+    public function cliente(Integracao $integracao): Client
+    {
+        $chave = $integracao->credencial('api_key')
+            ?? throw new FalhaNaIntegracao('Informe a chave da API da Anthropic (Administração › Integrações).');
+
+        return new Client(apiKey: $chave, requestOptions: [
+            'transporter' => $this->transporte ?? new Guzzle(['timeout' => self::TEMPO_LIMITE]),
+            'maxRetries' => 2,
+        ]);
+    }
+
+    public static function modelo(): string
+    {
+        return (string) config('services.anthropic.modelo');
+    }
+}

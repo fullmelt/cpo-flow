@@ -47,6 +47,11 @@ final class CloudTalk implements Conector
         return 'Licenças (valor fixo informado aqui) + custo das ligações do mês, lido da API do CloudTalk.';
     }
 
+    public function textoAtiva(): string
+    {
+        return 'Ativa: depois que o mês termina, o valor das despesas desta integração é buscado toda madrugada até dar certo (ou pelo botão "Importar valor" na despesa).';
+    }
+
     public function credenciaisObrigatorias(): array
     {
         return ['api_key_id', 'api_key_secret'];
