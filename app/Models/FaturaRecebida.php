@@ -10,6 +10,7 @@ use App\Jobs\LerFatura;
 use App\Models\Concerns\RegistraAtividade;
 use App\Support\Arquivos;
 use App\Support\Dinheiro;
+use App\Support\Documento;
 use Carbon\CarbonInterface;
 use Database\Factories\FaturaRecebidaFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -40,6 +42,9 @@ class FaturaRecebida extends Model
     use RegistraAtividade;
 
     public const ORIGEM_DRIVE = 'google_drive';
+
+    /** Na leitura em andamento, o emissor acabou de virar fornecedor (muda o aviso da conferência). */
+    private bool $fornecedorCadastradoAgora = false;
 
     protected $table = 'faturas_recebidas';
 
@@ -118,8 +123,9 @@ class FaturaRecebida extends Model
             'linha_digitavel' => $leitura->linhaDigitavel ? mb_substr($leitura->linhaDigitavel, 0, 60) : null,
             'observacao' => $leitura->observacao,
             'lida_em' => now(),
-            'fornecedor_id' => $this->encontrarFornecedor($leitura->fornecedorDocumento)?->id,
         ]);
+
+        $this->fornecedor_id = ($this->encontrarFornecedor($leitura->fornecedorDocumento) ?? $this->cadastrarFornecedor($leitura))?->id;
 
         $this->conciliar($leitura->ehCobranca);
     }
@@ -163,9 +169,11 @@ class FaturaRecebida extends Model
         $fornecedor = $this->fornecedor?->nome ?? $this->fornecedor_nome;
 
         if ($candidatas->count() !== 1) {
-            $this->mandarParaConferencia($candidatas->isEmpty()
-                ? "Nenhuma despesa aguardando valor de {$fornecedor} para {$mes}."
-                : "Há {$candidatas->count()} despesas aguardando valor de {$fornecedor} para {$mes}; escolha qual é a desta fatura.");
+            $this->mandarParaConferencia(match (true) {
+                $this->fornecedorCadastradoAgora => "Fornecedor novo: {$fornecedor} foi cadastrado agora, com os dados desta fatura. Crie a despesa ou lance em uma que já existe.",
+                $candidatas->isEmpty() => "Nenhuma despesa aguardando valor de {$fornecedor} para {$mes}.",
+                default => "Há {$candidatas->count()} despesas aguardando valor de {$fornecedor} para {$mes}; escolha qual é a desta fatura.",
+            });
 
             return;
         }
@@ -332,6 +340,37 @@ class FaturaRecebida extends Model
 
         $despesa->anexos = [...($despesa->anexos ?? []), $copia];
         $despesa->nomes_anexos = [...($despesa->nomes_anexos ?? []), $copia => $this->nome_arquivo];
+    }
+
+    /**
+     * Fatura de quem ainda não está no cadastro: o emissor vira fornecedor, com o
+     * nome e o CNPJ lidos, para ninguém precisar cadastrar à mão. Só com CNPJ ou
+     * CPF de dígitos verificadores válidos, para um erro de leitura não virar cadastro.
+     */
+    private function cadastrarFornecedor(LeituraDeFatura $leitura): ?Fornecedor
+    {
+        $documento = $leitura->fornecedorDocumento;
+
+        if (! $leitura->ehCobranca || blank($leitura->fornecedorNome) || ! Documento::valido($documento)) {
+            return null;
+        }
+
+        // Duas faturas do mesmo emissor lidas ao mesmo tempo criariam dois cadastros.
+        return Cache::lock('cadastrar-fornecedor-'.$documento, 30)->block(10, function () use ($leitura, $documento): Fornecedor {
+            $fornecedor = $this->encontrarFornecedor($documento);
+
+            if ($fornecedor !== null) {
+                return $fornecedor;
+            }
+
+            $this->fornecedorCadastradoAgora = true;
+
+            return Fornecedor::create([
+                'nome' => mb_substr($leitura->fornecedorNome, 0, 255),
+                'documento' => Documento::formatar($documento),
+                'observacoes' => "Cadastrado automaticamente a partir da fatura \"{$this->nome_arquivo}\".",
+            ]);
+        });
     }
 
     /**
