@@ -18,7 +18,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 
 - PHP 8.3+, Laravel 13, Filament 5 (Livewire 4)
 - `spatie/laravel-permission` para perfis e `spatie/laravel-activitylog` (v4) para a trilha de ações
-- MySQL no Railway (SQLite no desenvolvimento; os testes rodam no SQLite e, no CI, também no MySQL 9.4)
+- MySQL no Railway (SQLite no desenvolvimento; os testes rodam no SQLite e, no CI, também no MySQL 8)
 - Bucket do Railway, compatível com S3, para anexos; e-mail pelo Resend
 
 ## Rodar localmente
