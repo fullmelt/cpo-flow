@@ -20,3 +20,9 @@ Schedule::command('cpo:importar-valores')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Faturas em PDF deixadas na pasta do Google Drive: registra as novas e manda ler.
+Schedule::command('cpo:buscar-faturas')
+    ->hourlyAt(10)
+    ->withoutOverlapping()
+    ->onOneServer();
