@@ -25,6 +25,14 @@ class DadosDeDemonstracaoTest extends TestCase
         Storage::fake('local');
         $this->app->detectEnvironment(fn () => 'local');
 
+        // O comando só aceita SQLite, para nunca encostar num banco de verdade: no CI com MySQL, ele recusa.
+        if (config('database.default') !== 'sqlite') {
+            $this->artisan('cpo:demonstracao')->assertFailed();
+            $this->assertSame(0, Despesa::count());
+
+            return;
+        }
+
         $this->artisan('cpo:demonstracao')->assertSuccessful();
 
         $this->assertSame(5, User::count());
