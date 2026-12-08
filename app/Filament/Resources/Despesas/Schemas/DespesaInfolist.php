@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Despesas\Schemas;
 
+use App\Enums\SituacaoAprovacao;
 use App\Filament\Resources\Recorrencias\RecorrenciaResource;
 use App\Models\Despesa;
 use App\Support\Arquivos;
@@ -83,6 +84,34 @@ class DespesaInfolist
                             ))
                             ->listWithLineBreaks()
                             ->placeholder('Nenhum anexo')
+                            ->columnSpanFull(),
+                    ]),
+                Section::make('Aprovação')
+                    ->columns(3)
+                    ->columnSpanFull()
+                    ->visible(fn (Despesa $record): bool => $record->aprovacao !== null)
+                    ->schema([
+                        TextEntry::make('aprovacao')
+                            ->label('Situação')
+                            ->badge()
+                            ->formatStateUsing(fn (SituacaoAprovacao $state): string => $state->rotulo())
+                            ->color(fn (SituacaoAprovacao $state): string => $state->cor()),
+                        TextEntry::make('responsavelAprovacao.name')
+                            ->label(fn (Despesa $record): string => $record->aprovacao === SituacaoAprovacao::Recusada ? 'Recusada por' : 'Aprovada por')
+                            ->placeholder('—')
+                            ->visible(fn (Despesa $record): bool => $record->aprovacao !== SituacaoAprovacao::Pendente),
+                        TextEntry::make('aprovacao_em')
+                            ->label('Em')
+                            ->dateTime('d/m/Y H:i')
+                            ->visible(fn (Despesa $record): bool => $record->aprovacao !== SituacaoAprovacao::Pendente),
+                        TextEntry::make('aguardando')
+                            ->hiddenLabel()
+                            ->state('Só pode ser paga depois de aprovada. Quem lançou a despesa não pode aprová-la.')
+                            ->visible(fn (Despesa $record): bool => $record->aprovacao === SituacaoAprovacao::Pendente)
+                            ->columnSpan(2),
+                        TextEntry::make('motivo_recusa')
+                            ->label('Motivo da recusa')
+                            ->visible(fn (Despesa $record): bool => filled($record->motivo_recusa))
                             ->columnSpanFull(),
                     ]),
             ]);

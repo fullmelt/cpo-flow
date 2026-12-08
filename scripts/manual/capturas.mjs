@@ -6,6 +6,7 @@
 // novo, Testar conexão). As janelas são fotografadas e fechadas com Esc.
 const ANA = 'ana@unicpo.test';
 const BRUNO = 'bruno@unicpo.test';
+const FERNANDA = 'fernanda@unicpo.test';
 
 async function linha(pagina, texto) {
     return pagina.locator('.fi-ta-row', { hasText: texto }).first();
@@ -14,6 +15,15 @@ async function linha(pagina, texto) {
 async function menu(pagina, item) {
     await pagina.getByRole('button', { name: 'Ações', exact: true }).first().click();
     await pagina.locator('.fi-dropdown-list-item', { hasText: item }).first().click();
+}
+
+// A aba de pagamentos da despesa carrega depois da página: espera, para a foto não sair com "Carregando...".
+// Ela só carrega quando entra na tela: rola até o fim e volta.
+async function abasCarregadas(pagina) {
+    await pagina.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await pagina.locator('.fi-resource-relation-manager .fi-ta').first().waitFor({ timeout: 15000 });
+    await pagina.evaluate(() => window.scrollTo(0, 0));
+    await pagina.waitForTimeout(400);
 }
 
 async function aba(pagina, texto) {
@@ -137,7 +147,38 @@ export default [
         await modal('pagamento-estornar');
     }],
 
-    // 06 Recorrências e integrações
+    // 06 Aprovação de despesas
+    ['Aprovação', async ({ pagina, como, ir, foto, modal, botao }) => {
+        await como(FERNANDA);
+        await ir('/despesas?tab=para_aprovar');
+        await foto('aprovacao-lista');
+        await (await linha(pagina, 'Notebooks para a equipe comercial')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await abasCarregadas(pagina);
+        await foto('aprovacao-despesa', null, { fullPage: true });
+        // Só a janela: a despesa continua esperando para as próximas capturas.
+        await botao('Recusar');
+        await modal('aprovacao-recusar');
+
+        await como(BRUNO);
+        await ir('/despesas');
+        await pagina.locator('.fi-ta-search-field input').fill('Consultoria de segurança');
+        await pagina.waitForLoadState('networkidle');
+        await pagina.waitForTimeout(800);
+        await (await linha(pagina, 'Consultoria de segurança')).click();
+        await pagina.waitForURL(/\/despesas\/\d+$/);
+        await pagina.waitForLoadState('networkidle');
+        await abasCarregadas(pagina);
+        await foto('aprovacao-recusada', null, { fullPage: true });
+
+        await como(ANA);
+        await ir('/perfis');
+        await botao('Aprovação de despesas');
+        await modal('aprovacao-regras');
+    }],
+
+    // 07 Recorrências e integrações
     ['Recorrências', async ({ pagina, como, ir, foto, modal, botao }) => {
         await como(BRUNO);
         await ir('/recorrencias');
@@ -167,7 +208,7 @@ export default [
         await modal('importar-valor');
     }],
 
-    // 07 Faturas do Drive
+    // 08 Faturas do Drive
     ['Faturas', async ({ pagina, como, ir, foto, modal, botao }) => {
         await como(BRUNO);
         await ir('/faturas?tab=todas');
@@ -196,7 +237,7 @@ export default [
         await modal('fatura-descartar');
     }],
 
-    // 08 Cadastros
+    // 09 Cadastros
     ['Cadastros', async ({ pagina, como, ir, foto, modal }) => {
         await como(BRUNO);
         await ir('/fornecedores');
@@ -215,7 +256,7 @@ export default [
         await foto('contas-de-pagamento');
     }],
 
-    // 09 Usuários
+    // 10 Usuários
     ['Usuários', async ({ pagina, como, ir, foto, modal, botao }) => {
         await como(ANA);
         await ir('/usuarios');
@@ -226,9 +267,16 @@ export default [
         await foto('usuario-form', null, { fullPage: true });
         await botao('Redefinir 2FA');
         await modal('usuario-redefinir-2fa');
+
+        await ir('/perfis');
+        await foto('perfis-lista');
+        await (await linha(pagina, 'Financeiro')).getByText('Editar', { exact: true }).click();
+        await pagina.waitForURL(/editar/);
+        await pagina.waitForLoadState('networkidle');
+        await foto('perfil-form', null, { fullPage: true });
     }],
 
-    // 10 Integrações
+    // 11 Integrações
     ['Integrações', async ({ pagina, como, ir, foto }) => {
         await como(ANA);
         await ir('/integracoes');
@@ -239,7 +287,7 @@ export default [
         await foto('integracao-cloudtalk', null, { fullPage: true });
     }],
 
-    // 11 Auditoria
+    // 12 Auditoria
     ['Auditoria', async ({ pagina, como, ir, foto, pronto }) => {
         await como(ANA);
         // Uma alteração de verdade, para o detalhe mostrar "antes" e "depois".

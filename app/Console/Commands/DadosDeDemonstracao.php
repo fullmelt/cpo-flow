@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\TipoContaPagamento;
 use App\Enums\TipoValorRecorrencia;
 use App\Exceptions\OperacaoInvalida;
@@ -61,10 +62,11 @@ class DadosDeDemonstracao extends Command
         Perfis::sincronizar();
 
         $administrador = $this->usuario('Ana Souza', 'ana@unicpo.test', Perfis::ADMINISTRADOR);
-        $this->usuario('Bruno Lima', 'bruno@unicpo.test', Perfis::FINANCEIRO);
+        $financeiro = $this->usuario('Bruno Lima', 'bruno@unicpo.test', Perfis::FINANCEIRO);
         $this->usuario('Carla Dias', 'carla@unicpo.test', Perfis::CONSULTA);
         $this->usuario('Diego Alves', 'diego@unicpo.test', Perfis::FINANCEIRO, comDoisFatores: false);
         $this->usuario('Elisa Rocha', 'elisa@unicpo.test', Perfis::CONSULTA)->update(['ativo' => false]);
+        $aprovador = $this->usuario('Fernanda Melo', 'fernanda@unicpo.test', Perfis::APROVADOR);
 
         Auth::login($administrador);
 
@@ -155,12 +157,45 @@ class DadosDeDemonstracao extends Command
             'competencia' => $hoje->subMonth()->startOfMonth(),
         ]);
         $this->faturas($hoje);
+        $this->aprovacoes($hoje, $financeiro, $aprovador, $fornecedores, $categorias, $centros);
 
         Auth::logout();
 
         $this->components->info('Dados de demonstração criados. Acesso: ana@unicpo.test / '.self::SENHA);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Liga a aprovação a partir de R$ 5.000,00 e deixa uma despesa de cada jeito:
+     * esperando, aprovada e recusada. Lançadas pelo Financeiro, decididas pela Aprovadora.
+     *
+     * @param  array<string, Fornecedor>  $fornecedores
+     * @param  array<string, Categoria>  $categorias
+     * @param  Collection<string, CentroCusto>  $centros
+     */
+    private function aprovacoes(CarbonImmutable $hoje, User $financeiro, User $aprovador, array $fornecedores, array $categorias, Collection $centros): void
+    {
+        (new RegrasDeAprovacao(exigir: true, aPartirDeCentavos: 500_000))->salvar();
+
+        Auth::login($financeiro);
+
+        $lancar = fn (string $descricao, string $fornecedor, string $categoria, string $centro, int $valor, int $dias) => Despesa::create([
+            'descricao' => $descricao,
+            'fornecedor_id' => $fornecedores[$fornecedor]->id,
+            'categoria_id' => $categorias[$categoria]->id,
+            'centro_custo_id' => $centros[$centro]->id,
+            'valor_centavos' => $valor,
+            'vencimento' => $hoje->addDays($dias),
+        ]);
+
+        $lancar('Notebooks para a equipe comercial', 'software', 'Software', 'COM', 1_890_000, 10);
+        $aprovada = $lancar('Treinamento da equipe de vendas', 'agencia', 'Serviços', 'COM', 620_000, 6);
+        $recusada = $lancar('Consultoria de segurança da informação', 'nuvem', 'Serviços', 'TEC', 750_000, 14);
+
+        Auth::login($aprovador);
+        $aprovada->aprovar();
+        $recusada->recusar('Falta a proposta assinada. Anexe a proposta e salve de novo.');
     }
 
     private function usuario(string $nome, string $email, string $perfil, bool $comDoisFatores = true): User

@@ -5,6 +5,15 @@
 O seu perfil não tem essa permissão, ou a despesa está numa situação que não permite a ação (por exemplo, só despesa
 **a pagar** mostra **Registrar pagamento**). Veja a tabela de perfis no capítulo Visão geral.
 
+### O botão Registrar pagamento não aparece.
+
+Confira a coluna **Aprovação**: despesa **aguardando aprovação** ou **recusada** não pode ser paga. Peça a aprovação a
+quem tem o perfil Aprovador; se foi recusada, leia o motivo na página da despesa, corrija e salve.
+
+### Lancei a despesa e não consigo aprovar.
+
+É de propósito: quem lança não aprova a própria despesa. Outra pessoa com a permissão Aprovar despesas precisa aprovar.
+
 ### Lancei uma despesa errada. Como apago?
 
 Nada é apagado no CPO Flow. Se ainda não foi paga, edite e corrija, ou **cancele** com o motivo. Se já foi paga,

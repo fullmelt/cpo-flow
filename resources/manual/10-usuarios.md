@@ -12,10 +12,13 @@ configurou faz isso no próximo acesso) e o **Último acesso**.
 1. Clique em **Criar usuário**.
 2. Em **Dados de acesso**, preencha **Nome**, **E-mail** e **Senha inicial** (pelo menos 12 caracteres, com letras e
    números).
-3. Em **Perfil e situação**, escolha o **Perfil**:
-   - **Administrador**: acesso total, inclusive usuários, integrações e auditoria.
+3. Em **Perfil e situação**, escolha o **Perfil**. Os prontos são:
+   - **Administrador**: acesso total, inclusive usuários, perfis, integrações e auditoria.
    - **Financeiro**: lança despesas e registra pagamentos.
+   - **Aprovador**: aprova ou recusa despesas.
    - **Consulta**: apenas visualiza.
+
+   Os perfis criados em **Perfis e permissões** aparecem na mesma lista.
 4. Clique em **Criar**.
 
 ![Formulário de usuário](/ajuda/usuario-form.jpg)
@@ -30,6 +33,44 @@ Clique no usuário, mude o **Perfil** ou preencha **Nova senha** (em branco, a s
 
 Você não consegue mudar o seu próprio perfil nem desativar o seu próprio acesso. Isso evita que um administrador tire o
 próprio acesso por engano; peça a outro administrador.
+
+## Perfis e permissões
+
+Fica em **Administração › Perfis e permissões**. Cada pessoa tem um perfil, e o perfil diz o que ela pode fazer.
+
+![Lista de perfis](/ajuda/perfis-lista.jpg)
+
+A lista mostra as permissões de cada perfil e quantas pessoas o usam.
+
+### Mudar as permissões de um perfil
+
+1. Clique em **Editar** na linha do perfil.
+2. Em **Permissões**, marque ou desmarque o que o perfil pode fazer.
+3. Clique em **Salvar alterações**.
+
+![Edição de um perfil](/ajuda/perfil-form.jpg)
+
+A mudança vale na hora para todas as pessoas com aquele perfil, e fica na trilha de ações como **Troca de
+permissões**, com a lista de antes e a de depois.
+
+- O **Administrador** não se edita: tem sempre todas as permissões.
+- Os perfis prontos (Financeiro, Aprovador, Consulta) mantêm o nome, mas as permissões são suas para mudar. As
+  atualizações do sistema não desfazem o que você mudou.
+- Você não consegue tirar **Gerenciar usuários e perfis** do perfil que você mesmo usa. Peça a outro administrador.
+
+### Criar um perfil
+
+Quando ninguém dos perfis prontos serve (por exemplo, alguém do Financeiro que também aprova despesas):
+
+1. Clique em **Novo perfil**.
+2. Dê um **Nome** e uma **Descrição** curta (aparece ao escolher o perfil no cadastro de usuário).
+3. Marque as **Permissões** e clique em **Criar**.
+
+Depois, escolha o perfil novo no cadastro da pessoa. Mesmo com as permissões de lançar e aprovar, ninguém aprova a
+despesa que lançou.
+
+Um perfil criado na tela pode ser excluído quando ninguém mais o usa (botão **Excluir** na edição). Os perfis prontos
+não se excluem.
 
 ## Desativar um usuário
 

@@ -2,26 +2,49 @@
 
 namespace App\Filament\Resources\Despesas\Schemas;
 
+use App\Aprovacao\RegrasDeAprovacao;
+use App\Enums\SituacaoAprovacao;
 use App\Filament\Campos\CampoCategoria;
 use App\Filament\Campos\CampoValor;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Support\Arquivos;
+use App\Support\Dinheiro;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 
 class DespesaForm
 {
+    private static function ajudaDoValor(): string
+    {
+        $ajuda = 'Se ainda não sabe o valor, deixe em branco: a despesa fica "aguardando valor".';
+        $regras = RegrasDeAprovacao::atuais();
+
+        if (! $regras->exigir) {
+            return $ajuda;
+        }
+
+        return $ajuda.($regras->aPartirDeCentavos > 0
+            ? ' A partir de '.Dinheiro::formatar($regras->aPartirDeCentavos).', precisa de aprovação antes do pagamento.'
+            : ' Toda despesa precisa de aprovação antes do pagamento.');
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
             ->components([
+                Callout::make('Despesa recusada')
+                    ->description(fn (?Despesa $record): string => 'Motivo: '.$record?->motivo_recusa.' Ao salvar com as correções, ela volta para aprovação.')
+                    ->danger()
+                    ->columnSpanFull()
+                    ->visible(fn (?Despesa $record): bool => $record?->aprovacao === SituacaoAprovacao::Recusada),
                 Section::make('Despesa')
                     ->columns(2)
                     ->columnSpanFull()
@@ -73,7 +96,7 @@ class DespesaForm
                     ->schema([
                         CampoValor::make('valor_centavos')
                             ->label('Valor')
-                            ->helperText('Se ainda não sabe o valor, deixe em branco: a despesa fica "aguardando valor".'),
+                            ->helperText(fn (): string => self::ajudaDoValor()),
                         DatePicker::make('vencimento')
                             ->label('Vencimento')
                             ->required(),

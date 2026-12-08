@@ -59,6 +59,11 @@ class UserFactory extends Factory
         return $this->comPerfil(Perfis::CONSULTA);
     }
 
+    public function aprovador(): static
+    {
+        return $this->comPerfil(Perfis::APROVADOR);
+    }
+
     private function comPerfil(string $perfil): static
     {
         return $this->afterCreating(fn (User $usuario) => $usuario->syncRoles([$perfil]));

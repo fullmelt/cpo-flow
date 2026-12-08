@@ -35,13 +35,17 @@ class DadosDeDemonstracaoTest extends TestCase
 
         $this->artisan('cpo:demonstracao')->assertSuccessful();
 
-        $this->assertSame(5, User::count());
+        $this->assertSame(6, User::count());
         $this->assertGreaterThan(90, Despesa::count());
         $this->assertSame(1, FaturaRecebida::where('situacao', SituacaoFatura::Lancada)->count());
         $this->assertSame(3, FaturaRecebida::where('situacao', SituacaoFatura::ParaConferir)->count());
         $this->assertSame(
             [SituacaoImportacao::Falha, SituacaoImportacao::Sucesso, SituacaoImportacao::Falha],
             Importacao::orderBy('id')->pluck('situacao')->all(),
+        );
+        $this->assertSame(
+            ['aprovada' => 1, 'pendente' => 1, 'recusada' => 1],
+            Despesa::whereNotNull('aprovacao')->get()->countBy(fn (Despesa $d) => $d->aprovacao->value)->sortKeys()->all(),
         );
 
         // Rodar de novo no mesmo banco não duplica.

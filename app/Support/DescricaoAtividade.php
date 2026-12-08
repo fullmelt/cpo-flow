@@ -2,14 +2,18 @@
 
 namespace App\Support;
 
+use App\Enums\SituacaoAprovacao;
+use App\Enums\SituacaoDespesa;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
+use App\Models\Configuracao;
 use App\Models\ContaPagamento;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Fornecedor;
 use App\Models\Integracao;
 use App\Models\Pagamento;
+use App\Models\Perfil;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -37,6 +41,8 @@ final class DescricaoAtividade
         Recorrencia::class => 'Recorrência',
         Integracao::class => 'Integração',
         FaturaRecebida::class => 'Fatura recebida',
+        Perfil::class => 'Perfil',
+        Configuracao::class => 'Configuração',
     ];
 
     /**
@@ -83,6 +89,11 @@ final class DescricaoAtividade
         'ativa' => 'Ativa',
         'configuracao' => 'Configuração',
         'motivo' => 'Motivo',
+        'aprovacao' => 'Aprovação',
+        'motivo_recusa' => 'Motivo da recusa',
+        'permissoes' => 'Permissões',
+        'chave' => 'Configuração',
+        'valor' => 'Valor',
     ];
 
     /**
@@ -95,6 +106,7 @@ final class DescricaoAtividade
         'restored' => 'Restauração',
         'perfil_alterado' => 'Troca de perfil',
         '2fa_redefinido' => '2FA redefinido',
+        'permissoes_alteradas' => 'Troca de permissões',
     ];
 
     public static function evento(?string $evento): string
@@ -133,6 +145,9 @@ final class DescricaoAtividade
     {
         return match (true) {
             $valor === null => '—',
+            $campo === 'situacao' && is_string($valor) => SituacaoDespesa::tryFrom($valor)?->rotulo() ?? $valor,
+            $campo === 'aprovacao' && is_string($valor) => SituacaoAprovacao::tryFrom($valor)?->rotulo() ?? $valor,
+            $campo === 'permissoes' && is_array($valor) => $valor === [] ? 'nenhuma' : implode('; ', $valor),
             str_ends_with($campo, '_centavos') && is_numeric($valor) => Dinheiro::formatar((int) $valor),
             $valor === true => 'sim',
             $valor === false => 'não',

@@ -15,7 +15,7 @@ class ManualTest extends TestCase
         $capitulos = Manual::capitulos();
 
         // Cada tela do sistema tem o seu capítulo; um recurso novo ganha capítulo (ou seção) e captura.
-        foreach (['visao-geral', 'primeiro-acesso', 'painel', 'despesas', 'pagamentos', 'recorrencias', 'faturas',
+        foreach (['visao-geral', 'primeiro-acesso', 'painel', 'despesas', 'pagamentos', 'aprovacao', 'recorrencias', 'faturas',
             'cadastros', 'usuarios', 'integracoes', 'auditoria', 'rotinas-automaticas', 'duvidas-frequentes'] as $slug) {
             $this->assertTrue($capitulos->has($slug), "falta o capítulo {$slug}");
         }

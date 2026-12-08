@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Aprovacao\RegrasDeAprovacao;
+use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Exceptions\OperacaoInvalida;
 use App\Models\Concerns\RegistraAtividade;
@@ -22,7 +24,13 @@ use Illuminate\Support\Facades\DB;
  * "aguardando valor"; com valor, "a pagar". "Paga" e "cancelada" só mudam
  * pelos métodos registrarPagamento(), estornarPagamento() e cancelar().
  *
+ * Aprovação (App\Aprovacao\RegrasDeAprovacao): despesa que exige aprovação
+ * entra como "aguardando aprovação" e só pode ser paga depois de aprovada.
+ * Mudar valor ou fornecedor de uma despesa aprovada, ou editar uma recusada,
+ * devolve a despesa para a fila. Quem lançou não aprova nem recusa.
+ *
  * @property SituacaoDespesa $situacao
+ * @property ?SituacaoAprovacao $aprovacao
  * @property ?int $valor_centavos
  * @property Carbon $vencimento
  * @property Carbon $competencia
@@ -63,15 +71,44 @@ class Despesa extends Model
         'competencia',
         'numero_documento',
         'situacao',
+        'aprovacao',
+        'motivo_recusa',
         'observacoes',
         'anexos',
         'motivo_cancelamento',
+    ];
+
+    /**
+     * Mudanças que, numa despesa já aprovada, pedem nova aprovação.
+     *
+     * @var list<string>
+     */
+    private const CAMPOS_QUE_PEDEM_NOVA_APROVACAO = ['valor_centavos', 'fornecedor_id'];
+
+    /**
+     * Mudanças que, numa despesa recusada, a mandam de volta para a aprovação.
+     *
+     * @var list<string>
+     */
+    private const CAMPOS_DA_DESPESA = [
+        'descricao',
+        'fornecedor_id',
+        'categoria_id',
+        'centro_custo_id',
+        'valor_centavos',
+        'vencimento',
+        'competencia',
+        'numero_documento',
+        'observacoes',
+        'anexos',
     ];
 
     protected function casts(): array
     {
         return [
             'situacao' => SituacaoDespesa::class,
+            'aprovacao' => SituacaoAprovacao::class,
+            'aprovacao_em' => 'datetime',
             'valor_centavos' => 'integer',
             'vencimento' => 'date',
             'competencia' => 'date',
@@ -105,7 +142,47 @@ class Despesa extends Model
             $despesa->situacao = $despesa->valor_centavos === null
                 ? SituacaoDespesa::AguardandoValor
                 : SituacaoDespesa::APagar;
+
+            $despesa->ajustarAprovacao();
         });
+    }
+
+    /**
+     * Põe na fila de aprovação, tira dela ou devolve a ela, conforme as regras
+     * e o que mudou. Só para despesa em aberto (chamado no saving).
+     */
+    private function ajustarAprovacao(): void
+    {
+        $editada = $this->isDirty(self::CAMPOS_DA_DESPESA);
+
+        if (! RegrasDeAprovacao::atuais()->exige($this)) {
+            // Uma aprovação dada continua registrada; o resto deixa de valer.
+            if ($this->aprovacao === SituacaoAprovacao::Pendente
+                || ($this->aprovacao === SituacaoAprovacao::Recusada && $editada)) {
+                $this->limparAprovacao(null);
+            }
+
+            return;
+        }
+
+        $voltaParaAFila = match ($this->aprovacao) {
+            null => true,
+            SituacaoAprovacao::Aprovada => $this->isDirty(self::CAMPOS_QUE_PEDEM_NOVA_APROVACAO),
+            SituacaoAprovacao::Recusada => $editada,
+            SituacaoAprovacao::Pendente => false,
+        };
+
+        if ($voltaParaAFila) {
+            $this->limparAprovacao(SituacaoAprovacao::Pendente);
+        }
+    }
+
+    private function limparAprovacao(?SituacaoAprovacao $situacao): void
+    {
+        $this->aprovacao = $situacao;
+        $this->aprovacao_por = null;
+        $this->aprovacao_em = null;
+        $this->motivo_recusa = null;
     }
 
     // Relações
@@ -167,6 +244,16 @@ class Despesa extends Model
     }
 
     /**
+     * Quem aprovou ou recusou.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function responsavelAprovacao(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'aprovacao_por');
+    }
+
+    /**
      * Todos os pagamentos, inclusive estornados.
      *
      * @return HasMany<Pagamento, $this>
@@ -208,6 +295,16 @@ class Despesa extends Model
         $query->whereIn('situacao', [SituacaoDespesa::AguardandoValor, SituacaoDespesa::APagar]);
     }
 
+    /**
+     * Em aberto e esperando aprovação.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeParaAprovar(Builder $query): void
+    {
+        $query->emAberto()->where('aprovacao', SituacaoAprovacao::Pendente);
+    }
+
     // Regras
 
     public function estaAtrasada(): bool
@@ -244,6 +341,12 @@ class Despesa extends Model
                     SituacaoDespesa::AguardandoValor => 'Informe o valor da despesa antes de registrar o pagamento.',
                     default => 'Esta despesa não pode ser paga.',
                 });
+            }
+
+            if ($despesa->aprovacao?->impedePagamento()) {
+                throw new OperacaoInvalida($despesa->aprovacao === SituacaoAprovacao::Recusada
+                    ? 'Esta despesa foi recusada e não pode ser paga. Corrija e salve (ela volta para aprovação) ou cancele.'
+                    : 'Esta despesa precisa ser aprovada antes do pagamento.');
             }
 
             if (($dados['valor_centavos'] ?? 0) <= 0) {
@@ -291,6 +394,67 @@ class Despesa extends Model
 
             $this->setRawAttributes($despesa->getAttributes(), true);
         });
+    }
+
+    /**
+     * Pode decidir sobre esta despesa (aprovar ou recusar)? Quem a lançou, não.
+     */
+    public function podeSerDecididaPor(?User $usuario): bool
+    {
+        return $usuario !== null
+            && $this->aprovacao === SituacaoAprovacao::Pendente
+            && ! $this->situacao->encerrada()
+            && $this->criado_por !== $usuario->getKey();
+    }
+
+    public function aprovar(): void
+    {
+        $this->decidir(SituacaoAprovacao::Aprovada);
+    }
+
+    public function recusar(string $motivo): void
+    {
+        if (blank($motivo)) {
+            throw new OperacaoInvalida('Informe o motivo da recusa.');
+        }
+
+        $this->decidir(SituacaoAprovacao::Recusada, $motivo);
+    }
+
+    private function decidir(SituacaoAprovacao $decisao, ?string $motivo = null): void
+    {
+        DB::transaction(function () use ($decisao, $motivo) {
+            $despesa = static::query()->lockForUpdate()->findOrFail($this->getKey());
+
+            if ($despesa->aprovacao !== SituacaoAprovacao::Pendente || $despesa->situacao->encerrada()) {
+                throw new OperacaoInvalida('Esta despesa não está aguardando aprovação.');
+            }
+
+            if ($despesa->criado_por !== null && $despesa->criado_por === auth()->id()) {
+                throw new OperacaoInvalida('Quem lançou a despesa não pode aprová-la nem recusá-la.');
+            }
+
+            $despesa->aprovacao = $decisao;
+            $despesa->aprovacao_por = auth()->id();
+            $despesa->aprovacao_em = now();
+            $despesa->motivo_recusa = $motivo;
+            $despesa->save();
+
+            $this->setRawAttributes($despesa->getAttributes(), true);
+        });
+    }
+
+    /**
+     * Tira da fila uma despesa que deixou de precisar de aprovação (regras mudaram).
+     */
+    public function dispensarAprovacao(): void
+    {
+        if ($this->aprovacao !== SituacaoAprovacao::Pendente) {
+            return;
+        }
+
+        $this->limparAprovacao(null);
+        $this->save();
     }
 
     public function cancelar(string $motivo): void

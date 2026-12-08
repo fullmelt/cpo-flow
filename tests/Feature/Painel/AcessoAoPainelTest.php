@@ -2,12 +2,14 @@
 
 namespace Tests\Feature\Painel;
 
+use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\EventoAcesso;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Painel;
 use App\Filament\Widgets\GastoPorMes;
 use App\Filament\Widgets\IndicadoresDoPainel;
 use App\Filament\Widgets\ProximosVencimentos;
+use App\Models\Despesa;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Livewire\Livewire;
@@ -96,6 +98,13 @@ class AcessoAoPainelTest extends TestCase
             'faturas para consulta' => ['consulta', '/faturas', 200],
             'integrações para financeiro' => ['financeiro', '/integracoes', 403],
             'integrações para administrador' => ['administrador', '/integracoes', 200],
+            'perfis para financeiro' => ['financeiro', '/perfis', 403],
+            'perfis para aprovador' => ['aprovador', '/perfis', 403],
+            'perfis para administrador' => ['administrador', '/perfis', 200],
+            'novo perfil para administrador' => ['administrador', '/perfis/novo', 200],
+            'despesas para aprovador' => ['aprovador', '/despesas', 200],
+            'nova despesa para aprovador' => ['aprovador', '/despesas/nova', 403],
+            'usuários para aprovador' => ['aprovador', '/usuarios', 403],
         ];
     }
 
@@ -132,6 +141,23 @@ class AcessoAoPainelTest extends TestCase
             ->assertOk()
             ->assertSee('Aluguel da sede')
             ->assertDontSee($edicao);
+    }
+
+    public function test_aprovar_so_quem_tem_a_permissao_e_nao_lancou_a_despesa(): void
+    {
+        (new RegrasDeAprovacao(exigir: true))->salvar();
+        $financeiro = User::factory()->financeiro()->create();
+        $this->actingAs($financeiro);
+        $despesa = Despesa::factory()->create(['valor_centavos' => 10_000]);
+
+        $this->assertFalse($financeiro->can('aprovar', $despesa));
+        $this->assertFalse(User::factory()->consulta()->create()->can('aprovar', $despesa));
+        $this->assertTrue(User::factory()->aprovador()->create()->can('aprovar', $despesa));
+        $this->assertTrue(User::factory()->administrador()->create()->can('aprovar', $despesa));
+
+        $aprovador = User::factory()->aprovador()->create();
+        $this->assertFalse($aprovador->can('registrarPagamento', $despesa));
+        $this->assertFalse($aprovador->can('update', $despesa));
     }
 
     #[DataProvider('rotasRestritas')]

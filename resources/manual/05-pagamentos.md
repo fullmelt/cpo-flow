@@ -21,7 +21,9 @@ cédulas na linha.
 
 A despesa passa para **Paga** e o pagamento aparece na aba **Pagamentos** da despesa.
 
-Despesa **aguardando valor** não pode ser paga: informe o valor antes, editando a despesa.
+Despesa **aguardando valor** não pode ser paga: informe o valor antes, editando a despesa. Despesa **aguardando
+aprovação** ou **recusada** também não: o botão só aparece depois que ela for aprovada (veja o capítulo Aprovação de
+despesas).
 
 ## A aba Pagamentos
 
