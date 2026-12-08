@@ -18,7 +18,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 
 - PHP 8.3+, Laravel 13, Filament 5 (Livewire 4)
 - `spatie/laravel-permission` para perfis e `spatie/laravel-activitylog` (v4) para a trilha de ações
-- MySQL no Railway (SQLite no desenvolvimento e nos testes)
+- MySQL no Railway (SQLite no desenvolvimento; os testes rodam no SQLite e, no CI, também no MySQL 9.4)
 - Bucket do Railway, compatível com S3, para anexos; e-mail pelo Resend
 
 ## Rodar localmente
@@ -48,7 +48,8 @@ php artisan test
 vendor/bin/pint
 ```
 
-O GitHub Actions (`.github/workflows/testes.yml`) roda os dois em todo push para `main` e `develop` e em todo pull request.
+O GitHub Actions (`.github/workflows/testes.yml`) roda os dois em todo push para `main` e `develop` e em todo pull request,
+e repete os testes num MySQL igual ao do Railway.
 
 ## Despesas
 

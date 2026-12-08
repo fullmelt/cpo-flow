@@ -49,3 +49,56 @@ jobs:
           APP_DEBUG: "false"
           CACHE_STORE: array
         run: php artisan optimize && php artisan optimize:clear
+
+  # Os testes acima usam SQLite em memória (rápido). Este job roda os mesmos testes no
+  # MySQL, na versão do template do Railway, para pegar diferenças de SQL antes do deploy.
+  testes-mysql:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:9.4
+        env:
+          MYSQL_ROOT_PASSWORD: senha-de-teste
+          MYSQL_DATABASE: cpo_flow_testes
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -psenha-de-teste"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: cpo_flow_testes
+      DB_USERNAME: root
+      DB_PASSWORD: senha-de-teste
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_mysql, zip, bcmath
+          coverage: none
+
+      - name: Cache do Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+
+      - name: Instalar dependências
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar ambiente
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Testes no MySQL
+        run: php artisan test
