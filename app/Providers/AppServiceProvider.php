@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Categorias\ClassificadorClaude;
+use App\Categorias\ClassificadorDeCategorias;
 use App\Faturas\LeitorClaude;
 use App\Faturas\LeitorDeFaturas;
 use App\Models\AuditoriaAcesso;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(LeitorDeFaturas::class, LeitorClaude::class);
+        $this->app->bind(ClassificadorDeCategorias::class, ClassificadorClaude::class);
     }
 
     public function boot(): void

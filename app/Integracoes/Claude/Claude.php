@@ -41,12 +41,12 @@ final class Claude implements Integravel
 
     public function descricao(): string
     {
-        return 'Lê o PDF de cada fatura e extrai fornecedor, valor, vencimento e mês de referência, pela API da Anthropic.';
+        return 'Lê o PDF de cada fatura (fornecedor, valor, vencimento, mês de referência) e sugere a categoria das despesas novas pela descrição, pela API da Anthropic.';
     }
 
     public function textoAtiva(): string
     {
-        return 'Ativa: as faturas que chegam são lidas automaticamente. O uso é cobrado pela Anthropic por documento lido.';
+        return 'Ativa: as faturas que chegam são lidas automaticamente e a categoria das despesas novas é sugerida pela descrição. O uso é cobrado pela Anthropic por pedido.';
     }
 
     public function credenciaisObrigatorias(): array
@@ -97,14 +97,14 @@ final class Claude implements Integravel
     /**
      * @throws FalhaNaIntegracao
      */
-    public function cliente(Integracao $integracao): Client
+    public function cliente(Integracao $integracao, int $tempoLimite = self::TEMPO_LIMITE, int $novasTentativas = 2): Client
     {
         $chave = $integracao->credencial('api_key')
             ?? throw new FalhaNaIntegracao('Informe a chave da API da Anthropic (Administração › Integrações).');
 
         return new Client(apiKey: $chave, requestOptions: [
-            'transporter' => $this->transporte ?? new Guzzle(['timeout' => self::TEMPO_LIMITE]),
-            'maxRetries' => 2,
+            'transporter' => $this->transporte ?? new Guzzle(['timeout' => $tempoLimite]),
+            'maxRetries' => $novasTentativas,
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Despesas\Schemas;
 
+use App\Filament\Campos\CampoCategoria;
 use App\Filament\Campos\CampoValor;
 use App\Models\Categoria;
 use App\Models\Despesa;
@@ -30,6 +31,8 @@ class DespesaForm
                             ->placeholder('Ex.: Aluguel da sede, licenças do CloudTalk')
                             ->required()
                             ->maxLength(255)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(CampoCategoria::sugerir())
                             ->columnSpanFull(),
                         Select::make('fornecedor_id')
                             ->label('Fornecedor')
@@ -42,12 +45,10 @@ class DespesaForm
                                     ->orderBy('nome'),
                             )
                             ->searchable()
-                            ->preload(),
-                        Select::make('categoria_id')
-                            ->label('Categoria')
-                            ->options(fn (?Despesa $record): array => Categoria::opcoesParaSelecao($record?->categoria_id))
-                            ->searchable()
-                            ->required(),
+                            ->preload()
+                            ->live()
+                            ->afterStateUpdated(CampoCategoria::sugerir()),
+                        CampoCategoria::make(fn (?Despesa $record): array => Categoria::opcoesParaSelecao($record?->categoria_id)),
                         Select::make('centro_custo_id')
                             ->label('Centro de custo')
                             ->relationship(
@@ -64,6 +65,7 @@ class DespesaForm
                             ->label('Nº do documento')
                             ->placeholder('Nota fiscal, boleto, fatura')
                             ->maxLength(60),
+                        CampoCategoria::marcador(),
                     ]),
                 Section::make('Valor e datas')
                     ->columns(3)

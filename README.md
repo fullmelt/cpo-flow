@@ -63,6 +63,13 @@ e repete os testes num MySQL igual ao do Railway.
 - Nada se exclui. Fornecedores, categorias, centros de custo e contas de pagamento são desativados quando saem de uso.
 - Categorias têm dois níveis (categoria e subcategoria); filtrar por uma categoria traz também as subcategorias.
 - Anexos e comprovantes ficam privados no bucket e abrem por link temporário (30 minutos).
+- **Categoria sugerida**: ao digitar a descrição (despesa, recorrência ou "Criar despesa" de uma fatura), o sistema
+  preenche a categoria e diz de onde veio a sugestão. A ordem é: a mesma descrição já lançada antes (sem número nem mês,
+  então "Linhas móveis (11/2026)" vale para "Linhas móveis - dezembro"); a categoria de sempre do fornecedor (pelo menos
+  duas despesas e dois terços delas na mesma categoria); e, por último, o Claude, que recebe a descrição, o fornecedor,
+  as categorias ativas e exemplos já lançados. É só sugestão: quem escolheu à mão não tem a escolha trocada, e a
+  resposta do Claude só vale se for uma categoria ativa. Sem a integração do Claude ativa, ou se a API falhar, o campo
+  fica vazio como antes. A mesma pergunta não vai ao Claude duas vezes em 30 dias.
 
 ## Recorrências e integrações
 
@@ -98,7 +105,11 @@ por uma pessoa ou por um robô externo, e o sistema faz o resto.
    falha na leitura) e o financeiro escolhe: lançar em uma despesa existente, criar uma despesa nova, ler de novo ou
    descartar com motivo.
 
-Para funcionar: o fornecedor precisa ter o CNPJ no cadastro (vale também a mesma raiz de CNPJ, se for única) e a conta
+**Fornecedor novo**: se o CNPJ da fatura é válido (dígitos conferidos) e não está cadastrado, o fornecedor é cadastrado
+sozinho com o nome e o CNPJ do documento, e a fatura vai para a conferência dizendo isso. Ao criar a despesa pela fatura,
+fornecedor e categoria já vêm preenchidos. Da segunda fatura em diante o fornecedor já existe.
+
+Para lançar sozinho: o fornecedor precisa ter o CNPJ no cadastro (vale também a mesma raiz de CNPJ, se for única) e a conta
 precisa de uma recorrência de valor **variável**, que é quem cria a despesa *aguardando valor* todo mês.
 
 O mesmo arquivo nunca é lido duas vezes: o sistema lembra o ID do arquivo no Drive e o conteúdo (um PDF idêntico com
@@ -109,7 +120,8 @@ Configuração, só pelo administrador, em Administração › Integrações:
 - **Google Drive (faturas)**: chave JSON de uma conta de serviço do Google Cloud (com a API do Google Drive ativada no
   projeto) e o link da pasta. A pasta precisa ser compartilhada, como leitor, com o e-mail da conta de serviço, que a
   tela mostra depois de salvar a chave.
-- **Claude (leitura de faturas)**: chave da API da Anthropic. O uso é cobrado pela Anthropic por documento lido. O
+- **Claude (leitura de faturas)**: chave da API da Anthropic, usada também para sugerir categorias. O uso é cobrado
+  pela Anthropic por pedido. O
   modelo padrão é `claude-opus-5-5`; para trocar, defina `ANTHROPIC_MODELO`.
 
 As duas precisam estar ativas. "Testar conexão" em cada tela confere a chave e, no Drive, o acesso à pasta.
