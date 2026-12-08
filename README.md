@@ -12,12 +12,13 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | --- | --- | --- |
 | 1. Base | Login com 2FA, perfis, usuários, auditoria, temas, Railway, CI | Feita |
 | 2. Cadastros e despesas | Fornecedores, categorias, centros de custo, despesas, pagamentos, anexos | Feita |
-| 3. Recorrências e integrações | Recorrências, conector do CloudTalk com câmbio pela PTAX | Feita (importação de planilha fica para depois) |
+| 3. Recorrências e integrações | Recorrências, conector do CloudTalk com câmbio pela PTAX | Feita |
 | 3b. Faturas do Drive | Pasta do Google Drive lida de hora em hora, leitura do PDF pela API da Anthropic, fila de conferência | Feita |
 | 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | Feita |
 | Manual | Manual de utilização dentro do sistema (Ajuda › Manual), com capturas de tela e PDF | Feito |
 | 5a. Perfis e aprovação | Perfis e permissões editáveis na tela, perfil Aprovador, aprovação de despesas antes do pagamento | Feita |
-| 5b–5d | Importação de planilha, avisos de vencimento, relatórios e exportação | A fazer |
+| 5b. Importação de planilha | Despesas (inclusive já pagas) de CSV, Excel ou ODS, com mapeamento de colunas e prévia | Feita |
+| 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
 
@@ -73,6 +74,22 @@ e repete os testes num MySQL igual ao do Railway.
   as categorias ativas e exemplos já lançados. É só sugestão: quem escolheu à mão não tem a escolha trocada, e a
   resposta do Claude só vale se for uma categoria ativa. Sem a integração do Claude ativa, ou se a API falhar, o campo
   fica vazio como antes. A mesma pergunta não vai ao Claude duas vezes em 30 dias.
+
+### Importação de planilha
+
+**Despesas › Importar planilha** (permissão `despesas.importar`, do Financeiro). Lê CSV (`;` ou `,`, UTF-8 ou
+Windows-1252), `.xlsx` e `.ods`, até 5 MB e 2.000 linhas, só a primeira aba. Três etapas: arquivo, qual coluna é qual
+(`App\Planilhas\Campo` reconhece os cabeçalhos comuns) e prévia; nada é gravado antes de **Importar**.
+
+- `ImportadorDePlanilha::analisar()` interpreta cada linha (`Valores` converte datas, meses e dinheiro) e aponta erros
+  por linha; `importar()` refaz a análise e grava numa transação só as linhas sem erro.
+- Fornecedor, categoria ("Pai › Filha"), centro de custo e conta são achados pelo nome sem diferenciar maiúsculas e
+  acentos (fornecedor também pelo CNPJ/CPF); o que falta é cadastrado (`Cadastros`).
+- Linha igual a uma despesa não cancelada (descrição, valor e vencimento) fica de fora: importar de novo não duplica.
+- Linha com "Pago em" entra paga (`Despesa::salvarComoHistorica()` + `registrarPagamento()`), sem aprovação, e só para
+  quem tem `pagamentos.registrar`. As demais seguem a regra de aprovação.
+- Cada importação fica em `planilhas_importadas` (só inclusão), com o arquivo enviado, as contagens e as linhas que
+  ficaram de fora; a despesa guarda `planilha_importada_id`, que é um filtro da lista.
 
 ## Painel
 
@@ -174,7 +191,7 @@ Perfis prontos (o sistema nasce com eles):
 | Perfil | Pode |
 | --- | --- |
 | Administrador | Tudo, inclusive usuários, perfis, auditoria e configuração de integrações. Não se edita |
-| Financeiro | Lançar e editar despesas, registrar pagamentos, editar cadastros, executar importações |
+| Financeiro | Lançar, importar de planilha e editar despesas, registrar pagamentos, editar cadastros, executar importações |
 | Aprovador | Ver despesas e aprovar ou recusar as que esperam aprovação |
 | Consulta | Só visualizar despesas e o painel |
 

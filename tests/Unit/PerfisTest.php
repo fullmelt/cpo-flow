@@ -36,6 +36,13 @@ class PerfisTest extends TestCase
         $this->assertNotContains('despesas.aprovar', Perfis::mapa()[Perfis::FINANCEIRO]);
     }
 
+    public function test_financeiro_importa_planilha_e_consulta_nao(): void
+    {
+        $this->assertContains('despesas.importar', Perfis::mapa()[Perfis::FINANCEIRO]);
+        $this->assertNotContains('despesas.importar', Perfis::mapa()[Perfis::CONSULTA]);
+        $this->assertNotContains('despesas.importar', Perfis::mapa()[Perfis::APROVADOR]);
+    }
+
     public function test_todo_perfil_pronto_tem_descricao(): void
     {
         $this->assertEqualsCanonicalizing(array_keys(Perfis::mapa()), array_keys(Perfis::descricoes()));

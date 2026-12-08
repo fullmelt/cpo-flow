@@ -37,6 +37,7 @@ final class Perfis
         'integracoes.executar' => 'Executar importações',
         'despesas.ver' => 'Ver despesas e painel',
         'despesas.editar' => 'Lançar e editar despesas',
+        'despesas.importar' => 'Importar despesas de planilha (cadastra fornecedores, categorias, centros de custo e contas que faltarem)',
         'despesas.aprovar' => 'Aprovar ou recusar despesas (nunca as que a própria pessoa lançou)',
         'pagamentos.registrar' => 'Registrar pagamentos',
         'cadastros.editar' => 'Editar fornecedores, categorias e centros de custo',
@@ -54,6 +55,7 @@ final class Perfis
             self::FINANCEIRO => [
                 'despesas.ver',
                 'despesas.editar',
+                'despesas.importar',
                 'pagamentos.registrar',
                 'cadastros.editar',
                 'integracoes.executar',

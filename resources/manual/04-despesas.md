@@ -37,7 +37,7 @@ As abas no alto separam as despesas por situação: **Em aberto** (a aba inicial
 ### Filtros
 
 Clique no ícone de funil para filtrar por **Situação**, **Aprovação**, **Fornecedor**, **Categoria**, **Recorrência**, **Centro de
-custo**, período de **vencimento** e período de **competência**. Escolher uma categoria principal (Telefonia) traz também
+custo**, **Planilha importada**, período de **vencimento** e período de **competência**. Escolher uma categoria principal (Telefonia) traz também
 as subcategorias dela (Linhas móveis, Internet).
 
 ![Filtros da lista de despesas](/ajuda/despesas-filtros.jpg)
@@ -80,6 +80,52 @@ A sugestão nunca troca uma categoria que você escolheu à mão.
 A **competência** é o mês do consumo; o **vencimento** é o dia de pagar. A conta de telefone de novembro, que vence em
 10 de dezembro, tem competência 11/2026 e vencimento 10/12/2026. O painel e os relatórios de gasto usam a competência; a
 lista de contas a pagar usa o vencimento.
+
+## Importar uma planilha
+
+Para trazer de uma vez as despesas que vocês controlavam em planilha (inclusive as já pagas), clique em **Importar
+planilha**, no alto da lista. O botão aparece para quem tem a permissão "Importar despesas de planilha" (o perfil
+Financeiro já vem com ela). São três etapas, e nada é gravado antes da última.
+
+**1. Arquivo.** Envie a planilha em Excel (.xlsx), LibreOffice (.ods) ou CSV, até 5 MB e 2.000 linhas. Uma despesa por
+linha, com os nomes das colunas na primeira linha; só a primeira aba é lida. Pode ser a planilha que vocês já usam.
+Se preferir começar do zero, clique em **Baixar planilha-modelo**: ela vem com as colunas, dois exemplos e uma aba
+explicando cada coluna.
+
+![Primeira etapa: envio da planilha](/ajuda/importar-arquivo.jpg)
+
+**2. Colunas.** O sistema mostra as primeiras linhas da planilha e já escolhe as colunas cujos nomes reconhece
+("Histórico" vira Descrição, "Valor (R$)" vira Valor, "Favorecido" vira Fornecedor). Confira e escolha as que faltam;
+o que ficar em "Não importar" é ignorado. Só **Descrição** e **Vencimento** são obrigatórias.
+
+| Coluna | Como é lida |
+| --- | --- |
+| **Fornecedor** e **CNPJ ou CPF** | Procura pelo CNPJ/CPF e, sem ele, pelo nome, sem diferenciar maiúsculas e acentos. Fornecedor que não existe é cadastrado. |
+| **Categoria** | Pelo nome, ou "Pai › Filha" (também vale "Pai > Filha"). Categoria que não existe é cadastrada. Se a planilha não tem categoria, escolha uma em **Categoria para as linhas sem categoria**. |
+| **Centro de custo** | Pelo código ou pelo nome. O que não existe é cadastrado. |
+| **Valor** | `1.234,56`, `R$ 1.234,56` ou número do Excel. Em branco, a despesa entra aguardando valor. |
+| **Vencimento**, **Pago em** | Datas como `10/01/2026`, `10/1/26` ou `2026-01-10`. |
+| **Competência** | `01/2026`, `jan/2026` ou uma data. Em branco, usa o mês do vencimento. |
+| **Pago em**, **Valor pago**, **Conta** | Com "Pago em" preenchido, a despesa entra **já paga**, com o pagamento registrado. Valor pago em branco é igual ao valor; a conta que não existe é cadastrada. |
+
+![Segunda etapa: qual coluna é qual](/ajuda/importar-colunas.jpg)
+
+**3. Prévia.** Mostra quantas despesas entram, quantas já pagas, o valor total, os **cadastros novos** que serão criados e
+as **linhas que ficam de fora**, com o número da linha na planilha e o motivo. Confira com atenção os cadastros novos: um
+fornecedor escrito de outro jeito ("Nuvem Telecom" e "Nuvem Telecom S.A.") vira um cadastro a mais. Nesse caso, corrija a
+planilha e envie de novo. Clique em **Importar** para gravar.
+
+![Terceira etapa: prévia antes de importar](/ajuda/importar-previa.jpg)
+
+Depois de importar, a lista abre filtrada pelas despesas daquela planilha.
+
+- **Não duplica.** Linha com a mesma descrição, valor e vencimento de uma despesa que já está no sistema fica de fora.
+  Dá para importar de novo a mesma planilha depois de corrigir as linhas com erro: só as que faltavam entram.
+- **Aprovação.** Despesas em aberto seguem a regra de aprovação, como as lançadas à mão. As que já foram pagas entram
+  pagas, sem passar pela aprovação.
+- **Pagamentos.** Linhas com "Pago em" só entram para quem também pode registrar pagamentos.
+- **Histórico.** No pé da página de importação ficam as últimas planilhas importadas: o arquivo enviado (clique para
+  baixar), quem importou, quantas despesas entraram e as linhas que ficaram de fora, com o motivo.
 
 ## Ver uma despesa
 

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Despesas;
 use App\Filament\Concerns\RotulosEmPortugues;
 use App\Filament\Resources\Despesas\Pages\CreateDespesa;
 use App\Filament\Resources\Despesas\Pages\EditDespesa;
+use App\Filament\Resources\Despesas\Pages\ImportarDespesas;
 use App\Filament\Resources\Despesas\Pages\ListDespesas;
 use App\Filament\Resources\Despesas\Pages\ViewDespesa;
 use App\Filament\Resources\Despesas\RelationManagers\ImportacoesRelationManager;
@@ -88,6 +89,7 @@ class DespesaResource extends Resource
         return [
             'index' => ListDespesas::route('/'),
             'create' => CreateDespesa::route('/nova'),
+            'importar' => ImportarDespesas::route('/importar'),
             'view' => ViewDespesa::route('/{record}'),
             'edit' => EditDespesa::route('/{record}/editar'),
         ];

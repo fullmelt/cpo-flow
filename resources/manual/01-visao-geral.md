@@ -23,6 +23,7 @@ Cada pessoa tem um perfil, que define o que ela pode fazer. O sistema vem com qu
 | --- | :---: | :---: | :---: | :---: |
 | Ver o painel, as despesas, as recorrências e as faturas | ✔ | ✔ | ✔ | ✔ |
 | Lançar e editar despesas, recorrências e conferir faturas | ✔ | ✔ | | |
+| Importar despesas de planilha | ✔ | ✔ | | |
 | Aprovar ou recusar despesas (nunca as que a própria pessoa lançou) | ✔ | | ✔ | |
 | Registrar e estornar pagamentos | ✔ | ✔ | | |
 | Editar fornecedores, categorias, centros de custo e contas | ✔ | ✔ | | |

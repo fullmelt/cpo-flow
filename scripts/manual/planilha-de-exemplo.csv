@@ -1,0 +1,11 @@
+Vencimento;Despesa;Fornecedor;Categoria;Centro de custo;Valor;Pago em;Conta
+05/10/2025;Aluguel da sede;Imobiliária Horizonte Ltda;Aluguel;ADM;18.500,00;03/10/2025;Conta corrente principal
+05/11/2025;Aluguel da sede;Imobiliária Horizonte Ltda;Aluguel;ADM;18.500,00;04/11/2025;Conta corrente principal
+05/12/2025;Aluguel da sede;Imobiliária Horizonte Ltda;Aluguel;ADM;18.500,00;05/12/2025;Conta corrente principal
+15/10/2025;Linhas móveis;Nuvem Telecom S.A.;Telefonia › Linhas móveis;COM;4.087,30;15/10/2025;Cartão corporativo
+15/11/2025;Linhas móveis;Nuvem Telecom S.A.;Telefonia › Linhas móveis;COM;4.120,00;14/11/2025;Cartão corporativo
+20/11/2025;Seguro da frota;Seguradora Vértice;Seguros;OPE;2.340,00;20/11/2025;Conta corrente principal
+10/12/2025;Contabilidade;Contabilidade Prisma;Serviços;ADM;3.500,00;10/12/2025;Conta corrente principal
+18/12/2025;Energia elétrica;Companhia de Energia Exemplo;Utilidades;ADM;2.050,00;;
+22/12/2025;Treinamento da equipe;Escola Ágil;Treinamentos;COM;;;
+31/11/2025;Manutenção do ar-condicionado;Clima Frio Manutenção ME;Serviços;ADM;450,00;;

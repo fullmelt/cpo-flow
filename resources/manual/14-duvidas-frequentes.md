@@ -19,6 +19,12 @@ quem tem o perfil Aprovador; se foi recusada, leia o motivo na página da despes
 Nada é apagado no CPO Flow. Se ainda não foi paga, edite e corrija, ou **cancele** com o motivo. Se já foi paga,
 **estorne o pagamento** primeiro.
 
+### Importei uma planilha errada.
+
+A importação não se desfaz de uma vez. Na lista de despesas, filtre por **Planilha importada** para ver só as despesas
+dela e cancele as que não deviam ter entrado (as pagas, estorne antes). Fornecedores e categorias cadastrados a mais
+podem ser desativados em Cadastros.
+
 ### Registrei o pagamento na despesa errada.
 
 Abra a despesa, use **Estornar pagamento** com o motivo e registre o pagamento na despesa certa.

@@ -6,9 +6,11 @@ use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Models\Despesa;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 
 class ListDespesas extends ListRecords
@@ -18,6 +20,12 @@ class ListDespesas extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('importar')
+                ->label('Importar planilha')
+                ->icon(Heroicon::OutlinedArrowUpTray)
+                ->color('gray')
+                ->url(DespesaResource::getUrl('importar'))
+                ->visible(fn (): bool => ImportarDespesas::canAccess()),
             CreateAction::make()->label('Nova despesa'),
         ];
     }

@@ -26,6 +26,16 @@ async function abasCarregadas(pagina) {
     await pagina.waitForTimeout(400);
 }
 
+// Botão "Próximo" do assistente (etapas da importação).
+async function proximo(pagina) {
+    await pagina.locator('.fi-sc-wizard-footer button:visible', { hasText: 'Próximo' }).first().click();
+    await pagina.waitForLoadState('networkidle');
+    // O assistente rola até o topo dele com animação: espera terminar e volta ao topo da página.
+    await pagina.waitForTimeout(1500);
+    await pagina.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await pagina.waitForTimeout(400);
+}
+
 async function aba(pagina, texto) {
     await pagina.locator('.fi-tabs-item', { hasText: texto }).first().click();
     await pagina.waitForLoadState('networkidle');
@@ -115,6 +125,21 @@ export default [
         await foto('despesa-ver', null, { fullPage: true });
         await menu(pagina, 'Cancelar despesa');
         await modal('despesa-cancelar');
+    }],
+
+    // Fica só na prévia: importar mudaria os dados das capturas seguintes.
+    ['Despesas: importar planilha', async ({ pagina, como, ir, foto }) => {
+        await como(BRUNO);
+        await ir('/despesas/importar');
+        await pagina.locator('input[type=file]').first().setInputFiles(new URL('./planilha-de-exemplo.csv', import.meta.url).pathname);
+        await pagina.locator('.filepond--file-status-main', { hasText: /conclu|complete/i }).first().waitFor({ timeout: 15000 }).catch(() => {});
+        await pagina.waitForLoadState('networkidle');
+        await pagina.waitForTimeout(800);
+        await foto('importar-arquivo');
+        await proximo(pagina);
+        await foto('importar-colunas', null, { fullPage: true });
+        await proximo(pagina);
+        await foto('importar-previa', null, { fullPage: true });
     }],
 
     // 05 Pagamentos

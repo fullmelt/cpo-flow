@@ -28,6 +28,15 @@ class DespesaPolicy
         return $usuario->can('despesas.editar');
     }
 
+    /**
+     * Importar planilha. Linhas já pagas pedem também pagamentos.registrar
+     * (conferido linha a linha pelo ImportadorDePlanilha).
+     */
+    public function importar(User $usuario): bool
+    {
+        return $usuario->can('despesas.importar');
+    }
+
     public function update(User $usuario, Despesa $despesa): bool
     {
         return $usuario->can('despesas.editar') && ! $despesa->situacao->encerrada();

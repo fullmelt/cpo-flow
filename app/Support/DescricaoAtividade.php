@@ -14,6 +14,7 @@ use App\Models\Fornecedor;
 use App\Models\Integracao;
 use App\Models\Pagamento;
 use App\Models\Perfil;
+use App\Models\PlanilhaImportada;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Illuminate\Support\Str;
@@ -43,6 +44,7 @@ final class DescricaoAtividade
         FaturaRecebida::class => 'Fatura recebida',
         Perfil::class => 'Perfil',
         Configuracao::class => 'Configuração',
+        PlanilhaImportada::class => 'Planilha importada',
     ];
 
     /**
@@ -94,6 +96,13 @@ final class DescricaoAtividade
         'permissoes' => 'Permissões',
         'chave' => 'Configuração',
         'valor' => 'Valor',
+        'planilha_importada_id' => 'Planilha importada',
+        'nome_arquivo' => 'Arquivo',
+        'linhas' => 'Linhas',
+        'despesas_criadas' => 'Despesas criadas',
+        'despesas_pagas' => 'Já pagas',
+        'linhas_ignoradas' => 'Linhas ignoradas',
+        'cadastros_criados' => 'Cadastros criados',
     ];
 
     /**
@@ -148,6 +157,7 @@ final class DescricaoAtividade
             $campo === 'situacao' && is_string($valor) => SituacaoDespesa::tryFrom($valor)?->rotulo() ?? $valor,
             $campo === 'aprovacao' && is_string($valor) => SituacaoAprovacao::tryFrom($valor)?->rotulo() ?? $valor,
             $campo === 'permissoes' && is_array($valor) => $valor === [] ? 'nenhuma' : implode('; ', $valor),
+            $campo === 'cadastros_criados' && is_array($valor) => PlanilhaImportada::descreverCadastros($valor),
             str_ends_with($campo, '_centavos') && is_numeric($valor) => Dinheiro::formatar((int) $valor),
             $valor === true => 'sim',
             $valor === false => 'não',
