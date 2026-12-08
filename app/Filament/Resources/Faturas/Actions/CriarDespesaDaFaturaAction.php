@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\Faturas\Actions;
 
 use App\Exceptions\OperacaoInvalida;
+use App\Filament\Campos\CampoCategoria;
 use App\Filament\Campos\CampoValor;
 use App\Filament\Resources\Despesas\DespesaResource;
-use App\Models\Categoria;
 use App\Models\CentroCusto;
 use App\Models\FaturaRecebida;
 use App\Models\Fornecedor;
@@ -29,28 +29,33 @@ final class CriarDespesaDaFaturaAction
             ->modalHeading('Criar uma despesa nova com esta fatura')
             ->modalDescription('Use quando não existe uma despesa esperando esta fatura. O PDF vira anexo da despesa criada.')
             ->modalSubmitActionLabel('Criar despesa')
-            ->fillForm(fn (FaturaRecebida $record): array => [
-                'descricao' => trim(($record->fornecedor?->nome ?? $record->fornecedor_nome ?? 'Fatura').' '.($record->competencia ? '('.$record->competencia->format('m/Y').')' : '')),
-                'fornecedor_id' => $record->fornecedor_id,
-                'valor_centavos' => $record->valor_centavos,
-                'vencimento' => $record->vencimento?->toDateString(),
-                'competencia' => $record->competencia?->toDateString(),
-            ])
+            ->fillForm(function (FaturaRecebida $record): array {
+                $descricao = trim(($record->fornecedor?->nome ?? $record->fornecedor_nome ?? 'Fatura').' '.($record->competencia ? '('.$record->competencia->format('m/Y').')' : ''));
+
+                return [
+                    'descricao' => $descricao,
+                    'fornecedor_id' => $record->fornecedor_id,
+                    'valor_centavos' => $record->valor_centavos,
+                    'vencimento' => $record->vencimento?->toDateString(),
+                    'competencia' => $record->competencia?->toDateString(),
+                    ...CampoCategoria::preencher($descricao, $record->fornecedor_id),
+                ];
+            })
             ->schema([
                 TextInput::make('descricao')
                     ->label('Descrição')
                     ->required()
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(CampoCategoria::sugerir()),
                 Grid::make(2)->schema([
                     Select::make('fornecedor_id')
                         ->label('Fornecedor')
                         ->options(fn (): array => Fornecedor::query()->ativos()->orderBy('nome')->pluck('nome', 'id')->all())
-                        ->searchable(),
-                    Select::make('categoria_id')
-                        ->label('Categoria')
-                        ->options(fn (): array => Categoria::opcoesParaSelecao())
                         ->searchable()
-                        ->required(),
+                        ->live()
+                        ->afterStateUpdated(CampoCategoria::sugerir()),
+                    CampoCategoria::make(),
                     Select::make('centro_custo_id')
                         ->label('Centro de custo')
                         ->options(fn (): array => CentroCusto::query()->where('ativo', true)->orderBy('nome')->get()
@@ -67,6 +72,7 @@ final class CriarDespesaDaFaturaAction
                         ->displayFormat('m/Y')
                         ->helperText('Em branco, usa o mês do vencimento.'),
                 ]),
+                CampoCategoria::marcador(),
             ])
             ->action(function (FaturaRecebida $record, array $data, Action $action): void {
                 try {

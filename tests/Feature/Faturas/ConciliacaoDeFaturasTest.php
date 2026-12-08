@@ -131,6 +131,47 @@ class ConciliacaoDeFaturasTest extends TestCase
         ];
     }
 
+    public function test_fornecedor_novo_e_cadastrado_com_os_dados_da_fatura(): void
+    {
+        $fatura = $this->ler($this->fatura(), ['fornecedor_nome' => 'Nuvem Telecom Ltda', 'fornecedor_documento' => '02558157000162']);
+
+        $fornecedor = Fornecedor::firstWhere('documento', '02.558.157/0001-62');
+        $this->assertNotNull($fornecedor);
+        $this->assertSame('Nuvem Telecom Ltda', $fornecedor->nome);
+        $this->assertStringContainsString('operadora-novembro.pdf', $fornecedor->observacoes);
+        $this->assertSame($fornecedor->id, $fatura->fornecedor_id);
+        $this->assertSame(SituacaoFatura::ParaConferir, $fatura->situacao);
+        $this->assertStringContainsString('Fornecedor novo: Nuvem Telecom Ltda', $fatura->motivo);
+
+        // A fatura seguinte do mesmo fornecedor não cadastra outro.
+        $this->ler($this->fatura(), ['fornecedor_nome' => 'NUVEM TELECOM', 'fornecedor_documento' => '02.558.157/0001-62']);
+        $this->assertSame(1, Fornecedor::where('documento', '02.558.157/0001-62')->count());
+    }
+
+    /**
+     * @param  array<string, mixed>  $dados
+     */
+    #[DataProvider('semCadastroAutomatico')]
+    public function test_nao_cadastra_fornecedor_sem_dados_confiaveis(array $dados): void
+    {
+        $this->ler($this->fatura(), $dados);
+
+        $this->assertSame(1, Fornecedor::count());
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function semCadastroAutomatico(): array
+    {
+        return [
+            'CNPJ com dígito errado' => [['fornecedor_documento' => '99888777000166']],
+            'documento repetido' => [['fornecedor_documento' => '11111111111111']],
+            'sem nome' => [['fornecedor_nome' => null, 'fornecedor_documento' => '02558157000162']],
+            'não é cobrança' => [['eh_cobranca' => false, 'fornecedor_documento' => '02558157000162']],
+        ];
+    }
+
     public function test_duas_despesas_possiveis_vai_para_conferencia(): void
     {
         $this->despesaEsperada();

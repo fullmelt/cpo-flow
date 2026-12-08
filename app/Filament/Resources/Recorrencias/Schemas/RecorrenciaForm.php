@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Recorrencias\Schemas;
 
 use App\Enums\TipoValorRecorrencia;
+use App\Filament\Campos\CampoCategoria;
 use App\Filament\Campos\CampoValor;
 use App\Integracoes\Conectores;
 use App\Models\Categoria;
@@ -35,6 +36,8 @@ class RecorrenciaForm
                             ->helperText('Cada despesa recebe o mês no fim: "Aluguel da sede (12/2026)".')
                             ->required()
                             ->maxLength(200)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(CampoCategoria::sugerir())
                             ->columnSpanFull(),
                         Select::make('fornecedor_id')
                             ->label('Fornecedor')
@@ -46,12 +49,10 @@ class RecorrenciaForm
                                     ->orderBy('nome'),
                             )
                             ->searchable()
-                            ->preload(),
-                        Select::make('categoria_id')
-                            ->label('Categoria')
-                            ->options(fn (?Recorrencia $record): array => Categoria::opcoesParaSelecao($record?->categoria_id))
-                            ->searchable()
-                            ->required(),
+                            ->preload()
+                            ->live()
+                            ->afterStateUpdated(CampoCategoria::sugerir()),
+                        CampoCategoria::make(fn (?Recorrencia $record): array => Categoria::opcoesParaSelecao($record?->categoria_id)),
                         Select::make('centro_custo_id')
                             ->label('Centro de custo')
                             ->relationship(
@@ -68,6 +69,7 @@ class RecorrenciaForm
                             ->label('Observações')
                             ->rows(2)
                             ->columnSpanFull(),
+                        CampoCategoria::marcador(),
                     ]),
                 Section::make('Valor')
                     ->columns(2)

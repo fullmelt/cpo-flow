@@ -90,6 +90,23 @@ class TelasDeFaturaTest extends TestCase
         $this->assertSame($despesa->id, $fatura->refresh()->despesa_id);
     }
 
+    public function test_criar_despesa_ja_vem_com_a_categoria_sugerida(): void
+    {
+        $fornecedor = Fornecedor::factory()->create(['nome' => 'Operadora Exemplo']);
+        $categoria = Categoria::factory()->create(['nome' => 'Telefonia']);
+        Despesa::factory()->count(2)->create(['fornecedor_id' => $fornecedor->id, 'categoria_id' => $categoria->id]);
+        $fatura = $this->faturaParaConferir();
+        $fatura->forceFill(['fornecedor_id' => $fornecedor->id])->save();
+
+        Livewire::test(ViewFatura::class, ['record' => $fatura->getRouteKey()])
+            ->mountAction('criarDespesa')
+            ->assertActionDataSet(['categoria_id' => $categoria->id])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        $this->assertSame($categoria->id, Despesa::latest('id')->first()->categoria_id);
+    }
+
     public function test_descartar_pede_motivo_e_ler_de_novo_refaz_a_leitura(): void
     {
         $fatura = $this->faturaParaConferir();

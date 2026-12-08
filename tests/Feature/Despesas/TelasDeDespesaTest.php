@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Despesas;
 
+use App\Categorias\ClassificadorDeCategorias;
 use App\Enums\SituacaoDespesa;
 use App\Filament\Resources\Despesas\Pages\CreateDespesa;
 use App\Filament\Resources\Despesas\Pages\EditDespesa;
@@ -16,6 +17,7 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Tests\Support\ClassificadorFalso;
 use Tests\TestCase;
 
 class TelasDeDespesaTest extends TestCase
@@ -54,6 +56,22 @@ class TelasDeDespesaTest extends TestCase
         $this->assertCount(1, $despesa->anexos);
         Storage::disk('local')->assertExists($despesa->anexos[0]);
         $this->assertSame('boleto dezembro.pdf', $despesa->nomes_anexos[$despesa->anexos[0]]);
+    }
+
+    public function test_descricao_ja_usada_sugere_a_categoria_sem_passar_por_cima_da_escolha(): void
+    {
+        $this->app->instance(ClassificadorDeCategorias::class, new ClassificadorFalso);
+        $telefonia = Categoria::factory()->create(['nome' => 'Telefonia']);
+        $aluguel = Categoria::factory()->create(['nome' => 'Aluguel']);
+        Despesa::factory()->create(['descricao' => 'Linhas móveis (11/2026)', 'categoria_id' => $telefonia->id]);
+
+        Livewire::test(CreateDespesa::class)
+            ->fillForm(['descricao' => 'Linhas móveis (12/2026)'])
+            ->assertSchemaStateSet(['categoria_id' => $telefonia->id])
+            ->assertSee('Sugerida: despesas com esta descrição')
+            ->fillForm(['categoria_id' => $aluguel->id])
+            ->fillForm(['descricao' => 'Linhas móveis - dezembro'])
+            ->assertSchemaStateSet(['categoria_id' => $aluguel->id]);
     }
 
     public function test_despesa_sem_valor_fica_aguardando_valor(): void
