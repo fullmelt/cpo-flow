@@ -143,6 +143,9 @@ Configuração, só pelo administrador, em Administração › Integrações:
 
 As duas precisam estar ativas. "Testar conexão" em cada tela confere a chave e, no Drive, o acesso à pasta.
 
+Quando a busca não traz nada, ela diz por quê: a pasta não foi compartilhada com a conta de serviço (erro), não tem
+PDF, tem só arquivos de outro tipo ou subpastas (que ficam de fora), ou os PDFs já tinham sido recebidos.
+
 ## Perfis
 
 | Perfil | Pode |

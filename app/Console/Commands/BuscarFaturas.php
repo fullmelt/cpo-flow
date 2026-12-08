@@ -34,7 +34,7 @@ class BuscarFaturas extends Command
             return self::FAILURE;
         }
 
-        $this->info("Faturas novas: {$resultado['novas']}.");
+        $this->info(ReceptorDeFaturas::descrever($resultado));
 
         foreach ($resultado['erros'] as $erro) {
             $this->warn($erro);

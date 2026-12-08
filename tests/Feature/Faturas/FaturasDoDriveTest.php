@@ -30,6 +30,8 @@ class FaturasDoDriveTest extends TestCase
 {
     private const PDF = '%PDF-1.7 fatura de novembro';
 
+    private const PASTA = ['id' => 'PASTA123', 'name' => 'Faturas', 'mimeType' => 'application/vnd.google-apps.folder'];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -66,7 +68,7 @@ class FaturasDoDriveTest extends TestCase
         Http::fake([
             'oauth2.googleapis.com/token' => Http::response(['access_token' => 'token-do-google', 'expires_in' => 3600]),
             'www.googleapis.com/drive/v3/files?*' => Http::response(['files' => $arquivos]),
-            'www.googleapis.com/drive/v3/files/PASTA123*' => Http::response(['id' => 'PASTA123', 'name' => 'Faturas', 'mimeType' => 'application/vnd.google-apps.folder']),
+            'www.googleapis.com/drive/v3/files/PASTA123*' => Http::response(self::PASTA),
             'www.googleapis.com/drive/v3/files/*' => fn (Request $pedido) => Http::response(self::PDF.' '.basename(parse_url($pedido->url(), PHP_URL_PATH))),
         ]);
     }
@@ -74,7 +76,7 @@ class FaturasDoDriveTest extends TestCase
     public function test_busca_os_pdfs_novos_le_e_lanca_na_despesa(): void
     {
         $this->integracoesAtivas();
-        $this->fingirDrive([['id' => 'arq1', 'name' => 'operadora-novembro.pdf', 'size' => 1000]]);
+        $this->fingirDrive([['id' => 'arq1', 'name' => 'operadora-novembro.pdf', 'size' => 1000, 'mimeType' => 'application/pdf']]);
         $this->app->instance(LeitorDeFaturas::class, $leitor = LeitorFalso::que([]));
 
         $operadora = Fornecedor::factory()->create(['documento' => '11222333000181']);
@@ -113,10 +115,11 @@ class FaturasDoDriveTest extends TestCase
         Http::fake([
             'oauth2.googleapis.com/token' => Http::response(['access_token' => 't']),
             'www.googleapis.com/drive/v3/files?*' => Http::response(['files' => [
-                ['id' => 'arq1', 'name' => 'fatura.pdf', 'size' => 100],
-                ['id' => 'arq2', 'name' => 'fatura (1).pdf', 'size' => 100],
-                ['id' => 'arq3', 'name' => 'gigante.pdf', 'size' => 30 * 1024 * 1024],
+                ['id' => 'arq1', 'name' => 'fatura.pdf', 'size' => 100, 'mimeType' => 'application/pdf'],
+                ['id' => 'arq2', 'name' => 'fatura (1).pdf', 'size' => 100, 'mimeType' => 'application/pdf'],
+                ['id' => 'arq3', 'name' => 'gigante.pdf', 'size' => 30 * 1024 * 1024, 'mimeType' => 'application/pdf'],
             ]]),
+            'www.googleapis.com/drive/v3/files/PASTA123*' => Http::response(self::PASTA),
             'www.googleapis.com/drive/v3/files/*' => Http::response(self::PDF),
         ]);
 
@@ -151,17 +154,76 @@ class FaturasDoDriveTest extends TestCase
         ]);
 
         $this->assertSame(1, Artisan::call('cpo:buscar-faturas'));
-        $this->assertStringContainsString('compartilhada com o e-mail da conta de serviço', Artisan::output());
+        $this->assertStringContainsString('adicione cpo-flow@projeto.iam.gserviceaccount.com como leitor', Artisan::output());
         $this->assertSame(0, FaturaRecebida::count());
+    }
+
+    /**
+     * O Drive devolve lista vazia, e não erro, para uma pasta que a conta de serviço não enxerga.
+     */
+    public function test_pasta_nao_compartilhada_nao_passa_por_pasta_vazia(): void
+    {
+        $this->integracoesAtivas();
+
+        Http::fake([
+            'oauth2.googleapis.com/token' => Http::response(['access_token' => 't']),
+            'www.googleapis.com/drive/v3/files?*' => Http::response(['files' => []]),
+            'www.googleapis.com/drive/v3/files/PASTA123*' => Http::response(['error' => ['message' => 'File not found: PASTA123.']], 404),
+        ]);
+
+        $this->assertSame(1, Artisan::call('cpo:buscar-faturas'));
+        $this->assertStringContainsString('A conta de serviço não enxerga a pasta', Artisan::output());
+    }
+
+    public function test_busca_sem_novidade_diz_o_que_ficou_de_fora(): void
+    {
+        $this->integracoesAtivas();
+        $this->app->instance(LeitorDeFaturas::class, LeitorFalso::que([]));
+
+        $this->fingirDrive([
+            ['id' => 'f1', 'name' => 'conta.jpg', 'mimeType' => 'image/jpeg'],
+            ['id' => 'f2', 'name' => 'planilha', 'mimeType' => 'application/vnd.google-apps.spreadsheet'],
+            ['id' => 'f3', 'name' => '2026', 'mimeType' => 'application/vnd.google-apps.folder'],
+        ]);
+
+        Artisan::call('cpo:buscar-faturas');
+
+        $this->assertStringContainsString(
+            'Nenhum PDF na pasta "Faturas". Ficaram de fora 2 arquivos que não são PDF e 1 subpasta: só PDFs soltos na pasta são lidos.',
+            Artisan::output(),
+        );
+        $this->assertSame(0, FaturaRecebida::count());
+    }
+
+    /**
+     * PDF que chegou sem o tipo certo (envio por robô) vale pela extensão; documento do Google com nome ".pdf" não.
+     */
+    public function test_pdf_sem_tipo_vale_pela_extensao(): void
+    {
+        $this->integracoesAtivas();
+        $this->app->instance(LeitorDeFaturas::class, LeitorFalso::que([]));
+
+        $this->fingirDrive([
+            ['id' => 'f4', 'name' => 'Fatura Dezembro.PDF', 'size' => 10, 'mimeType' => 'application/octet-stream'],
+            ['id' => 'f5', 'name' => 'rascunho.pdf', 'mimeType' => 'application/vnd.google-apps.document'],
+        ]);
+
+        Artisan::call('cpo:buscar-faturas');
+
+        $this->assertStringContainsString('Faturas novas: 1. Ficou de fora 1 arquivo que não é PDF', Artisan::output());
+        $this->assertSame('f4', FaturaRecebida::sole()->arquivo_id);
+
+        Artisan::call('cpo:buscar-faturas');
+        $this->assertStringContainsString('Nenhuma fatura nova: o único PDF da pasta "Faturas" já tinha sido recebido.', Artisan::output());
     }
 
     public function test_testar_conexao_do_drive_e_chave_invalida(): void
     {
         $this->integracoesAtivas();
-        $this->fingirDrive([['id' => 'a', 'name' => 'a.pdf'], ['id' => 'b', 'name' => 'b.pdf']]);
+        $this->fingirDrive([['id' => 'a', 'name' => 'a.pdf'], ['id' => 'b', 'name' => 'b.pdf'], ['id' => 'c', 'name' => 'foto.png', 'mimeType' => 'image/png']]);
 
         $drive = Integracao::para('google_drive');
-        $this->assertSame('Conectado. Pasta "Faturas" com 2 PDFs.', app(GoogleDrive::class)->testarConexao($drive));
+        $this->assertSame('Conectado. Pasta "Faturas" com 2 PDFs. Ficou de fora 1 arquivo que não é PDF: só PDFs soltos na pasta são lidos.', app(GoogleDrive::class)->testarConexao($drive));
 
         $drive->atualizarCredenciais(['conta_de_servico' => json_encode(['client_email' => 'x@y', 'private_key' => 'não é uma chave'])]);
 
