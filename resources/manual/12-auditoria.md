@@ -25,8 +25,8 @@ ação automática (a geração das recorrências, a leitura das faturas, a impo
 
 ![Trilha de ações](/ajuda/trilha-acoes.jpg)
 
-Filtre por **Ação** (Criação, Alteração, Troca de perfil, 2FA redefinido…), **Tipo de registro** (Despesa, Pagamento,
-Usuário…), **Quem** e período.
+Filtre por **Ação** (Criação, Alteração, Troca de perfil, Troca de permissões, 2FA redefinido…), **Tipo de registro**
+(Despesa, Pagamento, Usuário, Perfil, Configuração…), **Quem** e período.
 
 Clique em **Visualizar** para ver o detalhe: cada campo alterado, com o valor **Antes** e **Depois**.
 

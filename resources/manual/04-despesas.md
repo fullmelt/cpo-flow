@@ -16,12 +16,17 @@ Despesas**. O número em vermelho ao lado do menu é a quantidade de despesas at
 O sistema muda a situação sozinho: quando você informa o valor, a despesa passa de "aguardando valor" para "a pagar";
 ao registrar o pagamento, vira "paga".
 
+Se a aprovação estiver ligada, a coluna **Aprovação** mostra também se a despesa está **Aguardando aprovação**,
+**Aprovada** ou **Recusada**. Despesa que espera aprovação ou foi recusada não pode ser paga (veja o capítulo Aprovação
+de despesas).
+
 ## A lista de despesas
 
 ![Lista de despesas](/ajuda/despesas-lista.jpg)
 
 As abas no alto separam as despesas por situação: **Em aberto** (a aba inicial, com as que aguardam valor e as a pagar),
-**Atrasadas**, **Aguardando valor**, **Pagas**, **Canceladas** e **Todas**.
+**Atrasadas**, **Aguardando valor**, **Pagas**, **Canceladas** e **Todas**. Com a aprovação ligada, aparece também a aba
+**Para aprovar**.
 
 - **Buscar**: o campo de busca procura pela descrição e pelo número do documento.
 - **Ordenar**: clique no título de **Vencimento**, **Competência** ou **Valor**.
@@ -31,7 +36,7 @@ As abas no alto separam as despesas por situação: **Em aberto** (a aba inicial
 
 ### Filtros
 
-Clique no ícone de funil para filtrar por **Situação**, **Fornecedor**, **Categoria**, **Recorrência**, **Centro de
+Clique no ícone de funil para filtrar por **Situação**, **Aprovação**, **Fornecedor**, **Categoria**, **Recorrência**, **Centro de
 custo**, período de **vencimento** e período de **competência**. Escolher uma categoria principal (Telefonia) traz também
 as subcategorias dela (Linhas móveis, Internet).
 
@@ -92,6 +97,8 @@ Abaixo dos dados ficam as abas:
 
 Clique em **Editar**, mude o que precisa e clique em **Salvar alterações**. Despesa **paga** ou **cancelada** não pode
 ser editada. Para corrigir uma despesa paga, estorne o pagamento antes.
+
+Com a aprovação ligada, mudar o valor ou o fornecedor de uma despesa aprovada a devolve para aprovação.
 
 ## Cancelar
 

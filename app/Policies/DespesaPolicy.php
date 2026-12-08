@@ -9,6 +9,7 @@ use App\Models\User;
 /**
  * Despesa paga ou cancelada não se edita: para mexer numa despesa paga,
  * estorne o pagamento antes. Ninguém exclui despesa; cancela, com motivo.
+ * Despesa aguardando aprovação ou recusada não se paga.
  */
 class DespesaPolicy
 {
@@ -39,7 +40,22 @@ class DespesaPolicy
 
     public function registrarPagamento(User $usuario, Despesa $despesa): bool
     {
-        return $usuario->can('pagamentos.registrar') && $despesa->situacao === SituacaoDespesa::APagar;
+        return $usuario->can('pagamentos.registrar')
+            && $despesa->situacao === SituacaoDespesa::APagar
+            && ! $despesa->aprovacao?->impedePagamento();
+    }
+
+    /**
+     * Quem lançou a despesa não decide sobre ela.
+     */
+    public function aprovar(User $usuario, Despesa $despesa): bool
+    {
+        return $usuario->can('despesas.aprovar') && $despesa->podeSerDecididaPor($usuario);
+    }
+
+    public function recusar(User $usuario, Despesa $despesa): bool
+    {
+        return $this->aprovar($usuario, $despesa);
     }
 
     public function estornarPagamento(User $usuario, Despesa $despesa): bool

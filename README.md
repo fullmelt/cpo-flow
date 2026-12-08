@@ -16,6 +16,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 3b. Faturas do Drive | Pasta do Google Drive lida de hora em hora, leitura do PDF pela API da Anthropic, fila de conferência | Feita |
 | 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | Feita |
 | Manual | Manual de utilização dentro do sistema (Ajuda › Manual), com capturas de tela e PDF | Feito |
+| 5a. Perfis e aprovação | Perfis e permissões editáveis na tela, perfil Aprovador, aprovação de despesas antes do pagamento | Feita |
+| 5b–5d | Importação de planilha, avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
 
@@ -167,14 +169,28 @@ existe e que toda captura é citada.
 
 ## Perfis
 
+Perfis prontos (o sistema nasce com eles):
+
 | Perfil | Pode |
 | --- | --- |
-| Administrador | Tudo, inclusive usuários, auditoria e configuração de integrações |
+| Administrador | Tudo, inclusive usuários, perfis, auditoria e configuração de integrações. Não se edita |
 | Financeiro | Lançar e editar despesas, registrar pagamentos, editar cadastros, executar importações |
+| Aprovador | Ver despesas e aprovar ou recusar as que esperam aprovação |
 | Consulta | Só visualizar despesas e o painel |
 
-As permissões de cada perfil estão em [`app/Support/Perfis.php`](app/Support/Perfis.php) e são aplicadas a cada deploy
-por `php artisan cpo:sincronizar-perfis`.
+As permissões existem no código, em [`app/Support/Perfis.php`](app/Support/Perfis.php). Os perfis são editados na tela
+**Administração › Perfis e permissões**, onde também se criam perfis novos; cada mudança vai para a trilha de ações
+("Troca de permissões"). O deploy roda `php artisan cpo:sincronizar-perfis`, que cria o que falta, mantém o
+Administrador com tudo e entrega cada permissão **nova** aos perfis prontos que a têm no mapa. Ele não desfaz o que foi
+mudado na tela.
+
+### Aprovação de despesas
+
+Ligada em **Perfis e permissões › Aprovação de despesas** (desligada por padrão), com valor mínimo e a opção de incluir as
+despesas de recorrências. Despesa que exige aprovação entra como "aguardando aprovação" e só pode ser paga depois de
+aprovada por quem tem `despesas.aprovar`; quem lançou não aprova nem recusa a própria. Recusa exige motivo. Mudar valor
+ou fornecedor de uma despesa aprovada, ou corrigir uma recusada, devolve a despesa para a fila. Regras em
+`App\Aprovacao\RegrasDeAprovacao` (guardadas em `configuracoes`) e em `Despesa::aprovar()`/`recusar()`.
 
 ## Auditoria
 

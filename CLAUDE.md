@@ -10,7 +10,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Estilo: `vendor/bin/pint` (o CI roda `pint --test`)
 - Servidor local: `composer dev`
 - Administrador: `php artisan cpo:criar-admin`
-- Perfis: `php artisan cpo:sincronizar-perfis` depois de mudar `app/Support/Perfis.php`
+- Perfis: `php artisan cpo:sincronizar-perfis` depois de mudar `app/Support/Perfis.php`. Os perfis são editáveis na tela
+  (`App\Models\Perfil`): permissão nova entra em `PERMISSOES` e no `mapa()`, e o sincronizar a entrega aos perfis
+  prontos sem desfazer o que foi mudado na tela
 
 ## Convenções
 
@@ -27,6 +29,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   (`Schemas/`, `Tables/`, `Pages/`) e depois ajuste: `$slug` em português, `$modelLabel`/`$pluralModelLabel` em
   minúsculas e o trait `App\Filament\Concerns\RotulosEmPortugues` (títulos "Centros de custo", não "Centros De Custo").
 - Autorização por policy com as permissões de `App\Support\Perfis`. Nunca confie só em esconder botão.
+- Aprovação de despesas: regras em `App\Aprovacao\RegrasDeAprovacao` (tabela `configuracoes`); o `saving` da despesa
+  põe na fila ou devolve a ela, e `registrarPagamento()` recusa o que não está aprovado. Quem lançou não aprova
+  (`Despesa::podeSerDecididaPor()`). Despesa criada por código entra na regra também.
 - Pacotes: `spatie/laravel-activitylog` está na v4 porque a v5 exige PHP 8.4. A API da v4 é `LogsActivity` +
   `getActivitylogOptions()`; não use nomes da v5.
 - Integrações: tudo o que aparece na tela de integrações é um `App\Integracoes\Integravel` registrado em

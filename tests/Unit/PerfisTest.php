@@ -25,4 +25,19 @@ class PerfisTest extends TestCase
             $this->assertStringEndsWith('.ver', $permissao);
         }
     }
+
+    public function test_aprovador_so_ve_e_aprova(): void
+    {
+        $this->assertEqualsCanonicalizing(['despesas.ver', 'despesas.aprovar'], Perfis::mapa()[Perfis::APROVADOR]);
+    }
+
+    public function test_financeiro_nasce_sem_aprovar(): void
+    {
+        $this->assertNotContains('despesas.aprovar', Perfis::mapa()[Perfis::FINANCEIRO]);
+    }
+
+    public function test_todo_perfil_pronto_tem_descricao(): void
+    {
+        $this->assertEqualsCanonicalizing(array_keys(Perfis::mapa()), array_keys(Perfis::descricoes()));
+    }
 }

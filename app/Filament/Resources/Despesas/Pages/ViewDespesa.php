@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Despesas\Pages;
 
+use App\Filament\Resources\Despesas\Actions\AprovarDespesaAction;
 use App\Filament\Resources\Despesas\Actions\CancelarDespesaAction;
 use App\Filament\Resources\Despesas\Actions\EstornarPagamentoAction;
 use App\Filament\Resources\Despesas\Actions\ImportarValorAction;
+use App\Filament\Resources\Despesas\Actions\RecusarDespesaAction;
 use App\Filament\Resources\Despesas\Actions\RegistrarPagamentoAction;
 use App\Filament\Resources\Despesas\DespesaResource;
 use Filament\Actions\ActionGroup;
@@ -23,6 +25,8 @@ class ViewDespesa extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            AprovarDespesaAction::make(),
+            RecusarDespesaAction::make(),
             ImportarValorAction::make(),
             RegistrarPagamentoAction::make(),
             EditAction::make(),

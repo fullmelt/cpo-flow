@@ -12,22 +12,27 @@ o que mudou.
   de cada mês sozinho.
 - **Receber faturas pelo Google Drive**: o PDF colocado numa pasta é lido automaticamente e lançado na despesa certa,
   ou vai para uma fila de conferência.
+- **Aprovar despesas**: as despesas a partir de um valor só são pagas depois que outra pessoa aprova.
 - **Acompanhar pelo painel**: quanto há a pagar, o que está atrasado, o gasto do mês e os próximos vencimentos.
 
 ## Perfis de acesso
 
-Cada pessoa tem um perfil, que define o que ela pode fazer:
+Cada pessoa tem um perfil, que define o que ela pode fazer. O sistema vem com quatro perfis prontos:
 
-| O que a pessoa pode fazer | Administrador | Financeiro | Consulta |
-| --- | :---: | :---: | :---: |
-| Ver o painel, as despesas, as recorrências e as faturas | ✔ | ✔ | ✔ |
-| Lançar e editar despesas, recorrências e conferir faturas | ✔ | ✔ | |
-| Registrar e estornar pagamentos | ✔ | ✔ | |
-| Editar fornecedores, categorias, centros de custo e contas | ✔ | ✔ | |
-| Buscar valores das integrações e faturas do Drive na hora | ✔ | ✔ | |
-| Configurar integrações (CloudTalk, Google Drive, Claude) | ✔ | | |
-| Gerenciar usuários | ✔ | | |
-| Ver as trilhas de auditoria (acessos e ações) | ✔ | | |
+| O que a pessoa pode fazer | Administrador | Financeiro | Aprovador | Consulta |
+| --- | :---: | :---: | :---: | :---: |
+| Ver o painel, as despesas, as recorrências e as faturas | ✔ | ✔ | ✔ | ✔ |
+| Lançar e editar despesas, recorrências e conferir faturas | ✔ | ✔ | | |
+| Aprovar ou recusar despesas (nunca as que a própria pessoa lançou) | ✔ | | ✔ | |
+| Registrar e estornar pagamentos | ✔ | ✔ | | |
+| Editar fornecedores, categorias, centros de custo e contas | ✔ | ✔ | | |
+| Buscar valores das integrações e faturas do Drive na hora | ✔ | ✔ | | |
+| Configurar integrações (CloudTalk, Google Drive, Claude) | ✔ | | | |
+| Gerenciar usuários e perfis | ✔ | | | |
+| Ver as trilhas de auditoria (acessos e ações) | ✔ | | | |
+
+Os administradores podem mudar as permissões dos perfis prontos (menos do Administrador, que tem sempre tudo) e criar
+perfis novos, em **Administração › Perfis e permissões** (veja o capítulo Usuários).
 
 Se um botão ou menu citado neste manual não aparece para você, é porque o seu perfil não tem essa permissão. Peça a um
 administrador.
@@ -37,7 +42,7 @@ administrador.
 - **Painel**: a página inicial, com o resumo.
 - **Financeiro**: despesas, recorrências e faturas recebidas.
 - **Cadastros**: fornecedores, categorias, centros de custo e contas de pagamento.
-- **Administração**: usuários, integrações e as trilhas de auditoria (só administradores).
+- **Administração**: usuários, perfis e permissões, integrações e as trilhas de auditoria (só administradores).
 - **Ajuda**: este manual.
 
 No canto superior direito ficam a busca e o menu da sua conta (seu perfil, tema claro ou escuro e sair). O menu lateral

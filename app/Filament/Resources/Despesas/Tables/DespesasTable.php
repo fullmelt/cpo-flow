@@ -2,8 +2,10 @@
 
 namespace App\Filament\Resources\Despesas\Tables;
 
+use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Filament\Filtros\Periodo;
+use App\Filament\Resources\Despesas\Actions\AprovarDespesaAction;
 use App\Filament\Resources\Despesas\Actions\CancelarDespesaAction;
 use App\Filament\Resources\Despesas\Actions\RegistrarPagamentoAction;
 use App\Filament\Resources\Despesas\DespesaResource;
@@ -63,12 +65,22 @@ class DespesasTable
                     ->badge()
                     ->formatStateUsing(fn (Despesa $record): string => $record->exibicaoSituacao()['rotulo'])
                     ->color(fn (Despesa $record): string => $record->exibicaoSituacao()['cor']),
+                TextColumn::make('aprovacao')
+                    ->label('Aprovação')
+                    ->badge()
+                    ->formatStateUsing(fn (SituacaoAprovacao $state): string => $state->rotulo())
+                    ->color(fn (SituacaoAprovacao $state): string => $state->cor())
+                    ->placeholder('—')
+                    ->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('situacao')
                     ->label('Situação')
                     ->options(SituacaoDespesa::opcoes())
                     ->multiple(),
+                SelectFilter::make('aprovacao')
+                    ->label('Aprovação')
+                    ->options(SituacaoAprovacao::opcoes()),
                 SelectFilter::make('fornecedor')
                     ->label('Fornecedor')
                     ->relationship('fornecedor', 'nome')
@@ -103,6 +115,7 @@ class DespesasTable
             ->filtersFormColumns(2)
             ->recordUrl(fn (Despesa $record): string => DespesaResource::getUrl('view', ['record' => $record]))
             ->recordActions([
+                AprovarDespesaAction::make()->iconButton()->tooltip('Aprovar'),
                 RegistrarPagamentoAction::make()->iconButton()->tooltip('Registrar pagamento'),
                 ActionGroup::make([
                     ViewAction::make(),
