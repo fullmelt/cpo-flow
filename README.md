@@ -14,7 +14,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 2. Cadastros e despesas | Fornecedores, categorias, centros de custo, despesas, pagamentos, anexos | Feita |
 | 3. Recorrências e integrações | Recorrências, conector do CloudTalk com câmbio pela PTAX | Feita (importação de planilha fica para depois) |
 | 3b. Faturas do Drive | Pasta do Google Drive lida de hora em hora, leitura do PDF pela API da Anthropic, fila de conferência | Feita |
-| 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | A fazer |
+| 4. Painel | Indicadores, vencimentos, gastos por categoria e centro de custo | Feita |
 
 ## Stack
 
@@ -70,6 +70,23 @@ e repete os testes num MySQL igual ao do Railway.
   as categorias ativas e exemplos já lançados. É só sugestão: quem escolheu à mão não tem a escolha trocada, e a
   resposta do Claude só vale se for uma categoria ativa. Sem a integração do Claude ativa, ou se a API falhar, o campo
   fica vazio como antes. A mesma pergunta não vai ao Claude duas vezes em 30 dias.
+
+## Painel
+
+A página inicial, para quem vê despesas (todos os perfis). No alto, dois filtros que valem para a página inteira:
+**mês de competência** (o mês atual por padrão) e **centro de custo** (todos por padrão).
+
+- **Situação do dia**, que não depende do mês escolhido: total *a pagar*, *atrasadas* (com link para a aba de
+  atrasadas), o que *vence em 7 dias* e as *pendências* (despesas aguardando valor e faturas para conferir).
+- **Gasto do mês**: soma das despesas da competência que não foram canceladas, comparada com o mês anterior. As que
+  ainda aguardam valor não somam; o indicador diz quantas são.
+- **Pago no mês**: pagamentos pela data em que foram feitos, sem os estornados (vale o valor pago, com juros ou desconto).
+- **Gráficos**: gasto por competência nos 12 meses até o mês escolhido; gasto do mês por categoria (subcategorias
+  somam na categoria de cima) e por centro de custo. Acima de 8 barras, as menores se juntam em "Outras".
+- **Próximos vencimentos**: despesas em aberto que vencem nos próximos 30 dias, com as atrasadas no topo. Clicar abre
+  a despesa.
+
+As contas ficam em `App\Painel\Resumo`; os widgets do Filament só mostram.
 
 ## Recorrências e integrações
 
