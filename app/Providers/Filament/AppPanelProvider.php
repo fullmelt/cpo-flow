@@ -14,6 +14,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -50,7 +51,9 @@ class AppPanelProvider extends PanelProvider
             ])
             ->darkMode()
             ->defaultAvatarProvider(IniciaisLocais::class)
-            ->sidebarCollapsibleOnDesktop()
+            // O menu fica escondido e abre pelo botão no canto esquerdo do topo.
+            ->sidebarFullyCollapsibleOnDesktop()
+            ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => view('filament.menu-escondido')->render())
             ->unsavedChangesAlerts()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
