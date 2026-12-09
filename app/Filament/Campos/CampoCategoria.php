@@ -27,15 +27,15 @@ final class CampoCategoria
      */
     public static function make(?Closure $opcoes = null): Select
     {
-        return Select::make('categoria_id')
+        return CadastroRapido::categoria(Select::make('categoria_id')
             ->label('Categoria')
             ->options($opcoes ?? fn (): array => Categoria::opcoesParaSelecao())
             ->searchable()
             ->required()
             ->live()
-            // Escolhida à mão, deixa de ser sugestão e não é mais trocada.
+            // Escolhida à mão (ou criada no "+"), deixa de ser sugestão e não é mais trocada.
             ->afterStateUpdated(fn (Set $set) => $set(self::SUGESTAO, null))
-            ->helperText(fn (Get $get): ?string => $get(self::SUGESTAO));
+            ->helperText(fn (Get $get): ?string => $get(self::SUGESTAO)));
     }
 
     /**

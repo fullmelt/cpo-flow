@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Despesas\Actions;
 
 use App\Exceptions\OperacaoInvalida;
+use App\Filament\Campos\CadastroRapido;
 use App\Filament\Campos\CampoValor;
 use App\Models\ContaPagamento;
 use App\Models\Despesa;
@@ -40,10 +41,10 @@ final class RegistrarPagamentoAction
                     ->label('Valor pago')
                     ->helperText('Já vem com o valor da despesa; ajuste se houve juros ou desconto.')
                     ->required(),
-                Select::make('conta_pagamento_id')
+                CadastroRapido::contaDePagamento(Select::make('conta_pagamento_id')
                     ->label('Pago com')
                     ->options(fn (): array => ContaPagamento::query()->ativas()->orderBy('nome')->pluck('nome', 'id')->all())
-                    ->searchable(),
+                    ->searchable()),
                 FileUpload::make('comprovante')
                     ->label('Comprovante')
                     ->disk(fn (): string => config('filament.default_filesystem_disk'))

@@ -6,6 +6,9 @@ perfis consultam; Administrador e Financeiro criam e editam.
 As quatro telas funcionam do mesmo jeito: a lista com busca e filtro, o botão de criar no alto (**Criar fornecedor**,
 **Criar categoria**…) e **Editar** em cada linha. A criação e a edição abrem numa janela, sem sair da lista.
 
+Também dá para cadastrar sem sair da despesa: o **+** ao lado dos campos Fornecedor, Categoria, Centro de custo e Pago
+com abre o mesmo formulário (veja o capítulo Despesas).
+
 > **Nenhum cadastro é excluído.** O que não se usa mais é **desativado**: some das listas de escolha das despesas novas,
 > mas continua nas despesas antigas e nos relatórios.
 

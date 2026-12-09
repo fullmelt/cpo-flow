@@ -139,6 +139,11 @@ export default [
         await pagina.locator('input[placeholder="0,00"]').first().press('Tab');
         await pagina.waitForTimeout(400);
         await foto('despesa-nova', null, { fullPage: true });
+        // O "+" do fornecedor abre o cadastro numa janela; fotografa e fecha sem criar.
+        await pagina.locator('.fi-fo-field:has(label:has-text("Fornecedor")) button.fi-icon-btn').last().click();
+        await pagina.waitForTimeout(700);
+        await foto('despesa-novo-fornecedor', '.fi-modal-window >> visible=true');
+        await pagina.keyboard.press('Escape');
     }],
     ['Despesas: ver e cancelar', async ({ pagina, como, ir, foto, modal }) => {
         await como(BRUNO);
