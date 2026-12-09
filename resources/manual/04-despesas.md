@@ -1,7 +1,7 @@
 # Despesas
 
 A despesa é uma conta a pagar: o que é, de quem, quanto, quando vence e a que mês se refere. Fica em **Financeiro ›
-Despesas**. O número em vermelho ao lado do menu é a quantidade de despesas atrasadas.
+Despesas**, que abre nas contas do mês. O número em vermelho ao lado do menu é a quantidade de despesas atrasadas.
 
 ## Situações de uma despesa
 
@@ -20,13 +20,53 @@ Se a aprovação estiver ligada, a coluna **Aprovação** mostra também se a de
 **Aprovada** ou **Recusada**. Despesa que espera aprovação ou foi recusada não pode ser paga (veja o capítulo Aprovação
 de despesas).
 
-## A lista de despesas
+## Contas do mês
 
-![Lista de despesas](/ajuda/despesas-lista.jpg)
+![Contas do mês, agrupadas por categoria](/ajuda/despesas-mes.jpg)
 
-As abas no alto separam as despesas por situação: **Em aberto** (a aba inicial, com as que aguardam valor e as a pagar),
-**Atrasadas**, **Aguardando valor**, **Pagas**, **Canceladas** e **Todas**. Com a aprovação ligada, aparece também a aba
-**Para aprovar**.
+A tela de despesas mostra as contas que **vencem** no mês escolhido, separadas por categoria. As canceladas ficam de
+fora.
+
+- **Mês**: use as setas ‹ › ao lado do nome do mês, ou clique no nome para escolher outro mês e ano. **Ir para o mês
+  atual** volta para hoje.
+
+![Escolha do mês](/ajuda/despesas-mes-seletor.jpg)
+
+- **Resumo**: o cartão **Total do mês** soma tudo o que vence no mês, com a barra de quanto já foi quitado (pela
+  quantidade de contas). Ao lado: quantas despesas há, o **total pago** (o valor dos pagamentos, com juros ou
+  desconto), o **total pendente** com o que está em atraso em vermelho e as que estão **aguardando** valor ou aprovação.
+- **Atrasadas de meses anteriores**: se alguma conta de um mês anterior continua sem pagamento, um aviso vermelho
+  aparece acima das categorias, com o link para vê-las. Elas não entram nos totais do mês mostrado.
+- **Abas**: **Todas**, **Pendentes** (ainda não pagas), **Atrasadas** e **Pagas**, com a quantidade de cada uma.
+- **Categorias**: cada cartão é uma categoria principal (as subcategorias entram na principal e aparecem embaixo do
+  nome da conta). Mostra o total, a barra do que já foi pago e quanto está pago, pendente e atrasado. Clique no nome
+  para recolher ou abrir; **Abrir tudo** e **Recolher tudo** fazem isso com todas. **+ Categoria** cadastra uma
+  categoria nova.
+
+Em cada linha:
+
+| Coluna | O que mostra |
+| --- | --- |
+| **Círculo** | Clique no círculo vazio para **registrar o pagamento** (abre a mesma janela da página da despesa). Verde com ✓ é conta paga. Tracejado quer dizer que ainda não dá para pagar: passe o mouse para ver o motivo (sem valor, esperando aprovação, recusada ou seu perfil não registra pagamentos). |
+| **Conta** | A descrição, o fornecedor e a subcategoria. Clique para abrir a despesa. |
+| **Vencimento** | Em vermelho quando está atrasada. |
+| **Tipo** | **Fixa**, **Variável** ou **Integração** para as que vêm de uma recorrência; **Avulsa** para as lançadas uma a uma. |
+| **Status** | Pendente, Atrasada, Paga, Sem valor, Em aprovação ou Recusada. |
+| **Valor** | O valor da despesa; nas pagas, o valor do pagamento. |
+| **Ações** | O lápis edita a despesa (ou o olho, para quem só consulta e para as pagas); a lixeira cancela, pedindo o motivo. |
+
+![Registrar o pagamento pelo círculo](/ajuda/despesas-mes-pagar.jpg)
+
+No alto, **+ Despesa** lança uma conta nova, **Importar planilha** traz várias de uma vez e **Lista completa** abre a
+lista com busca e filtros.
+
+## Lista completa
+
+![Lista completa de despesas](/ajuda/despesas-lista.jpg)
+
+A **Lista completa** mostra as despesas de todos os meses, com busca, filtros e ordenação. As abas no alto separam por
+situação: **Em aberto** (a aba inicial, com as que aguardam valor e as a pagar), **Atrasadas**, **Aguardando valor**,
+**Pagas**, **Canceladas** e **Todas**. Com a aprovação ligada, aparece também a aba **Para aprovar**.
 
 - **Buscar**: o campo de busca procura pela descrição e pelo número do documento.
 - **Ordenar**: clique no título de **Vencimento**, **Competência** ou **Valor**.
@@ -42,12 +82,12 @@ as subcategorias dela (Linhas móveis, Internet).
 
 ![Filtros da lista de despesas](/ajuda/despesas-filtros.jpg)
 
-> Exemplo: para saber quanto a empresa pagou de telefonia no trimestre, abra a aba **Pagas**, filtre a categoria
+> Exemplo: para saber quanto a empresa pagou de telefonia no trimestre, abra a **Lista completa**, a aba **Pagas**, filtre a categoria
 > **Telefonia** e o período de competência. O total aparece no rodapé.
 
 ## Lançar uma despesa
 
-1. Clique em **Nova despesa**.
+1. Clique em **+ Despesa**, no alto da tela de despesas.
 2. Preencha a seção **Despesa**:
    - **Descrição**: o que é a conta, por exemplo "Aluguel da sede (12/2026)".
    - **Fornecedor**: quem cobra. Se não está na lista, cadastre antes em Cadastros › Fornecedores.

@@ -40,14 +40,18 @@ administrador.
 
 ## O menu
 
+O menu fica escondido para deixar a tela livre. Para abrir, clique no botão **☰** no canto superior esquerdo; para
+fechar, na seta **‹** no mesmo lugar. O sistema lembra da sua escolha neste navegador.
+
+![Menu aberto](/ajuda/menu-aberto.jpg)
+
 - **Painel**: a página inicial, com o resumo.
 - **Financeiro**: despesas, recorrências e faturas recebidas.
 - **Cadastros**: fornecedores, categorias, centros de custo e contas de pagamento.
 - **Administração**: usuários, perfis e permissões, integrações e as trilhas de auditoria (só administradores).
 - **Ajuda**: este manual.
 
-No canto superior direito ficam a busca e o menu da sua conta (seu perfil, tema claro ou escuro e sair). O menu lateral
-pode ser recolhido para ganhar espaço na tela.
+No canto superior direito ficam a busca e o menu da sua conta (seu perfil, tema claro ou escuro e sair).
 
 ## Regras que valem para o sistema todo
 

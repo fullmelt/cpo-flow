@@ -38,7 +38,7 @@ subcategoria) e **Ativa**.
 
 ![Cadastro de subcategoria](/ajuda/categoria-form.jpg)
 
-No painel, o gasto das subcategorias soma na categoria principal. No filtro da lista de despesas, escolher a principal
+No painel, o gasto das subcategorias soma na categoria principal. No filtro da lista completa de despesas, escolher a principal
 traz também as subcategorias.
 
 ## Centros de custo

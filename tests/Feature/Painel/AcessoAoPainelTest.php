@@ -104,6 +104,8 @@ class AcessoAoPainelTest extends TestCase
             'novo perfil para administrador' => ['administrador', '/perfis/novo', 200],
             'despesas para aprovador' => ['aprovador', '/despesas', 200],
             'nova despesa para aprovador' => ['aprovador', '/despesas/nova', 403],
+            'lista completa de despesas para consulta' => ['consulta', '/despesas/lista', 200],
+            'lista completa de despesas para aprovador' => ['aprovador', '/despesas/lista', 200],
             'importar planilha para financeiro' => ['financeiro', '/despesas/importar', 200],
             'importar planilha para consulta' => ['consulta', '/despesas/importar', 403],
             'importar planilha para aprovador' => ['aprovador', '/despesas/importar', 403],

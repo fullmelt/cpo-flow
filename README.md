@@ -18,6 +18,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Manual | Manual de utilização dentro do sistema (Ajuda › Manual), com capturas de tela e PDF | Feito |
 | 5a. Perfis e aprovação | Perfis e permissões editáveis na tela, perfil Aprovador, aprovação de despesas antes do pagamento | Feita |
 | 5b. Importação de planilha | Despesas (inclusive já pagas) de CSV, Excel ou ODS, com mapeamento de colunas e prévia | Feita |
+| Contas do mês | Despesas abrem no mês, com resumo, abas e grupos por categoria; menu lateral escondido | Feita |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
@@ -59,6 +60,11 @@ e repete os testes num MySQL igual ao do Railway.
 
 ## Despesas
 
+- **Contas do mês** (`/despesas`): as contas que vencem no mês escolhido, sem as canceladas. Resumo (total, pago,
+  pendente, atrasado, aguardando), abas (todas, pendentes, atrasadas, pagas) e grupos pela categoria principal. O
+  círculo da linha registra o pagamento; a lixeira cancela. Atrasadas de meses anteriores aparecem num aviso, fora dos
+  totais. Os números saem de `App\Despesas\ContasDoMes`. A **lista completa** (`/despesas/lista`) continua com busca,
+  filtros e todas as situações.
 - **Situação**: *aguardando valor* (lançada sem valor, comum em contas variáveis), *a pagar*, *paga* e *cancelada*.
   *Atrasada* é uma despesa a pagar com vencimento passado; não é gravada, é calculada.
 - **Pagamento**: data, valor pago (pode diferir do valor da despesa por juros ou desconto), conta usada e comprovante

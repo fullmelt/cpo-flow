@@ -201,7 +201,7 @@ class ImportarDespesas extends Page
             ->persistent()
             ->send();
 
-        $this->redirect(DespesaResource::getUrl('index', [
+        $this->redirect(DespesaResource::getUrl('lista', [
             'tab' => 'todas',
             'filters' => ['planilha_importada_id' => ['value' => $registro->id]],
         ]));
@@ -224,7 +224,7 @@ class ImportarDespesas extends Page
 
     public function linkDasDespesas(PlanilhaImportada $planilha): string
     {
-        return DespesaResource::getUrl('index', [
+        return DespesaResource::getUrl('lista', [
             'tab' => 'todas',
             'filters' => ['planilha_importada_id' => ['value' => $planilha->id]],
         ]);

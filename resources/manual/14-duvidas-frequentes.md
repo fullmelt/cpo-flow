@@ -21,7 +21,7 @@ Nada é apagado no CPO Flow. Se ainda não foi paga, edite e corrija, ou **cance
 
 ### Importei uma planilha errada.
 
-A importação não se desfaz de uma vez. Na lista de despesas, filtre por **Planilha importada** para ver só as despesas
+A importação não se desfaz de uma vez. Na lista completa de despesas, filtre por **Planilha importada** para ver só as despesas
 dela e cancele as que não deviam ter entrado (as pagas, estorne antes). Fornecedores e categorias cadastrados a mais
 podem ser desativados em Cadastros.
 
