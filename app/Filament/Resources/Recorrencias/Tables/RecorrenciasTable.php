@@ -19,7 +19,7 @@ class RecorrenciasTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['fornecedor', 'categoria.pai']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['fornecedor', 'categoria.pai.pai']))
             ->defaultSort('descricao')
             ->columns([
                 TextColumn::make('descricao')

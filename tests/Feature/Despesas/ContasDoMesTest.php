@@ -3,11 +3,13 @@
 namespace Tests\Feature\Despesas;
 
 use App\Despesas\ContasDoMes;
+use App\Filament\Resources\Despesas\Pages\ContasDoMesPage;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ContasDoMesTest extends TestCase
@@ -65,13 +67,51 @@ class ContasDoMesTest extends TestCase
         $this->assertSame(101_000, $grupos[0]['pago']);
         $this->assertSame(5_000, $grupos[0]['pendente']);
         $this->assertSame(95, $grupos[0]['percentualPago']);
-        $this->assertSame(['Aluguel da sede', 'Condomínio'], array_column($grupos[0]['despesas'], 'descricao'));
+        // Primeiro as da própria Ocupação, depois a seção de cada subcategoria.
+        $this->assertSame(['Condomínio', 'Aluguel da sede'], array_column($grupos[0]['despesas'], 'descricao'));
+        $this->assertSame([null, 'Aluguel'], array_column($grupos[0]['secoes'], 'nome'));
+        $this->assertSame([5_000, 101_000], array_column($grupos[0]['secoes'], 'total'));
         $this->assertSame(20_000, $grupos[1]['atrasado']);
 
         $atrasadas = $contas->grupos(ContasDoMes::ATRASADAS);
         $this->assertSame(['Software'], array_column($atrasadas, 'nome'));
         $this->assertSame(['Servidores'], array_column($atrasadas[0]['despesas'], 'descricao'));
         $this->assertSame(['Ocupação'], array_column($contas->grupos(ContasDoMes::PAGAS), 'nome'));
+    }
+
+    public function test_subcategorias_de_qualquer_nivel_ficam_no_card_da_categoria_de_cima(): void
+    {
+        $setor = Categoria::factory()->create(['nome' => 'Setor de Tecnologia']);
+        $software = Categoria::factory()->create(['nome' => 'Software', 'categoria_pai_id' => $setor->id]);
+        $nuvem = Categoria::factory()->create(['nome' => 'Nuvem', 'categoria_pai_id' => $software->id]);
+        $hardware = Categoria::factory()->create(['nome' => 'Hardware', 'categoria_pai_id' => $setor->id]);
+
+        $this->despesa('Servidores', '2026-12-08', 52_000, $nuvem);
+        $this->despesa('CRM', '2026-12-20', 64_000, $software);
+        $this->despesa('Notebook', '2026-12-10', 300_000, $hardware);
+        $this->despesa('Consultoria', '2026-12-15', 10_000, $setor);
+
+        $grupos = (new ContasDoMes(CarbonImmutable::parse('2026-12-01')))->grupos();
+
+        $this->assertSame(['Setor de Tecnologia'], array_column($grupos, 'nome'));
+        $this->assertSame(426_000, $grupos[0]['total']);
+        $this->assertSame([null, 'Hardware', 'Software', 'Software › Nuvem'], array_column($grupos[0]['secoes'], 'nome'));
+        $this->assertSame(['Consultoria', 'Notebook', 'CRM', 'Servidores'], array_column($grupos[0]['despesas'], 'descricao'));
+
+        $this->actingAs(User::factory()->financeiro()->create());
+        Livewire::withQueryParams(['mes' => '2026-12'])->test(ContasDoMesPage::class)
+            ->assertSeeInOrder(['SETOR DE TECNOLOGIA', '4 contas', 'Sem subcategoria', 'Consultoria', 'Hardware', 'Notebook', 'Software', 'CRM', 'Software › Nuvem', 'Servidores']);
+    }
+
+    public function test_card_sem_subcategorias_nao_mostra_secoes(): void
+    {
+        $software = Categoria::factory()->create(['nome' => 'Software']);
+        $this->despesa('CRM', '2026-12-20', 64_000, $software);
+
+        $this->actingAs(User::factory()->financeiro()->create());
+        Livewire::withQueryParams(['mes' => '2026-12'])->test(ContasDoMesPage::class)
+            ->assertSee('CRM')
+            ->assertDontSee('Sem subcategoria');
     }
 
     public function test_avisa_das_atrasadas_de_meses_anteriores_sem_somar_no_mes(): void

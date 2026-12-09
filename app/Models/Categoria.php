@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Categorias\Arvore;
+use App\Exceptions\OperacaoInvalida;
 use App\Models\Concerns\RegistraAtividade;
 use Database\Factories\CategoriaFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,8 +13,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Dois níveis: categoria (sem pai) e subcategoria (com pai). As despesas podem
- * usar qualquer um dos dois.
+ * Categorias em árvore: uma categoria pode ficar dentro de outra, em quantos níveis
+ * for preciso ("Setor de Tecnologia › Software › Nuvem"). As despesas podem usar
+ * qualquer nível. Cálculos com muitas categorias usam App\Categorias\Arvore.
  */
 class Categoria extends Model
 {
@@ -29,6 +32,15 @@ class Categoria extends Model
     protected array $camposAuditados = ['categoria_pai_id', 'nome', 'ativo'];
 
     protected $attributes = ['ativo' => true];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $categoria): void {
+            if ($categoria->categoria_pai_id !== null && ! $categoria->podeFicarDentroDe((int) $categoria->categoria_pai_id)) {
+                throw new OperacaoInvalida('Uma categoria não pode ficar dentro dela mesma nem de uma subcategoria dela.');
+            }
+        });
+    }
 
     protected function casts(): array
     {
@@ -60,27 +72,53 @@ class Categoria extends Model
     }
 
     /**
-     * "Pai › Filha", para listas e seleção.
+     * O caminho inteiro, "Setor › Software › Nuvem", para listas e detalhes. Carregue
+     * 'pai.pai' junto nas tabelas; níveis além disso são buscados aqui.
      */
     public function nomeCompleto(): string
     {
-        return $this->pai ? $this->pai->nome.' › '.$this->nome : $this->nome;
+        $nomes = [$this->nome];
+        $vistas = [$this->getKey()];
+
+        for ($atual = $this; $atual->categoria_pai_id !== null; $atual = $atual->pai) {
+            $atual->loadMissing('pai');
+
+            if ($atual->pai === null || in_array($atual->pai->getKey(), $vistas, true)) {
+                break;
+            }
+
+            array_unshift($nomes, $atual->pai->nome);
+            $vistas[] = $atual->pai->getKey();
+        }
+
+        return implode(' › ', $nomes);
     }
 
     /**
-     * Categorias ativas para seleção, no formato [id => "Pai › Filha"], em ordem alfabética.
+     * Pode ser posta dentro de $idPai? Não pode dentro dela mesma nem de nenhuma
+     * que esteja dentro dela (isso faria um laço).
+     */
+    public function podeFicarDentroDe(int $idPai): bool
+    {
+        return ! $this->exists || ! in_array($idPai, Arvore::carregar()->comDescendentes($this->getKey()), true);
+    }
+
+    /**
+     * Categorias ativas para seleção, no formato [id => "Pai › Filha"], em ordem de árvore.
      * $incluir mantém na lista a categoria já escolhida, mesmo que tenha sido desativada.
      *
      * @return array<int, string>
      */
     public static function opcoesParaSelecao(?int $incluir = null): array
     {
-        return static::query()
+        $ids = static::query()
             ->where(fn (Builder $query) => $query->where('ativo', true)->orWhere('id', $incluir))
-            ->with('pai')
-            ->get()
-            ->mapWithKeys(fn (self $categoria) => [$categoria->id => $categoria->nomeCompleto()])
-            ->sort()
+            ->pluck('id')
+            ->all();
+        $arvore = Arvore::carregar();
+
+        return collect($arvore->emOrdem($ids))
+            ->mapWithKeys(fn (int $id): array => [$id => $arvore->nomeCompleto($id)])
             ->all();
     }
 }

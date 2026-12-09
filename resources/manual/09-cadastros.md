@@ -30,19 +30,23 @@ partir da fatura…". Vale conferir e completar os dados.
 
 ## Categorias
 
-Classificam as despesas para o painel e os relatórios (aluguel, telefonia, software…). Há dois níveis: a categoria
-principal e as subcategorias dentro dela. Na lista, uma subcategoria aparece como "Telefonia › Linhas móveis", logo
-abaixo da categoria principal.
+Classificam as despesas para o painel e os relatórios (aluguel, telefonia, software…). Uma categoria pode ficar
+dentro de outra, em quantos níveis precisar: "Setor de Tecnologia › Software › Nuvem". Na lista, cada uma aparece
+com o caminho inteiro, logo abaixo da categoria de cima.
 
 ![Lista de categorias](/ajuda/categorias.jpg)
 
-Campos: **Nome**, **Dentro de** (em branco para uma categoria principal; escolha a principal para criar uma
+Campos: **Nome**, **Dentro de** (em branco para uma categoria principal; escolha outra categoria para criar uma
 subcategoria) e **Ativa**.
+
+Para reorganizar, edite a categoria e troque o **Dentro de**: as subcategorias dela e as despesas vão junto. Por
+exemplo, para juntar "Software" (com as subcategorias dela) em "Setor de Tecnologia", edite "Software" e escolha
+"Setor de Tecnologia". Uma categoria não pode ficar dentro dela mesma nem de uma subcategoria dela.
 
 ![Cadastro de subcategoria](/ajuda/categoria-form.jpg)
 
-No painel, o gasto das subcategorias soma na categoria principal. No filtro da lista completa de despesas, escolher a principal
-traz também as subcategorias.
+Na tela de despesas e no painel, o gasto das subcategorias soma na categoria principal. No filtro da lista completa
+de despesas, escolher uma categoria traz também as que estão dentro dela.
 
 ## Centros de custo
 

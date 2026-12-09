@@ -38,10 +38,12 @@ fora.
 - **Atrasadas de meses anteriores**: se alguma conta de um mês anterior continua sem pagamento, um aviso vermelho
   aparece acima das categorias, com o link para vê-las. Elas não entram nos totais do mês mostrado.
 - **Abas**: **Todas**, **Pendentes** (ainda não pagas), **Atrasadas** e **Pagas**, com a quantidade de cada uma.
-- **Categorias**: cada cartão é uma categoria principal (as subcategorias entram na principal e aparecem embaixo do
-  nome da conta). Mostra o total, a barra do que já foi pago e quanto está pago, pendente e atrasado. Clique no nome
-  para recolher ou abrir; **Abrir tudo** e **Recolher tudo** fazem isso com todas. **+ Categoria** cadastra uma
-  categoria nova.
+- **Categorias**: cada cartão é uma categoria principal, com as subcategorias dela dentro do mesmo cartão, em qualquer
+  nível. Quando há subcategorias, as contas ficam separadas por faixas com o nome de cada uma ("Software",
+  "Software › Nuvem"), a quantidade e o total; as lançadas na própria principal ficam em **Sem subcategoria**. O
+  cartão mostra o total, a barra do que já foi pago e quanto está pago, pendente e atrasado. Clique no nome para
+  recolher ou abrir; **Abrir tudo** e **Recolher tudo** fazem isso com todas. **+ Categoria** cadastra uma categoria
+  nova.
 
 Em cada linha:
 
@@ -95,8 +97,8 @@ situação: **Em aberto** (a aba inicial, com as que aguardam valor e as a pagar
 ### Filtros
 
 Clique no ícone de funil para filtrar por **Situação**, **Aprovação**, **Fornecedor**, **Categoria**, **Recorrência**, **Centro de
-custo**, **Planilha importada**, período de **vencimento** e período de **competência**. Escolher uma categoria principal (Telefonia) traz também
-as subcategorias dela (Linhas móveis, Internet).
+custo**, **Planilha importada**, período de **vencimento** e período de **competência**. Escolher uma categoria (Telefonia) traz também
+as que estão dentro dela, em qualquer nível (Linhas móveis, Internet).
 
 ![Filtros da lista de despesas](/ajuda/despesas-filtros.jpg)
 
@@ -170,7 +172,7 @@ o que ficar em "Não importar" é ignorado. Só **Descrição** e **Vencimento**
 | Coluna | Como é lida |
 | --- | --- |
 | **Fornecedor** e **CNPJ ou CPF** | Procura pelo CNPJ/CPF e, sem ele, pelo nome, sem diferenciar maiúsculas e acentos. Fornecedor que não existe é cadastrado. |
-| **Categoria** | Pelo nome, ou "Pai › Filha" (também vale "Pai > Filha"). Categoria que não existe é cadastrada. Se a planilha não tem categoria, escolha uma em **Categoria para as linhas sem categoria**. |
+| **Categoria** | Pelo nome, ou o caminho "Pai › Filha", com quantos níveis precisar (também vale "Pai > Filha"). Categoria que não existe é cadastrada. Se a planilha não tem categoria, escolha uma em **Categoria para as linhas sem categoria**. |
 | **Centro de custo** | Pelo código ou pelo nome. O que não existe é cadastrado. |
 | **Valor** | `1.234,56`, `R$ 1.234,56` ou número do Excel. Em branco, a despesa entra aguardando valor. |
 | **Vencimento**, **Pago em** | Datas como `10/01/2026`, `10/1/26` ou `2026-01-10`. |

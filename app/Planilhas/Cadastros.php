@@ -132,7 +132,10 @@ final class Cadastros
 
     /**
      * "Telefonia" acha a categoria pelo nome (em qualquer nível); "Serviços › Telefonia"
-     * acha a filha dentro da pai. Chame conferirCategoria() antes.
+     * acha a filha dentro da pai, e assim por diante em quantos níveis vierem. O primeiro
+     * nome é procurado em qualquer nível (de preferência entre as de cima), para
+     * "Software › Nuvem" continuar valendo depois que Software foi posta dentro de outra.
+     * O que falta no caminho é cadastrado. Chame conferirCategoria() antes.
      */
     public function categoria(string $texto): ?int
     {
@@ -145,21 +148,21 @@ final class Cadastros
             return $iguais !== [] ? $iguais[0]['id'] : $this->novaCategoria($partes[0], null, null);
         }
 
-        [$nomePai, $nomeFilha] = $partes;
-        $chavePai = Campo::normalizar($nomePai);
-        $pai = collect($this->categorias)->first(fn (array $categoria): bool => $categoria['pai'] === null && $categoria['chave'] === $chavePai);
-        $idPai = $pai['id'] ?? $this->novaCategoria($nomePai, null, null);
+        $iguais = $this->categoriasComNome(Campo::normalizar($partes[0]));
+        $primeira = collect($iguais)->firstWhere('pai', null) ?? $iguais[0] ?? null;
+        $idAtual = $primeira['id'] ?? $this->novaCategoria($partes[0], null, null);
+        $caminho = $partes[0];
 
-        if ($idPai !== null) {
-            $chaveFilha = Campo::normalizar($nomeFilha);
-            $filha = collect($this->categorias)->first(fn (array $categoria): bool => $categoria['pai'] === $idPai && $categoria['chave'] === $chaveFilha);
+        foreach (array_slice($partes, 1) as $nome) {
+            $chave = Campo::normalizar($nome);
+            $filha = $idAtual === null ? null : collect($this->categorias)
+                ->first(fn (array $categoria): bool => $categoria['pai'] === $idAtual && $categoria['chave'] === $chave);
 
-            if ($filha !== null) {
-                return $filha['id'];
-            }
+            $idAtual = $filha['id'] ?? $this->novaCategoria($nome, $caminho, $idAtual);
+            $caminho .= ' › '.$nome;
         }
 
-        return $this->novaCategoria($nomeFilha, $nomePai, $idPai);
+        return $idAtual;
     }
 
     public function centroDeCusto(string $texto): ?int
@@ -214,10 +217,6 @@ final class Cadastros
             fn (string $parte): bool => $parte !== '',
         ));
 
-        if (count($partes) > 2) {
-            throw new InvalidArgumentException("a categoria \"{$texto}\" tem mais de dois níveis. Use \"Pai › Filha\".");
-        }
-
         return $partes;
     }
 
@@ -229,10 +228,13 @@ final class Cadastros
         return array_values(array_filter($this->categorias, fn (array $categoria): bool => $categoria['chave'] === $chave));
     }
 
-    private function novaCategoria(string $nome, ?string $nomePai, ?int $idPai): ?int
+    /**
+     * @param  ?string  $caminhoPai  "Setor › Software", para a tela e para não cadastrar duas vezes.
+     */
+    private function novaCategoria(string $nome, ?string $caminhoPai, ?int $idPai): ?int
     {
-        $chave = Campo::normalizar(($nomePai !== null ? $nomePai.' › ' : '').$nome);
-        $rotulo = $nomePai !== null ? $nomePai.' › '.$nome : $nome;
+        $chave = Campo::normalizar(($caminhoPai !== null ? $caminhoPai.' › ' : '').$nome);
+        $rotulo = $caminhoPai !== null ? $caminhoPai.' › '.$nome : $nome;
 
         return $this->novo(self::CATEGORIAS, $chave, $rotulo, function () use ($nome, $idPai): int {
             $categoria = Categoria::create(['nome' => mb_substr($nome, 0, 255), 'categoria_pai_id' => $idPai]);

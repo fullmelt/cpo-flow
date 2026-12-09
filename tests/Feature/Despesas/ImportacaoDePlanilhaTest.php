@@ -212,6 +212,27 @@ class ImportacaoDePlanilhaTest extends TestCase
         $this->assertSame('Utilidades › Energia', Despesa::firstWhere('descricao', 'Energia')->categoria->nomeCompleto());
     }
 
+    public function test_categoria_em_varios_niveis(): void
+    {
+        $setor = Categoria::factory()->create(['nome' => 'Setor de Tecnologia']);
+        $software = Categoria::factory()->create(['nome' => 'Software', 'categoria_pai_id' => $setor->id]);
+        $nuvem = Categoria::factory()->create(['nome' => 'Nuvem', 'categoria_pai_id' => $software->id]);
+
+        $this->importar($this->csv([
+            ['Descrição', 'Categoria', 'Valor', 'Vencimento'],
+            ['Servidores', 'Setor de Tecnologia › Software › Nuvem', '520', '10/01/2026'],
+            ['Backup', 'Software > Nuvem', '80', '10/01/2026'],
+            ['CRM', 'Setor de Tecnologia › Software › CRM', '640', '10/01/2026'],
+        ]));
+
+        $this->assertSame($nuvem->id, Despesa::firstWhere('descricao', 'Servidores')->categoria_id);
+        $this->assertSame($nuvem->id, Despesa::firstWhere('descricao', 'Backup')->categoria_id, 'Software foi posta dentro do Setor e continua sendo achada.');
+        $crm = Despesa::firstWhere('descricao', 'CRM')->categoria;
+        $this->assertSame($software->id, $crm->categoria_pai_id);
+        $this->assertSame('Setor de Tecnologia › Software › CRM', $crm->nomeCompleto());
+        $this->assertSame(4, Categoria::count());
+    }
+
     public function test_linhas_com_erro_ficam_de_fora_com_o_motivo(): void
     {
         $pai1 = Categoria::factory()->create(['nome' => 'Escritório']);

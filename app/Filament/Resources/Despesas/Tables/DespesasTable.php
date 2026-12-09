@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Despesas\Tables;
 
+use App\Categorias\Arvore;
 use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Filament\Filtros\Periodo;
@@ -33,7 +34,7 @@ class DespesasTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['fornecedor', 'categoria.pai']))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with(['fornecedor', 'categoria.pai.pai']))
             ->defaultSort('vencimento')
             ->striped()
             ->columns([
@@ -100,13 +101,10 @@ class DespesasTable
                 SelectFilter::make('categoria')
                     ->label('Categoria')
                     ->options(fn (): array => Categoria::opcoesParaSelecao())
-                    // Escolher uma categoria principal traz também as subcategorias dela.
+                    // Escolher uma categoria traz também as que estão dentro dela, em qualquer nível.
                     ->query(fn (Builder $query, array $data): Builder => $query->when(
                         $data['value'] ?? null,
-                        fn (Builder $q, $id) => $q->whereHas(
-                            'categoria',
-                            fn (Builder $c) => $c->where('id', $id)->orWhere('categoria_pai_id', $id),
-                        ),
+                        fn (Builder $q, $id) => $q->whereIn('categoria_id', Arvore::carregar()->comDescendentes((int) $id)),
                     ))
                     ->searchable(),
                 SelectFilter::make('recorrencia')
