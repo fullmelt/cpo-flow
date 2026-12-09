@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Despesas;
 
 use App\Filament\Concerns\RotulosEmPortugues;
+use App\Filament\Resources\Despesas\Pages\ContasDoMesPage;
 use App\Filament\Resources\Despesas\Pages\CreateDespesa;
 use App\Filament\Resources\Despesas\Pages\EditDespesa;
+use App\Filament\Resources\Despesas\Pages\ImportarDespesas;
 use App\Filament\Resources\Despesas\Pages\ListDespesas;
 use App\Filament\Resources\Despesas\Pages\ViewDespesa;
 use App\Filament\Resources\Despesas\RelationManagers\ImportacoesRelationManager;
@@ -86,8 +88,10 @@ class DespesaResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListDespesas::route('/'),
+            'index' => ContasDoMesPage::route('/'),
+            'lista' => ListDespesas::route('/lista'),
             'create' => CreateDespesa::route('/nova'),
+            'importar' => ImportarDespesas::route('/importar'),
             'view' => ViewDespesa::route('/{record}'),
             'edit' => EditDespesa::route('/{record}/editar'),
         ];

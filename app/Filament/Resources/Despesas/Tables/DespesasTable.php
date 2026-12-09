@@ -11,6 +11,7 @@ use App\Filament\Resources\Despesas\Actions\RegistrarPagamentoAction;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Models\Categoria;
 use App\Models\Despesa;
+use App\Models\PlanilhaImportada;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -109,6 +110,12 @@ class DespesasTable
                     ->relationship('centroCusto', 'nome')
                     ->searchable()
                     ->preload(),
+                SelectFilter::make('planilha_importada_id')
+                    ->label('Planilha importada')
+                    ->options(fn (): array => PlanilhaImportada::query()->latest('id')->limit(50)->get()
+                        ->mapWithKeys(fn (PlanilhaImportada $planilha): array => [$planilha->id => $planilha->rotulo()])
+                        ->all())
+                    ->visible(fn (): bool => PlanilhaImportada::query()->exists()),
                 Periodo::make('vencimento', 'periodo_vencimento', 'Vencimento'),
                 Periodo::make('competencia', 'periodo_competencia', 'Competência'),
             ])

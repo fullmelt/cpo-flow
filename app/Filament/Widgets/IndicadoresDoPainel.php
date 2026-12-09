@@ -49,7 +49,7 @@ class IndicadoresDoPainel extends StatsOverviewWidget
                 ->description($atrasadas['quantidade'] > 0 ? self::despesas($atrasadas['quantidade']).' com vencimento passado' : 'Nenhuma despesa atrasada')
                 ->descriptionIcon($atrasadas['quantidade'] > 0 ? Heroicon::ExclamationTriangle : Heroicon::CheckCircle)
                 ->color($atrasadas['quantidade'] > 0 ? 'danger' : 'gray')
-                ->url($atrasadas['quantidade'] > 0 ? DespesaResource::getUrl('index', ['tab' => 'atrasadas']) : null),
+                ->url($atrasadas['quantidade'] > 0 ? DespesaResource::getUrl('lista', ['tab' => 'atrasadas']) : null),
 
             Stat::make('Vencem em 7 dias', Dinheiro::formatar($vencendo['total']))
                 ->description(self::despesas($vencendo['quantidade']).' até '.today()->addDays(7)->format('d/m')),

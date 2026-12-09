@@ -46,6 +46,7 @@ class Despesa extends Model
 
     protected $fillable = [
         'recorrencia_id',
+        'planilha_importada_id',
         'descricao',
         'fornecedor_id',
         'categoria_id',
@@ -62,6 +63,7 @@ class Despesa extends Model
     /** @var list<string> */
     protected array $camposAuditados = [
         'recorrencia_id',
+        'planilha_importada_id',
         'descricao',
         'fornecedor_id',
         'categoria_id',
@@ -103,6 +105,9 @@ class Despesa extends Model
         'anexos',
     ];
 
+    /** Gravando uma despesa já paga fora do sistema: ver salvarComoHistorica(). */
+    private bool $historica = false;
+
     protected function casts(): array
     {
         return [
@@ -143,8 +148,26 @@ class Despesa extends Model
                 ? SituacaoDespesa::AguardandoValor
                 : SituacaoDespesa::APagar;
 
-            $despesa->ajustarAprovacao();
+            if (! $despesa->historica) {
+                $despesa->ajustarAprovacao();
+            }
         });
+    }
+
+    /**
+     * Grava uma despesa que já foi paga fora do sistema (importação de planilha),
+     * sem passar pela aprovação: o pagamento já aconteceu, não há o que aprovar.
+     * Quem chama registra o pagamento logo em seguida.
+     */
+    public function salvarComoHistorica(): void
+    {
+        $this->historica = true;
+
+        try {
+            $this->save();
+        } finally {
+            $this->historica = false;
+        }
     }
 
     /**
@@ -217,6 +240,14 @@ class Despesa extends Model
     public function recorrencia(): BelongsTo
     {
         return $this->belongsTo(Recorrencia::class);
+    }
+
+    /**
+     * @return BelongsTo<PlanilhaImportada, $this>
+     */
+    public function planilhaImportada(): BelongsTo
+    {
+        return $this->belongsTo(PlanilhaImportada::class);
     }
 
     /**

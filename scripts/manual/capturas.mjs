@@ -26,6 +26,16 @@ async function abasCarregadas(pagina) {
     await pagina.waitForTimeout(400);
 }
 
+// Botão "Próximo" do assistente (etapas da importação).
+async function proximo(pagina) {
+    await pagina.locator('.fi-sc-wizard-footer button:visible', { hasText: 'Próximo' }).first().click();
+    await pagina.waitForLoadState('networkidle');
+    // O assistente rola até o topo dele com animação: espera terminar e volta ao topo da página.
+    await pagina.waitForTimeout(1500);
+    await pagina.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await pagina.waitForTimeout(400);
+}
+
 async function aba(pagina, texto) {
     await pagina.locator('.fi-tabs-item', { hasText: texto }).first().click();
     await pagina.waitForLoadState('networkidle');
@@ -77,16 +87,40 @@ export default [
     }],
 
     // 03 Painel
-    ['Painel', async ({ como, ir, foto }) => {
+    ['Painel', async ({ pagina, como, ir, foto }) => {
         await como(ANA);
         await ir('/');
         await foto('painel', null, { fullPage: true });
+        // O menu fica escondido: abre pelo botão no canto esquerdo do topo, fotografa e fecha de novo.
+        await pagina.locator('.fi-topbar-open-sidebar-btn').click();
+        await pagina.waitForTimeout(600);
+        await foto('menu-aberto');
+        await pagina.evaluate(() => window.Alpine.store('sidebar').close());
+        await pagina.waitForTimeout(400);
     }],
 
     // 04 Despesas
-    ['Despesas: lista e filtros', async ({ pagina, como, ir, foto }) => {
+    ['Despesas: contas do mês', async ({ pagina, como, ir, foto }) => {
         await como(BRUNO);
         await ir('/despesas');
+        await foto('despesas-mes', null, { fullPage: true });
+        await pagina.locator('.cpo-mes-atual').click();
+        await pagina.waitForTimeout(400);
+        // O seletor abre embaixo do cabeçalho: fotografa a faixa que inclui os dois.
+        const topo = await pagina.locator('.cpo-topo').boundingBox();
+        await foto('despesas-mes-seletor', null, { clip: { x: topo.x - 16, y: topo.y - 16, width: topo.width + 32, height: 380 } });
+        await pagina.keyboard.press('Escape');
+        // Só a janela: o pagamento de verdade fica para o capítulo de pagamentos.
+        await pagina.locator('.cpo-circulo-pagar').first().click();
+        await pagina.locator('.fi-modal-window').last().waitFor({ state: 'visible' });
+        await pagina.waitForTimeout(500);
+        await pagina.evaluate(() => document.activeElement?.blur());
+        await foto('despesas-mes-pagar', '.fi-modal-window >> visible=true');
+        await pagina.keyboard.press('Escape');
+    }],
+    ['Despesas: lista e filtros', async ({ pagina, como, ir, foto }) => {
+        await como(BRUNO);
+        await ir('/despesas/lista');
         await foto('despesas-lista');
         await pagina.getByRole('button', { name: 'Filtrar', exact: true }).first().click();
         await pagina.waitForTimeout(600);
@@ -108,7 +142,7 @@ export default [
     }],
     ['Despesas: ver e cancelar', async ({ pagina, como, ir, foto, modal }) => {
         await como(BRUNO);
-        await ir('/despesas?tab=atrasadas');
+        await ir('/despesas/lista?tab=atrasadas');
         await (await linha(pagina, 'Seguro do escritório')).click();
         await pagina.waitForURL(/\/despesas\/\d+$/);
         await pagina.waitForLoadState('networkidle');
@@ -117,17 +151,32 @@ export default [
         await modal('despesa-cancelar');
     }],
 
+    // Fica só na prévia: importar mudaria os dados das capturas seguintes.
+    ['Despesas: importar planilha', async ({ pagina, como, ir, foto }) => {
+        await como(BRUNO);
+        await ir('/despesas/importar');
+        await pagina.locator('input[type=file]').first().setInputFiles(new URL('./planilha-de-exemplo.csv', import.meta.url).pathname);
+        await pagina.locator('.filepond--file-status-main', { hasText: /conclu|complete/i }).first().waitFor({ timeout: 15000 }).catch(() => {});
+        await pagina.waitForLoadState('networkidle');
+        await pagina.waitForTimeout(800);
+        await foto('importar-arquivo');
+        await proximo(pagina);
+        await foto('importar-colunas', null, { fullPage: true });
+        await proximo(pagina);
+        await foto('importar-previa', null, { fullPage: true });
+    }],
+
     // 05 Pagamentos
     ['Pagamentos', async ({ pagina, como, ir, foto, modal, botao }) => {
         await como(BRUNO);
-        await ir('/despesas?tab=atrasadas');
+        await ir('/despesas/lista?tab=atrasadas');
         await (await linha(pagina, 'Seguro do escritório')).click();
         await pagina.waitForURL(/\/despesas\/\d+$/);
         await pagina.waitForLoadState('networkidle');
         await botao('Registrar pagamento');
         await modal('pagamento-registrar');
 
-        await ir('/despesas');
+        await ir('/despesas/lista');
         await pagina.locator('.fi-ta-search-field input').fill('ar-condicionado');
         await pagina.waitForLoadState('networkidle');
         await pagina.waitForTimeout(800);
@@ -136,7 +185,7 @@ export default [
         await pagina.waitForLoadState('networkidle');
         await foto('despesa-pagamentos', '.fi-resource-relation-manager');
 
-        await ir('/despesas?tab=pagas');
+        await ir('/despesas/lista?tab=pagas');
         await pagina.locator('.fi-ta-search-field input').fill('CloudTalk');
         await pagina.waitForLoadState('networkidle');
         await pagina.waitForTimeout(800);
@@ -150,7 +199,7 @@ export default [
     // 06 Aprovação de despesas
     ['Aprovação', async ({ pagina, como, ir, foto, modal, botao }) => {
         await como(FERNANDA);
-        await ir('/despesas?tab=para_aprovar');
+        await ir('/despesas/lista?tab=para_aprovar');
         await foto('aprovacao-lista');
         await (await linha(pagina, 'Notebooks para a equipe comercial')).click();
         await pagina.waitForURL(/\/despesas\/\d+$/);
@@ -162,7 +211,7 @@ export default [
         await modal('aprovacao-recusar');
 
         await como(BRUNO);
-        await ir('/despesas');
+        await ir('/despesas/lista');
         await pagina.locator('.fi-ta-search-field input').fill('Consultoria de segurança');
         await pagina.waitForLoadState('networkidle');
         await pagina.waitForTimeout(800);
@@ -189,7 +238,7 @@ export default [
         await foto('recorrencia-form', null, { fullPage: true });
 
         // Despesa do CloudTalk já paga: tem as duas tentativas de importação, uma recusada e outra certa.
-        await ir('/despesas?tab=pagas');
+        await ir('/despesas/lista?tab=pagas');
         await pagina.locator('.fi-ta-search-field input').fill('CloudTalk');
         await pagina.waitForLoadState('networkidle');
         await pagina.waitForTimeout(800);
@@ -200,7 +249,7 @@ export default [
         await foto('despesa-importacoes', '.fi-resource-relation-manager');
 
         // Despesa do mês passado, aguardando valor: só a janela de confirmação, sem confirmar.
-        await ir('/despesas?tab=aguardando_valor');
+        await ir('/despesas/lista?tab=aguardando_valor');
         await (await linha(pagina, 'CloudTalk')).click();
         await pagina.waitForURL(/\/despesas\/\d+$/);
         await pagina.waitForLoadState('networkidle');
@@ -291,7 +340,7 @@ export default [
     ['Auditoria', async ({ pagina, como, ir, foto, pronto }) => {
         await como(ANA);
         // Uma alteração de verdade, para o detalhe mostrar "antes" e "depois".
-        await ir('/despesas?tab=atrasadas');
+        await ir('/despesas/lista?tab=atrasadas');
         await (await linha(pagina, 'Seguro do escritório')).click();
         await pagina.waitForURL(/\/despesas\/\d+$/);
         await pagina.getByRole('link', { name: 'Editar', exact: true }).first().click();

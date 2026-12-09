@@ -32,6 +32,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Aprovação de despesas: regras em `App\Aprovacao\RegrasDeAprovacao` (tabela `configuracoes`); o `saving` da despesa
   põe na fila ou devolve a ela, e `registrarPagamento()` recusa o que não está aprovado. Quem lançou não aprova
   (`Despesa::podeSerDecididaPor()`). Despesa criada por código entra na regra também.
+- Importação de planilha (`App\Planilhas`): análise e gravação no `ImportadorDePlanilha`, que a tela só chama. Leitura
+  pelo `openspout/openspout` (não use PhpSpreadsheet). Coluna nova entra no enum `Campo` (rótulo, ajuda e apelidos).
 - Pacotes: `spatie/laravel-activitylog` está na v4 porque a v5 exige PHP 8.4. A API da v4 é `LogsActivity` +
   `getActivitylogOptions()`; não use nomes da v5.
 - Integrações: tudo o que aparece na tela de integrações é um `App\Integracoes\Integravel` registrado em
@@ -47,6 +49,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Categoria sugerida (`App\Categorias`): `SugestorDeCategoria` tenta histórico e fornecedor antes de chamar o Claude,
   que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). A tela usa
   `App\Filament\Campos\CampoCategoria`; a sugestão nunca troca uma escolha feita à mão.
+- Despesas: a tela inicial (`ContasDoMesPage`, rota `index`) é Blade com CSS próprio (sem tema do Filament) e os
+  números saem de `App\Despesas\ContasDoMes`; a tabela do Filament fica na rota `lista`. Links com abas ou filtros
+  (`tab`, `filters`) apontam para `lista`. Pagar e cancelar pela tela usam as mesmas Actions da despesa.
 - Painel: os números saem de `App\Painel\Resumo` (testável sem tela); os widgets em `app/Filament/Widgets` só formatam
   e checam `despesas.ver` em `canView()`. Gráfico novo estende `App\Filament\Graficos\GraficoEmReais` (uma série, em
   centavos, azul da marca e tabela para leitor de tela).
