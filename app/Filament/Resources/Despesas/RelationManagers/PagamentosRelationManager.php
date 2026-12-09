@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Despesas\RelationManagers;
 use App\Models\Pagamento;
 use App\Support\Arquivos;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,10 +41,12 @@ class PagamentosRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('pago_em')
                     ->label('Pago em')
-                    ->date('d/m/Y'),
+                    ->date('d/m/Y')
+                    ->fontFamily(FontFamily::Mono),
                 TextColumn::make('valor_centavos')
                     ->label('Valor')
-                    ->money('BRL', divideBy: 100, locale: 'pt_BR'),
+                    ->money('BRL', divideBy: 100, locale: 'pt_BR')
+                    ->fontFamily(FontFamily::Mono),
                 TextColumn::make('conta.nome')
                     ->label('Pago com')
                     ->placeholder('—'),

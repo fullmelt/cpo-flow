@@ -10,6 +10,7 @@ use App\Support\Documento;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
 
 class FaturaInfolist
 {
@@ -73,6 +74,7 @@ class FaturaInfolist
                         TextEntry::make('valor_centavos')
                             ->label('Valor')
                             ->formatStateUsing(fn (?int $state): string => Dinheiro::formatar($state))
+                            ->fontFamily(FontFamily::Mono)
                             ->weight('bold')
                             ->placeholder('Não lido'),
                         TextEntry::make('vencimento')

@@ -7,6 +7,7 @@ use App\Models\Despesa;
 use App\Models\Importacao;
 use App\Support\Dinheiro;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -70,6 +71,7 @@ class ImportacoesRelationManager extends RelationManager
                 TextColumn::make('valor_centavos')
                     ->label('Valor em reais')
                     ->money('BRL', divideBy: 100, locale: 'pt_BR')
+                    ->fontFamily(FontFamily::Mono)
                     ->placeholder('—'),
                 TextColumn::make('erro')
                     ->label('Erro')

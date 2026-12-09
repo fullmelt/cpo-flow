@@ -1,0 +1,216 @@
+/*
+ * Visual do CPO Flow, por cima do tema do Filament: cartões com borda fina e cantos arredondados, títulos
+ * pequenos em caixa alta, abas em pílula, etiquetas cheias e números em fonte monoespaçada. Vale para o claro
+ * e o escuro. Carregado em todas as páginas pelo AppPanelProvider; a tela de despesas do mês usa as mesmas
+ * medidas no CSS próprio dela.
+ */
+
+:root {
+    --cpo-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    --cpo-raio: .875rem;
+    --cpo-borda: var(--gray-200);
+    --cpo-fundo-cartao: #fff;
+    --cpo-rotulo: var(--gray-500);
+}
+
+.dark {
+    --cpo-borda: rgb(255 255 255 / .1);
+    --cpo-fundo-cartao: rgb(255 255 255 / .03);
+    --cpo-rotulo: var(--gray-400);
+}
+
+/* Cartões ------------------------------------------------------------------------------------------------ */
+
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
+.fi-wi-stats-overview-stat,
+.fi-tabs:not(.fi-contained) {
+    border: 1px solid var(--cpo-borda);
+    border-radius: var(--cpo-raio);
+    background-color: var(--cpo-fundo-cartao);
+    box-shadow: none;
+}
+
+/* Títulos de seção e de cartão: pequenos, em caixa alta e espaçados */
+.fi-section-header-heading {
+    font-size: .75rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gray-700);
+}
+
+.dark .fi-section-header-heading {
+    color: var(--gray-200);
+}
+
+/* Indicadores (painel) ----------------------------------------------------------------------------------- */
+
+.fi-wi-stats-overview-stat-label {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--cpo-rotulo);
+}
+
+.fi-wi-stats-overview-stat-value {
+    font-family: var(--cpo-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.625rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.fi-wi-stats-overview-stat-description {
+    font-size: .8125rem;
+}
+
+/* Tabelas ------------------------------------------------------------------------------------------------ */
+
+.fi-ta-table > thead > tr {
+    background-color: transparent;
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell button {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--cpo-rotulo);
+}
+
+.fi-ta-row.fi-striped {
+    background-color: transparent;
+}
+
+.fi-ta-row:hover {
+    background-color: var(--gray-50);
+}
+
+.dark .fi-ta-row:hover {
+    background-color: rgb(255 255 255 / .03);
+}
+
+/* Cabeçalho do resumo (rodapé de totais) */
+.fi-ta-summary-header-cell {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--cpo-rotulo);
+}
+
+/* Título da tabela, como os de seção */
+.fi-ta-header-heading {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gray-700);
+}
+
+.dark .fi-ta-header-heading {
+    color: var(--gray-200);
+}
+
+/* Totais do rodapé das tabelas */
+.fi-ta-text-summary {
+    font-family: var(--cpo-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+.fi-ta-text-summary-label {
+    font-family: var(--font-sans, inherit);
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--cpo-rotulo);
+}
+
+/* Etiquetas ---------------------------------------------------------------------------------------------- */
+
+.fi-badge {
+    border-radius: .375rem;
+    box-shadow: none;
+    font-size: .6875rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+/* Etiquetas com frase (permissões) ou valor (recorrências): texto normal */
+.cpo-etiqueta-texto .fi-badge {
+    font-size: .75rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* O número das abas e do menu continua número, sem caixa alta */
+.fi-tabs-item .fi-badge,
+.fi-sidebar-item .fi-badge {
+    font-family: var(--cpo-mono);
+    letter-spacing: 0;
+    border-radius: 999px;
+}
+
+/* Abas em pílula ----------------------------------------------------------------------------------------- */
+
+.fi-tabs:not(.fi-contained) {
+    border: 0;
+    background-color: transparent;
+    padding: 0;
+    gap: .5rem;
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item {
+    border: 1px solid var(--cpo-borda);
+    border-radius: 999px;
+    background-color: var(--cpo-fundo-cartao);
+    padding: .375rem .875rem;
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item:hover {
+    background-color: var(--gray-50);
+}
+
+.dark .fi-tabs:not(.fi-contained) .fi-tabs-item:hover {
+    background-color: rgb(255 255 255 / .06);
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active {
+    background-color: var(--gray-950);
+    border-color: var(--gray-950);
+}
+
+.fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active .fi-tabs-item-label {
+    color: #fff;
+}
+
+.dark .fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active {
+    background-color: #fff;
+    border-color: #fff;
+}
+
+.dark .fi-tabs:not(.fi-contained) .fi-tabs-item.fi-active .fi-tabs-item-label {
+    color: var(--gray-950);
+}
+
+/* Páginas de detalhe (infolist): rótulo pequeno em caixa alta, como nos cartões */
+.fi-in-entry-label {
+    font-size: .6875rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--cpo-rotulo);
+}
+
+/* Número com cara de número, onde a tela pedir */
+.cpo-numero {
+    font-family: var(--cpo-mono);
+    font-variant-numeric: tabular-nums;
+}

@@ -5,6 +5,7 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Models\Despesa;
 use App\Painel\Resumo;
+use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
@@ -44,6 +45,7 @@ class ProximosVencimentos extends TableWidget
                 TextColumn::make('vencimento')
                     ->label('Vencimento')
                     ->date('d/m/Y')
+                    ->fontFamily(FontFamily::Mono)
                     ->color(fn (Despesa $record): ?string => $record->estaAtrasada() ? 'danger' : null)
                     ->sortable(),
                 TextColumn::make('descricao')
@@ -55,6 +57,7 @@ class ProximosVencimentos extends TableWidget
                 TextColumn::make('valor_centavos')
                     ->label('Valor')
                     ->money('BRL', divideBy: 100, locale: 'pt_BR')
+                    ->fontFamily(FontFamily::Mono)
                     ->placeholder('Sem valor')
                     ->alignEnd(),
                 TextColumn::make('situacao')
