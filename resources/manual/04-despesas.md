@@ -47,6 +47,7 @@ Em cada linha:
 
 | Coluna | O que mostra |
 | --- | --- |
+| **Caixa** | Marca a conta para **mover de mês** (veja abaixo). A caixa no cabeçalho da categoria marca todas as contas dela. Só aparece para quem edita despesas, e não aparece nas pagas e canceladas. |
 | **Círculo** | Clique no círculo vazio para **registrar o pagamento** (abre a mesma janela da página da despesa). Verde com ✓ é conta paga. Tracejado quer dizer que ainda não dá para pagar: passe o mouse para ver o motivo (sem valor, esperando aprovação, recusada ou seu perfil não registra pagamentos). |
 | **Conta** | A descrição, o fornecedor e a subcategoria. Clique para abrir a despesa. |
 | **Vencimento** | Em vermelho quando está atrasada. |
@@ -56,6 +57,23 @@ Em cada linha:
 | **Ações** | O lápis edita a despesa (ou o olho, para quem só consulta e para as pagas); a lixeira cancela, pedindo o motivo. |
 
 ![Registrar o pagamento pelo círculo](/ajuda/despesas-mes-pagar.jpg)
+
+### Mover contas para outro mês
+
+Para adiar uma ou mais contas, marque as caixas à esquerda delas. Embaixo da tela aparece uma barra com quantas estão
+marcadas e quanto somam. Clique em **Mover para outro mês**, escolha o mês (o padrão é o seguinte ao que você está
+vendo) e clique em **Mover**. As contas saem do mês e aparecem no escolhido; o aviso no canto tem o link para ir até lá.
+**Limpar** desmarca tudo; trocar de mês ou de aba também desmarca.
+
+- O **vencimento** vai para o mesmo dia no mês escolhido. Se o dia não existe (31 em fevereiro, por exemplo), vai para o
+  último dia do mês.
+- A **competência** não muda: ela é o mês a que a conta se refere. Se quiser mudá-la também, edite a despesa.
+- Contas **pagas** e **canceladas** não mudam de mês. Para mover uma paga, estorne o pagamento antes.
+- A mudança fica na trilha de ações, como qualquer edição.
+
+Na **Lista completa** dá para fazer o mesmo: marque as linhas e use **Mover para outro mês** no alto da tabela.
+
+![Contas marcadas e a janela de mover para outro mês](/ajuda/despesas-mes-mover.jpg)
 
 No alto, **+ Despesa** lança uma conta nova, **Importar planilha** traz várias de uma vez e **Lista completa** abre a
 lista com busca e filtros.

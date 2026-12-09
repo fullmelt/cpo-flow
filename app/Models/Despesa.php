@@ -7,6 +7,8 @@ use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Exceptions\OperacaoInvalida;
 use App\Models\Concerns\RegistraAtividade;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Database\Factories\DespesaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -485,6 +487,26 @@ class Despesa extends Model
         }
 
         $this->limparAprovacao(null);
+        $this->save();
+    }
+
+    /**
+     * Leva o vencimento para outro mês, no mesmo dia (ou no último dia, se o mês
+     * for mais curto). A competência não muda: é o mês a que a conta se refere,
+     * e é por ela que a recorrência sabe que a conta do mês já foi lançada.
+     */
+    public function moverParaOMes(CarbonInterface $mes): void
+    {
+        if ($this->situacao === SituacaoDespesa::Paga) {
+            throw new OperacaoInvalida('Despesa paga não muda de mês. Estorne o pagamento antes.');
+        }
+
+        if ($this->situacao === SituacaoDespesa::Cancelada) {
+            throw new OperacaoInvalida('Despesa cancelada não muda de mês.');
+        }
+
+        $destino = CarbonImmutable::parse($mes)->startOfMonth();
+        $this->vencimento = $destino->day(min($this->vencimento->day, $destino->daysInMonth));
         $this->save();
     }
 

@@ -131,6 +131,7 @@
 
     .cpo-rolagem { overflow-x: auto; }
     .cpo-contas { width: 100%; min-width: 52rem; table-layout: fixed; border-collapse: collapse; font-size: .875rem; }
+    .cpo-largura-selecao { width: 2.75rem; }
     .cpo-largura-circulo { width: 3.25rem; }
     .cpo-largura-data { width: 8rem; }
     .cpo-largura-tipo { width: 7rem; }
@@ -147,6 +148,63 @@
     .cpo-contas tfoot td { border-bottom: 0; font-weight: 600; color: var(--gray-950); padding-block: .75rem; }
     .dark .cpo-contas tfoot td { color: #fff; }
     .cpo-col-circulo { padding-inline-start: 1.25rem !important; }
+    .cpo-col-selecao { padding-inline: 1.25rem 0 !important; }
+    .cpo-col-selecao + .cpo-col-circulo { padding-inline-start: .5rem !important; }
+
+    .cpo-caixa {
+        width: 1rem;
+        height: 1rem;
+        border-radius: .25rem;
+        border: 1px solid var(--gray-300);
+        accent-color: var(--gray-950);
+        cursor: pointer;
+        vertical-align: middle;
+    }
+
+    .dark .cpo-caixa {
+        border-color: rgb(255 255 255 / .25);
+        accent-color: #fff;
+    }
+
+    .cpo-selecao {
+        position: sticky;
+        bottom: 1rem;
+        z-index: 10;
+        margin-top: 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: .75rem;
+        padding: .625rem .625rem .625rem 1.25rem;
+        border-radius: 999px;
+        background: var(--gray-950);
+        color: #fff;
+        box-shadow: 0 10px 30px rgb(0 0 0 / .18);
+    }
+
+    .dark .cpo-selecao {
+        background: #fff;
+        color: var(--gray-950);
+    }
+
+    .cpo-selecao-texto { font-size: .875rem; }
+
+    .cpo-selecao-acoes {
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .cpo-botao-escuro {
+        background: transparent;
+        color: inherit;
+        border-color: rgb(255 255 255 / .25);
+    }
+
+    .cpo-botao-escuro:hover { background: rgb(255 255 255 / .1); }
+    .dark .cpo-botao-escuro { background: transparent; color: inherit; border-color: var(--gray-300); }
+    .dark .cpo-botao-escuro:hover { background: var(--gray-100); }
     .cpo-col-acoes { white-space: nowrap; text-align: end; padding-inline-end: 1.25rem !important; }
     .cpo-col-conta { overflow: hidden; }
     .cpo-conta, .cpo-conta-detalhe { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

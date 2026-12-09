@@ -117,6 +117,20 @@ export default [
         await pagina.evaluate(() => document.activeElement?.blur());
         await foto('despesas-mes-pagar', '.fi-modal-window >> visible=true');
         await pagina.keyboard.press('Escape');
+        // Marca duas contas e abre a janela de mover, sem confirmar (as contas continuam no mês para as outras fotos).
+        await pagina.waitForTimeout(400);
+        const caixas = pagina.locator('td.cpo-col-selecao input.cpo-caixa');
+        await caixas.nth(1).check();
+        await pagina.waitForTimeout(500);
+        await caixas.nth(2).check();
+        await pagina.waitForTimeout(700);
+        await pagina.getByRole('button', { name: 'Mover para outro mês' }).click();
+        await pagina.locator('.fi-modal-window').last().waitFor({ state: 'visible' });
+        await pagina.waitForTimeout(500);
+        await pagina.evaluate(() => document.activeElement?.blur());
+        await foto('despesas-mes-mover');
+        await pagina.keyboard.press('Escape');
+        await pagina.locator('.cpo-selecao').getByRole('button', { name: 'Limpar' }).click();
     }],
     ['Despesas: lista e filtros', async ({ pagina, como, ir, foto }) => {
         await como(BRUNO);
