@@ -92,10 +92,10 @@ export default [
         await ir('/');
         await foto('painel', null, { fullPage: true });
         // O menu fica escondido: abre pelo botão no canto esquerdo do topo, fotografa e fecha de novo.
-        await pagina.locator('.fi-topbar button').first().click();
+        await pagina.locator('.fi-topbar-open-sidebar-btn').click();
         await pagina.waitForTimeout(600);
         await foto('menu-aberto');
-        await pagina.locator('.fi-topbar button').first().click();
+        await pagina.evaluate(() => window.Alpine.store('sidebar').close());
         await pagina.waitForTimeout(400);
     }],
 
@@ -106,7 +106,9 @@ export default [
         await foto('despesas-mes', null, { fullPage: true });
         await pagina.locator('.cpo-mes-atual').click();
         await pagina.waitForTimeout(400);
-        await foto('despesas-mes-seletor', '.cpo-topo');
+        // O seletor abre embaixo do cabeçalho: fotografa a faixa que inclui os dois.
+        const topo = await pagina.locator('.cpo-topo').boundingBox();
+        await foto('despesas-mes-seletor', null, { clip: { x: topo.x - 16, y: topo.y - 16, width: topo.width + 32, height: 380 } });
         await pagina.keyboard.press('Escape');
         // Só a janela: o pagamento de verdade fica para o capítulo de pagamentos.
         await pagina.locator('.cpo-circulo-pagar').first().click();
