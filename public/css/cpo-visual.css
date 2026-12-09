@@ -214,3 +214,171 @@
     font-family: var(--cpo-mono);
     font-variant-numeric: tabular-nums;
 }
+
+/* Menu lateral ------------------------------------------------------------------------------------------- */
+/* Compacto, com grupos em caixa alta e barra de rolagem fina. Recolhido, vira uma faixa só com os ícones
+   (sidebarCollapsibleOnDesktop no AppPanelProvider) e o nome aparece ao passar o mouse. */
+
+/* A linha que separa o menu fica no conteúdo, que vai até o fim da página (o menu acompanha a rolagem) */
+@media (min-width: 64rem) {
+    .fi-main-ctn {
+        border-inline-start: 1px solid var(--cpo-borda);
+    }
+}
+
+.dark .fi-main-sidebar {
+    background-color: var(--gray-950);
+}
+
+.fi-sidebar-nav {
+    padding: 1rem .75rem;
+    gap: 1.25rem;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.fi-sidebar-nav:hover {
+    scrollbar-color: var(--gray-300) transparent;
+}
+
+.dark .fi-sidebar-nav:hover {
+    scrollbar-color: rgb(255 255 255 / .15) transparent;
+}
+
+.fi-sidebar-nav-groups {
+    margin-inline: 0;
+    gap: 1.25rem;
+}
+
+.fi-sidebar-group,
+.fi-sidebar-group-items {
+    row-gap: .125rem;
+}
+
+.fi-sidebar-group-btn {
+    padding: .25rem .625rem;
+    min-height: 1.75rem;
+}
+
+.fi-sidebar-group-label {
+    font-size: .6875rem;
+    line-height: 1rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--cpo-rotulo);
+}
+
+.fi-sidebar-group-collapse-btn {
+    opacity: 0;
+    transition: opacity .15s;
+}
+
+.fi-sidebar-group-collapse-btn .fi-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.fi-sidebar-group-btn:hover .fi-sidebar-group-collapse-btn,
+.fi-sidebar-group.fi-collapsed .fi-sidebar-group-collapse-btn,
+.fi-sidebar-group-collapse-btn:focus-visible {
+    opacity: 1;
+}
+
+.fi-sidebar-item-btn {
+    gap: .625rem;
+    padding: .4375rem .625rem;
+    border-radius: .625rem;
+}
+
+.fi-sidebar-item-btn > .fi-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.fi-sidebar-item-label {
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--gray-600);
+}
+
+.dark .fi-sidebar-item-label {
+    color: var(--gray-300);
+}
+
+.fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: var(--gray-100);
+}
+
+.dark .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: rgb(255 255 255 / .05);
+}
+
+/* Página aberta: fundo escuro e texto claro, como a aba escolhida */
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.fi-sidebar-item.fi-active.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: var(--gray-950);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: #fff;
+}
+
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+.dark .fi-sidebar-item.fi-active.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover {
+    background-color: #fff;
+}
+
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-icon,
+.dark .fi-sidebar-item.fi-active > .fi-sidebar-item-btn > .fi-sidebar-item-label {
+    color: var(--gray-950);
+}
+
+.fi-sidebar-item .fi-badge {
+    min-width: 1.5rem;
+    justify-content: center;
+    padding: .0625rem .4375rem;
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+/* Número na página aberta acompanha o fundo invertido */
+.fi-sidebar-item.fi-active .fi-badge {
+    background-color: rgb(255 255 255 / .18);
+    color: #fff;
+}
+
+.dark .fi-sidebar-item.fi-active .fi-badge {
+    background-color: rgb(3 7 18 / .1);
+    color: var(--gray-950);
+}
+
+/* Recolhido: ícones centralizados, sem os títulos dos grupos, e um traço entre os grupos */
+@media (min-width: 64rem) {
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav {
+        padding-inline: .75rem;
+    }
+
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups {
+        max-width: none;
+        gap: .75rem;
+    }
+
+    .fi-body-has-sidebar-collapsible-on-desktop .fi-main-sidebar:not(.fi-sidebar-open) .fi-sidebar-group + .fi-sidebar-group {
+        border-top: 1px solid var(--cpo-borda);
+        padding-top: .75rem;
+    }
+
+    .fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-main-sidebar.fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav .fi-sidebar-item-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+        margin-inline: auto;
+        padding: 0;
+    }
+}
+
+/* No celular o menu abre por cima da página: cabeçalho mais baixo */
+.fi-sidebar-header {
+    height: 3.5rem;
+}

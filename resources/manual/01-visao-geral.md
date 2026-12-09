@@ -40,8 +40,11 @@ administrador.
 
 ## O menu
 
-O menu fica escondido para deixar a tela livre. Para abrir, clique no botão **☰** no canto superior esquerdo; para
-fechar, na seta **‹** no mesmo lugar. O sistema lembra da sua escolha neste navegador.
+O menu fica recolhido à esquerda, só com os ícones, para deixar a tela livre. Passe o mouse sobre um ícone para ver o
+nome da página. Para abrir o menu inteiro, clique na seta **›** no canto superior esquerdo; para recolher, na seta **‹**
+no mesmo lugar. O sistema lembra da sua escolha neste navegador. No celular, o menu abre pelo botão **☰**.
+
+Os títulos dos grupos (Financeiro, Cadastros...) recolhem e abrem com um clique, para esconder o que você usa pouco.
 
 ![Menu aberto](/ajuda/menu-aberto.jpg)
 
