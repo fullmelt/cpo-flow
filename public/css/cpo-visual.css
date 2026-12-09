@@ -219,9 +219,11 @@
 /* Compacto, com grupos em caixa alta e barra de rolagem fina. Recolhido, vira uma faixa só com os ícones
    (sidebarCollapsibleOnDesktop no AppPanelProvider) e o nome aparece ao passar o mouse. */
 
-.fi-main-sidebar {
-    background-color: var(--cpo-fundo-cartao);
-    border-inline-end: 1px solid var(--cpo-borda);
+/* A linha que separa o menu fica no conteúdo, que vai até o fim da página (o menu acompanha a rolagem) */
+@media (min-width: 64rem) {
+    .fi-main-ctn {
+        border-inline-start: 1px solid var(--cpo-borda);
+    }
 }
 
 .dark .fi-main-sidebar {
