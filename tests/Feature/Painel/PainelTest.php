@@ -93,8 +93,10 @@ class PainelTest extends TestCase
     {
         $telefonia = Categoria::factory()->create(['nome' => 'Telefonia']);
         $linhas = Categoria::factory()->create(['nome' => 'Linhas', 'categoria_pai_id' => $telefonia->id]);
+        $moveis = Categoria::factory()->create(['nome' => 'Móveis', 'categoria_pai_id' => $linhas->id]);
         $this->despesa(10000, '2026-12-10', ['categoria_id' => $telefonia->id]);
-        $this->despesa(5000, '2026-12-10', ['categoria_id' => $linhas->id]);
+        $this->despesa(4000, '2026-12-10', ['categoria_id' => $linhas->id]);
+        $this->despesa(1000, '2026-12-10', ['categoria_id' => $moveis->id]);
 
         for ($i = 1; $i <= 8; $i++) {
             $this->despesa($i * 100, '2026-12-10', ['categoria_id' => Categoria::factory()->create(['nome' => "Categoria {$i}"])->id]);

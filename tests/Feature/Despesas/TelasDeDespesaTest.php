@@ -255,16 +255,22 @@ class TelasDeDespesaTest extends TestCase
     {
         $principal = Categoria::factory()->create(['nome' => 'Tecnologia']);
         $sub = Categoria::factory()->create(['nome' => 'Telefonia', 'categoria_pai_id' => $principal->id]);
+        $neta = Categoria::factory()->create(['nome' => 'Linhas móveis', 'categoria_pai_id' => $sub->id]);
         $outra = Categoria::factory()->create(['nome' => 'Aluguel']);
 
         $naPrincipal = Despesa::factory()->create(['categoria_id' => $principal->id]);
         $naSub = Despesa::factory()->create(['categoria_id' => $sub->id]);
+        $naNeta = Despesa::factory()->create(['categoria_id' => $neta->id]);
         $naOutra = Despesa::factory()->create(['categoria_id' => $outra->id]);
 
         Livewire::test(ListDespesas::class)
             ->filterTable('categoria', $principal->id)
-            ->assertCanSeeTableRecords([$naPrincipal, $naSub])
-            ->assertCanNotSeeTableRecords([$naOutra]);
+            ->assertCanSeeTableRecords([$naPrincipal, $naSub, $naNeta])
+            ->assertCanNotSeeTableRecords([$naOutra])
+            ->assertSee('Tecnologia › Telefonia › Linhas móveis')
+            ->filterTable('categoria', $sub->id)
+            ->assertCanSeeTableRecords([$naSub, $naNeta])
+            ->assertCanNotSeeTableRecords([$naPrincipal, $naOutra]);
     }
 
     public function test_historico_de_pagamentos_mostra_estornados(): void

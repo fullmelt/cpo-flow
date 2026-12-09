@@ -49,7 +49,7 @@ enum Campo: string
             self::Descricao => 'Obrigatória.',
             self::Fornecedor => 'Nome. Fornecedor que não existe é cadastrado.',
             self::Documento => 'Ajuda a achar o fornecedor certo. Opcional.',
-            self::Categoria => 'Nome, ou "Pai › Filha". Categoria que não existe é cadastrada.',
+            self::Categoria => 'Nome, ou "Pai › Filha" (com quantos níveis precisar). Categoria que não existe é cadastrada.',
             self::CentroCusto => 'Código ou nome. Centro que não existe é cadastrado.',
             self::Valor => 'Em branco, a despesa fica aguardando valor.',
             self::Vencimento => 'Obrigatório. Data, como 10/01/2026.',

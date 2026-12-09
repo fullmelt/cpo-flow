@@ -2,6 +2,7 @@
 
 namespace App\Painel;
 
+use App\Categorias\Arvore;
 use App\Enums\SituacaoDespesa;
 use App\Enums\SituacaoFatura;
 use App\Models\Categoria;
@@ -189,19 +190,18 @@ final class Resumo
     }
 
     /**
-     * Gasto da competência por categoria principal (subcategorias somam na de cima), do maior para o menor.
+     * Gasto da competência por categoria de cima (subcategorias, em qualquer nível, somam nela), do maior para o menor.
      *
      * @return array<string, int>
      */
     public function porCategoria(): array
     {
         $porCategoria = $this->somaDaCompetenciaPor('categoria_id');
-        $categorias = Categoria::query()->whereIn('id', array_keys($porCategoria))->with('pai')->get()->keyBy('id');
+        $arvore = Arvore::carregar();
         $totais = [];
 
         foreach ($porCategoria as $id => $total) {
-            $categoria = $categorias[$id] ?? null;
-            $nome = $categoria?->pai?->nome ?? $categoria?->nome ?? 'Sem categoria';
+            $nome = $id && $arvore->existe((int) $id) ? $arvore->nome($arvore->raiz((int) $id)) : 'Sem categoria';
             $totais[$nome] = ($totais[$nome] ?? 0) + $total;
         }
 

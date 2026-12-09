@@ -208,17 +208,45 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach ($grupo['despesas'] as $despesa)
+                                @php $comSecoes = collect($grupo['secoes'])->contains(fn ($secao) => $secao['nome'] !== null); @endphp
+                                @foreach ($grupo['secoes'] as $secao)
+                                @if ($comSecoes)
+                                    @php
+                                        $nomeDaSecao = $secao['nome'] ?? 'Sem subcategoria';
+                                        $moviveisDaSecao = array_values(array_intersect($moviveis, array_map(fn ($d) => (string) $d->id, $secao['despesas'])));
+                                    @endphp
+                                    <tr class="cpo-secao" wire:key="secao-{{ $grupo['nome'] }}-{{ $nomeDaSecao }}">
+                                        @if ($podeSelecionar)
+                                            <td class="cpo-col-selecao">
+                                                @if ($moviveisDaSecao !== [])
+                                                    <input
+                                                        type="checkbox"
+                                                        class="cpo-caixa"
+                                                        title="Marcar as contas de {{ $nomeDaSecao }}"
+                                                        aria-label="Marcar todas as contas de {{ $nomeDaSecao }}"
+                                                        @checked(array_diff($moviveisDaSecao, $this->selecionadas) === [])
+                                                        wire:click="selecionarGrupo(@js($moviveisDaSecao))"
+                                                    >
+                                                @endif
+                                            </td>
+                                        @endif
+                                        <td></td>
+                                        <th scope="rowgroup" colspan="4" class="cpo-secao-nome">
+                                            {{ $nomeDaSecao }}
+                                            <span class="cpo-secao-qtd">{{ count($secao['despesas']) }} {{ count($secao['despesas']) === 1 ? 'conta' : 'contas' }}</span>
+                                        </th>
+                                        <td class="cpo-direita cpo-numero cpo-nowrap">{{ Dinheiro::formatar($secao['total']) }}</td>
+                                        <td></td>
+                                    </tr>
+                                @endif
+                                @foreach ($secao['despesas'] as $despesa)
                                     @php
                                         $podeMover = $podeSelecionar && $usuario->can('update', $despesa);
                                         $situacao = ContasDoMes::situacao($despesa);
                                         $valor = ContasDoMes::valorExibido($despesa);
                                         $podePagar = $usuario->can('registrarPagamento', $despesa);
                                         $podeCancelar = $usuario->can('cancelar', $despesa);
-                                        $detalhes = array_filter([
-                                            $despesa->fornecedor?->nome,
-                                            $despesa->categoria?->categoria_pai_id ? $despesa->categoria->nome : null,
-                                        ]);
+                                        $detalhes = array_filter([$despesa->fornecedor?->nome]);
                                         $motivoSemPagar = match (true) {
                                             $despesa->situacao === SituacaoDespesa::AguardandoValor => 'Falta o valor para pagar',
                                             $despesa->aprovacao === SituacaoAprovacao::Pendente => 'Esperando aprovação',
@@ -303,6 +331,7 @@
                                             @endif
                                         </td>
                                     </tr>
+                                @endforeach
                                 @endforeach
                             </tbody>
                             <tfoot>

@@ -2,6 +2,7 @@
 
 namespace App\Despesas;
 
+use App\Categorias\Arvore;
 use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Enums\TipoValorRecorrencia;
@@ -11,7 +12,8 @@ use Illuminate\Support\Collection;
 
 /**
  * As contas que vencem num mês, para a tela de despesas: os totais, a
- * quantidade por aba e as despesas agrupadas pela categoria principal.
+ * quantidade por aba e as despesas agrupadas pela categoria de cima, com uma
+ * seção para cada subcategoria dentro do grupo.
  * Canceladas ficam de fora. "Pago" é o valor dos pagamentos (com juros ou
  * desconto); "pendente" é o valor das que ainda não foram pagas.
  */
@@ -43,7 +45,7 @@ final class ContasDoMes
             ->whereDate('vencimento', '>=', $this->mes->toDateString())
             ->whereDate('vencimento', '<=', $this->mes->endOfMonth()->toDateString())
             ->where('situacao', '!=', SituacaoDespesa::Cancelada)
-            ->with(['categoria.pai', 'fornecedor', 'recorrencia', 'pagamentoValido'])
+            ->with(['categoria', 'fornecedor', 'recorrencia', 'pagamentoValido'])
             ->orderBy('vencimento')
             ->orderBy('descricao')
             ->get();
@@ -151,10 +153,13 @@ final class ContasDoMes
     // Grupos
 
     /**
-     * As despesas do filtro, agrupadas pela categoria principal (a subcategoria
-     * entra na da mãe), em ordem alfabética.
+     * As despesas do filtro, agrupadas pela categoria de cima (as subcategorias, em
+     * qualquer nível, entram na dela), em ordem alfabética. Dentro do grupo, as
+     * despesas ficam em seções: primeiro as da própria categoria de cima (seção sem
+     * nome), depois uma por subcategoria, com o caminho abaixo da de cima
+     * ("Software", "Software › Nuvem").
      *
-     * @return list<array{nome: string, cor: string, despesas: list<Despesa>, total: int, pago: int, pendente: int, atrasado: int, percentualPago: int}>
+     * @return list<array{nome: string, cor: string, despesas: list<Despesa>, secoes: list<array{nome: ?string, despesas: list<Despesa>, total: int}>, total: int, pago: int, pendente: int, atrasado: int, percentualPago: int}>
      */
     public function grupos(string $filtro = self::TODAS): array
     {
@@ -164,19 +169,22 @@ final class ContasDoMes
             self::PAGAS => $this->pagas(),
             default => $this->despesas,
         };
+        $arvore = $despesas->isEmpty() ? null : Arvore::carregar();
+        $raiz = fn (Despesa $despesa): int => $despesa->categoria_id === null ? 0 : $arvore->raiz($despesa->categoria_id);
 
         return $despesas
-            ->groupBy(fn (Despesa $despesa): int => $despesa->categoria?->categoria_pai_id ?? $despesa->categoria_id ?? 0)
-            ->map(function (Collection $doGrupo, int $categoriaId): array {
-                $categoria = $doGrupo->first()->categoria;
+            ->groupBy($raiz)
+            ->map(function (Collection $doGrupo, int $raizId) use ($arvore): array {
                 $pago = self::somaPaga($doGrupo->filter(fn (Despesa $despesa): bool => $despesa->situacao === SituacaoDespesa::Paga));
                 $pendente = (int) $doGrupo->filter(fn (Despesa $despesa): bool => $despesa->situacao !== SituacaoDespesa::Paga)->sum('valor_centavos');
                 $total = $pago + $pendente;
+                $secoes = $this->secoes($doGrupo, $arvore);
 
                 return [
-                    'nome' => $categoria?->pai->nome ?? $categoria->nome ?? 'Sem categoria',
-                    'cor' => self::CORES[$categoriaId % count(self::CORES)],
-                    'despesas' => $doGrupo->values()->all(),
+                    'nome' => $raizId === 0 ? 'Sem categoria' : $arvore->nome($raizId),
+                    'cor' => self::CORES[$raizId % count(self::CORES)],
+                    'despesas' => collect($secoes)->flatMap(fn (array $secao): array => $secao['despesas'])->all(),
+                    'secoes' => $secoes,
                     'total' => $total,
                     'pago' => $pago,
                     'pendente' => $pendente,
@@ -185,6 +193,25 @@ final class ContasDoMes
                 ];
             })
             ->sortBy(fn (array $grupo): string => mb_strtolower($grupo['nome']))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @param  Collection<int, Despesa>  $doGrupo
+     * @return list<array{nome: ?string, despesas: list<Despesa>, total: int}>
+     */
+    private function secoes(Collection $doGrupo, ?Arvore $arvore): array
+    {
+        $porCategoria = $doGrupo->groupBy(fn (Despesa $despesa): int => $despesa->categoria_id ?? 0);
+        $ordem = $arvore?->emOrdem($porCategoria->keys()->all()) ?? [0];
+
+        return collect($ordem)
+            ->map(fn (int $categoriaId): array => [
+                'nome' => $categoriaId === 0 ? null : $arvore->abaixoDaRaiz($categoriaId),
+                'despesas' => $porCategoria[$categoriaId]->values()->all(),
+                'total' => $porCategoria[$categoriaId]->sum(fn (Despesa $despesa): int => self::valorExibido($despesa) ?? 0),
+            ])
             ->values()
             ->all();
     }

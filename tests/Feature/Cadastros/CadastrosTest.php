@@ -3,6 +3,8 @@
 namespace Tests\Feature\Cadastros;
 
 use App\Enums\TipoContaPagamento;
+use App\Exceptions\OperacaoInvalida;
+use App\Filament\Resources\Categorias\CategoriaResource;
 use App\Filament\Resources\Categorias\Pages\ManageCategorias;
 use App\Filament\Resources\CentrosCusto\Pages\ManageCentrosCusto;
 use App\Filament\Resources\ContasPagamento\Pages\ManageContasPagamento;
@@ -51,14 +53,38 @@ class CadastrosTest extends TestCase
             ->assertSee('Tecnologia › Telefonia');
     }
 
-    public function test_subcategoria_nao_pode_ser_pai(): void
+    public function test_poe_categoria_com_subcategorias_dentro_de_outra(): void
     {
-        $pai = Categoria::factory()->create();
-        $sub = Categoria::factory()->create(['categoria_pai_id' => $pai->id]);
+        $setor = Categoria::factory()->create(['nome' => 'Setor de Tecnologia']);
+        $software = Categoria::factory()->create(['nome' => 'Software']);
+        Categoria::factory()->create(['nome' => 'Armazenamento', 'categoria_pai_id' => $software->id]);
 
         Livewire::test(ManageCategorias::class)
-            ->callAction(CreateAction::class, data: ['nome' => 'Neta', 'categoria_pai_id' => $sub->id])
+            ->callAction(TestAction::make(EditAction::class)->table($software), data: ['categoria_pai_id' => $setor->id])
+            ->assertHasNoActionErrors()
+            ->assertSee('Setor de Tecnologia › Software')
+            ->assertSee('Setor de Tecnologia › Software › Armazenamento');
+
+        $this->assertSame($setor->id, $software->fresh()->categoria_pai_id);
+    }
+
+    public function test_categoria_nao_fica_dentro_dela_mesma_nem_de_uma_filha(): void
+    {
+        $software = Categoria::factory()->create(['nome' => 'Software']);
+        $nuvem = Categoria::factory()->create(['nome' => 'Nuvem', 'categoria_pai_id' => $software->id]);
+        $outra = Categoria::factory()->create(['nome' => 'Outra']);
+
+        $opcoes = CategoriaResource::opcoesDePai($software);
+        $this->assertArrayNotHasKey($software->id, $opcoes);
+        $this->assertArrayNotHasKey($nuvem->id, $opcoes);
+        $this->assertArrayHasKey($outra->id, $opcoes);
+
+        Livewire::test(ManageCategorias::class)
+            ->callAction(TestAction::make(EditAction::class)->table($software), data: ['categoria_pai_id' => $nuvem->id])
             ->assertHasActionErrors(['categoria_pai_id']);
+
+        $this->expectException(OperacaoInvalida::class);
+        $software->update(['categoria_pai_id' => $nuvem->id]);
     }
 
     public function test_codigo_do_centro_de_custo_e_unico(): void

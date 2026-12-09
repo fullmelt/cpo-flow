@@ -48,6 +48,10 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   interface `LeitorDeFaturas`. Em teste, troque por `Tests\Support\LeitorFalso` ou injete um transporte Guzzle falso
   em `Integracoes\Claude\Claude`. O que o modelo devolve é dado não confiável: passa por `LeituraDeFatura::deResposta()`
   e a decisão de lançar ou mandar para conferência fica em `FaturaRecebida`. Na dúvida, conferência.
+- Categorias em árvore, sem limite de níveis (`categoria_pai_id`): conta que junta muitas categorias usa
+  `App\Categorias\Arvore` (carrega todas uma vez: caminho, categoria de cima, as de dentro), nunca `->pai->pai` por
+  linha. Telas e painel agrupam pela categoria de cima; filtro por categoria inclui as de dentro. O `saving` da
+  `Categoria` recusa laço (ela dentro de uma filha dela).
 - Categoria sugerida (`App\Categorias`): `SugestorDeCategoria` tenta histórico e fornecedor antes de chamar o Claude,
   que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). A tela usa
   `App\Filament\Campos\CampoCategoria`; a sugestão nunca troca uma escolha feita à mão.

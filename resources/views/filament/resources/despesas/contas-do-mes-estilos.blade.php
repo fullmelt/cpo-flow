@@ -145,6 +145,12 @@
     .dark .cpo-contas td { border-color: rgb(255 255 255 / .05); color: var(--gray-300); }
     .cpo-contas tbody tr:hover td { background: var(--gray-50); }
     .dark .cpo-contas tbody tr:hover td { background: rgb(255 255 255 / .03); }
+    /* Faixa de uma subcategoria dentro do card */
+    .cpo-contas tr.cpo-secao > * { background: var(--gray-50); padding-block: .5rem; border-bottom: 1px solid var(--gray-100); font-weight: 600; color: var(--gray-950); }
+    .cpo-contas tr.cpo-secao > th.cpo-secao-nome { font-size: .8125rem; letter-spacing: 0; text-transform: none; border-top: 0; }
+    .cpo-secao-qtd { margin-inline-start: .5rem; font-size: .75rem; font-weight: 400; color: var(--gray-500); }
+    .dark .cpo-contas tr.cpo-secao > * { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .06); color: #fff; }
+    .dark .cpo-secao-qtd { color: var(--gray-400); }
     .cpo-contas tfoot td { border-bottom: 0; font-weight: 600; color: var(--gray-950); padding-block: .75rem; }
     .dark .cpo-contas tfoot td { color: #fff; }
     .cpo-col-circulo { padding-inline-start: 1.25rem !important; }

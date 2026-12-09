@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Categorias;
 
+use App\Categorias\Arvore;
 use App\Filament\Concerns\RotulosEmPortugues;
 use App\Filament\Resources\Categorias\Pages\ManageCategorias;
 use App\Models\Categoria;
@@ -50,19 +51,11 @@ class CategoriaResource extends Resource
                     ->maxLength(255),
                 Select::make('categoria_pai_id')
                     ->label('Dentro de')
-                    ->helperText('Deixe em branco para uma categoria principal.')
+                    ->helperText('Deixe em branco para uma categoria principal. Pode pôr uma categoria com subcategorias dentro de outra: elas vão junto.')
                     ->placeholder('Nenhuma (categoria principal)')
-                    // Só dois níveis: o pai precisa ser uma categoria principal, e não a própria.
-                    ->relationship(
-                        'pai',
-                        'nome',
-                        fn (Builder $query, ?Categoria $record) => $query
-                            ->whereNull('categoria_pai_id')
-                            ->when($record, fn (Builder $q) => $q->whereKeyNot($record->getKey())),
-                    )
-                    ->disabled(fn (?Categoria $record): bool => (bool) $record?->subcategorias()->exists())
-                    ->searchable()
-                    ->preload(),
+                    // Qualquer nível, menos ela mesma e as que estão dentro dela (faria um laço).
+                    ->options(fn (?Categoria $record): array => self::opcoesDePai($record))
+                    ->searchable(),
                 Toggle::make('ativo')
                     ->label('Ativa')
                     ->helperText('Inativa não aparece para novas despesas.')
@@ -74,11 +67,11 @@ class CategoriaResource extends Resource
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query
-                ->with('pai')
-                ->leftJoin('categorias as pais', 'pais.id', '=', 'categorias.categoria_pai_id')
-                ->select('categorias.*')
-                // Agrupa cada subcategoria logo abaixo da sua categoria principal.
-                ->orderByRaw('coalesce(pais.nome, categorias.nome), categorias.categoria_pai_id is not null, categorias.nome'))
+                ->with('pai.pai')
+                // Cada categoria logo abaixo da de cima, como uma árvore.
+                ->when(Arvore::carregar()->emOrdem(), fn (Builder $q, array $ordem) => $q->orderByRaw(
+                    'case categorias.id '.collect($ordem)->map(fn (int $id, int $posicao): string => "when {$id} then {$posicao}")->implode(' ').' else '.count($ordem).' end',
+                )))
             ->columns([
                 TextColumn::make('nome')
                     ->label('Nome')
@@ -99,6 +92,22 @@ class CategoriaResource extends Resource
             ->recordActions([
                 EditAction::make(),
             ]);
+    }
+
+    /**
+     * Para o "Dentro de": todas as categorias pelo caminho inteiro, menos a própria e as de dentro dela.
+     *
+     * @return array<int, string>
+     */
+    public static function opcoesDePai(?Categoria $categoria): array
+    {
+        $arvore = Arvore::carregar();
+        $fora = $categoria?->exists ? $arvore->comDescendentes($categoria->getKey()) : [];
+
+        return collect($arvore->emOrdem())
+            ->reject(fn (int $id): bool => in_array($id, $fora, true))
+            ->mapWithKeys(fn (int $id): array => [$id => $arvore->nomeCompleto($id)])
+            ->all();
     }
 
     public static function getPages(): array
