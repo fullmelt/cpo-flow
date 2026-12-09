@@ -18,7 +18,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Manual | Manual de utilização dentro do sistema (Ajuda › Manual), com capturas de tela e PDF | Feito |
 | 5a. Perfis e aprovação | Perfis e permissões editáveis na tela, perfil Aprovador, aprovação de despesas antes do pagamento | Feita |
 | 5b. Importação de planilha | Despesas (inclusive já pagas) de CSV, Excel ou ODS, com mapeamento de colunas e prévia | Feita |
-| Contas do mês | Despesas abrem no mês, com resumo, abas e grupos por categoria; menu lateral escondido | Feita |
+| Contas do mês | Despesas abrem no mês, com resumo, abas e grupos por categoria; menu lateral recolhível só com ícones | Feita |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack

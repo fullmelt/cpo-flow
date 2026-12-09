@@ -91,8 +91,8 @@ export default [
         await como(ANA);
         await ir('/');
         await foto('painel', null, { fullPage: true });
-        // O menu fica escondido: abre pelo botão no canto esquerdo do topo, fotografa e fecha de novo.
-        await pagina.locator('.fi-topbar-open-sidebar-btn').click();
+        // O menu fica recolhido nos ícones: abre pela seta no canto esquerdo do topo, fotografa e recolhe de novo.
+        await pagina.locator('.fi-topbar-open-collapse-sidebar-btn').click();
         await pagina.waitForTimeout(600);
         await foto('menu-aberto');
         await pagina.evaluate(() => window.Alpine.store('sidebar').close());

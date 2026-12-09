@@ -51,8 +51,10 @@ class AppPanelProvider extends PanelProvider
             ])
             ->darkMode()
             ->defaultAvatarProvider(IniciaisLocais::class)
-            // O menu fica escondido e abre pelo botão no canto esquerdo do topo.
-            ->sidebarFullyCollapsibleOnDesktop()
+            // O menu começa recolhido, só com os ícones; o botão no canto esquerdo do topo abre e fecha.
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16rem')
+            ->collapsedSidebarWidth('4.25rem')
             ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => view('filament.menu-escondido')->render())
             // Visual do sistema (cartões, tabelas, etiquetas e abas): public/css/cpo-visual.css.
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.visual')->render())

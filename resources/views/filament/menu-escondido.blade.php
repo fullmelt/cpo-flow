@@ -1,5 +1,5 @@
 {{--
-    O menu começa escondido. Na primeira visita depois desta mudança, grava
+    O menu começa recolhido (só os ícones). Na primeira visita depois desta mudança, grava
     "fechado" no lugar que o Filament usa; a partir daí vale o que a pessoa
     escolher no botão do menu.
 --}}

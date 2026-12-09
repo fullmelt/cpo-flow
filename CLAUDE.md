@@ -49,10 +49,10 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Categoria sugerida (`App\Categorias`): `SugestorDeCategoria` tenta histórico e fornecedor antes de chamar o Claude,
   que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). A tela usa
   `App\Filament\Campos\CampoCategoria`; a sugestão nunca troca uma escolha feita à mão.
-- Visual: `public/css/cpo-visual.css` (carregado pelo `AppPanelProvider`) muda cartões, tabelas, etiquetas, abas e
-  indicadores do Filament no sistema todo; não há tema compilado (sem Vite/npm). Valor em reais e datas de vencimento
-  em tabela ou detalhe levam `->fontFamily(FontFamily::Mono)`; etiqueta com frase longa leva a classe
-  `cpo-etiqueta-texto`.
+- Visual: `public/css/cpo-visual.css` (carregado pelo `AppPanelProvider`) muda cartões, tabelas, etiquetas, abas,
+  indicadores e o menu lateral (recolhível em ícones, `sidebarCollapsibleOnDesktop`) do Filament no sistema todo; não
+  há tema compilado (sem Vite/npm). Valor em reais e datas de vencimento em tabela ou detalhe levam
+  `->fontFamily(FontFamily::Mono)`; etiqueta com frase longa leva a classe `cpo-etiqueta-texto`.
 - Despesas: a tela inicial (`ContasDoMesPage`, rota `index`) é Blade com CSS próprio (sem tema do Filament) e os
   números saem de `App\Despesas\ContasDoMes`; a tabela do Filament fica na rota `lista`. Links com abas ou filtros
   (`tab`, `filters`) apontam para `lista`. Pagar e cancelar pela tela usam as mesmas Actions da despesa.
