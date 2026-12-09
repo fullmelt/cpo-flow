@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Faturas\Actions;
 
 use App\Exceptions\OperacaoInvalida;
+use App\Filament\Campos\CadastroRapido;
 use App\Filament\Campos\CampoCategoria;
 use App\Filament\Campos\CampoValor;
 use App\Filament\Resources\Despesas\DespesaResource;
@@ -49,18 +50,18 @@ final class CriarDespesaDaFaturaAction
                     ->live(onBlur: true)
                     ->afterStateUpdated(CampoCategoria::sugerir()),
                 Grid::make(2)->schema([
-                    Select::make('fornecedor_id')
+                    CadastroRapido::fornecedor(Select::make('fornecedor_id')
                         ->label('Fornecedor')
                         ->options(fn (): array => Fornecedor::query()->ativos()->orderBy('nome')->pluck('nome', 'id')->all())
                         ->searchable()
                         ->live()
-                        ->afterStateUpdated(CampoCategoria::sugerir()),
+                        ->afterStateUpdated(CampoCategoria::sugerir())),
                     CampoCategoria::make(),
-                    Select::make('centro_custo_id')
+                    CadastroRapido::centroDeCusto(Select::make('centro_custo_id')
                         ->label('Centro de custo')
                         ->options(fn (): array => CentroCusto::query()->where('ativo', true)->orderBy('nome')->get()
                             ->mapWithKeys(fn (CentroCusto $centro): array => [$centro->id => $centro->rotulo()])->all())
-                        ->searchable(),
+                        ->searchable()),
                     CampoValor::make('valor_centavos')
                         ->label('Valor')
                         ->required(),

@@ -23,6 +23,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   Datas exibidas como `d/m/Y`, fuso `America/Sao_Paulo`.
 - Regras de negócio ficam no model (`Despesa::registrarPagamento()`, `estornarPagamento()`, `cancelar()`), que lança
   `App\Exceptions\OperacaoInvalida`; a tela só chama e mostra a mensagem.
+- Seletor de cadastro (fornecedor, categoria, centro de custo, conta de pagamento) em formulário passa por
+  `App\Filament\Campos\CadastroRapido`, que põe o "+" com o formulário do próprio recurso e checa a `CadastroPolicy`.
 - Arquivos (anexos, comprovantes) são privados, no disco padrão; links por `App\Support\Arquivos::link()`.
 - Telas só pelo Filament (painel `app`, na raiz do site, em `app/Providers/Filament/AppPanelProvider.php`).
   Gere recursos com `php artisan make:filament-resource` para seguir a estrutura do Filament 5

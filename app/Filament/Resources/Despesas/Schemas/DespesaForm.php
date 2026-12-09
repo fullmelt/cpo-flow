@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Despesas\Schemas;
 
 use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\SituacaoAprovacao;
+use App\Filament\Campos\CadastroRapido;
 use App\Filament\Campos\CampoCategoria;
 use App\Filament\Campos\CampoValor;
 use App\Models\Categoria;
@@ -57,7 +58,7 @@ class DespesaForm
                             ->live(onBlur: true)
                             ->afterStateUpdated(CampoCategoria::sugerir())
                             ->columnSpanFull(),
-                        Select::make('fornecedor_id')
+                        CadastroRapido::fornecedor(Select::make('fornecedor_id')
                             ->label('Fornecedor')
                             // Cadastros inativos não aparecem, a não ser o que a despesa já usa.
                             ->relationship(
@@ -70,9 +71,9 @@ class DespesaForm
                             ->searchable()
                             ->preload()
                             ->live()
-                            ->afterStateUpdated(CampoCategoria::sugerir()),
+                            ->afterStateUpdated(CampoCategoria::sugerir())),
                         CampoCategoria::make(fn (?Despesa $record): array => Categoria::opcoesParaSelecao($record?->categoria_id)),
-                        Select::make('centro_custo_id')
+                        CadastroRapido::centroDeCusto(Select::make('centro_custo_id')
                             ->label('Centro de custo')
                             ->relationship(
                                 'centroCusto',
@@ -83,7 +84,7 @@ class DespesaForm
                             )
                             ->getOptionLabelFromRecordUsing(fn ($record): string => $record->rotulo())
                             ->searchable(['codigo', 'nome'])
-                            ->preload(),
+                            ->preload()),
                         TextInput::make('numero_documento')
                             ->label('Nº do documento')
                             ->placeholder('Nota fiscal, boleto, fatura')

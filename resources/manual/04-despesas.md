@@ -90,7 +90,7 @@ as subcategorias dela (Linhas móveis, Internet).
 1. Clique em **+ Despesa**, no alto da tela de despesas.
 2. Preencha a seção **Despesa**:
    - **Descrição**: o que é a conta, por exemplo "Aluguel da sede (12/2026)".
-   - **Fornecedor**: quem cobra. Se não está na lista, cadastre antes em Cadastros › Fornecedores.
+   - **Fornecedor**: quem cobra. Se não está na lista, clique no **+** ao lado do campo (veja abaixo).
    - **Categoria**: obrigatória. Veja abaixo como funciona a sugestão.
    - **Centro de custo**: a área que arca com a despesa.
    - **Nº do documento**: número da nota fiscal, do boleto ou da fatura.
@@ -102,6 +102,17 @@ as subcategorias dela (Linhas móveis, Internet).
 5. Clique em **Criar**. A despesa abre já salva.
 
 ![Formulário de nova despesa, com a categoria sugerida](/ajuda/despesa-nova.jpg)
+
+### Cadastrar sem sair da despesa
+
+Se o fornecedor, a categoria ou o centro de custo ainda não existe, clique no **+** ao lado do campo. Abre uma janela com
+o mesmo formulário do cadastro; ao clicar em **Criar**, o novo cadastro é salvo e já fica escolhido na despesa, sem
+perder o que você já tinha preenchido. O **+** também aparece nas recorrências, ao lançar uma fatura recebida e no campo
+**Pago com** do registro de pagamento.
+
+O **+** só aparece para quem pode criar cadastros (Administrador e Financeiro, nos perfis prontos).
+
+![Janela de novo fornecedor, aberta pelo + do formulário de despesa](/ajuda/despesa-novo-fornecedor.jpg)
 
 ### Categoria sugerida
 

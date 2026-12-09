@@ -12,7 +12,8 @@ contas do mês e, na lista completa, como o ícone de cédulas na linha.
 2. Confira os campos:
    - **Data do pagamento**: vem com a data de hoje. Não aceita data futura.
    - **Valor pago**: vem com o valor da despesa. Ajuste se houve juros, multa ou desconto.
-   - **Pago com**: a conta bancária ou o cartão usado (cadastrados em Cadastros › Contas de pagamento).
+   - **Pago com**: a conta bancária ou o cartão usado (cadastrados em Cadastros › Contas de pagamento). Se ainda não
+     existe, o **+** ao lado do campo cadastra sem fechar o pagamento.
    - **Comprovante**: obrigatório. O PDF ou a imagem do comprovante do banco.
    - **Observações**: opcional.
 3. Clique em **Registrar**.

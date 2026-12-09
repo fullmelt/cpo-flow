@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Recorrencias\Schemas;
 
 use App\Enums\TipoValorRecorrencia;
+use App\Filament\Campos\CadastroRapido;
 use App\Filament\Campos\CampoCategoria;
 use App\Filament\Campos\CampoValor;
 use App\Integracoes\Conectores;
@@ -39,7 +40,7 @@ class RecorrenciaForm
                             ->live(onBlur: true)
                             ->afterStateUpdated(CampoCategoria::sugerir())
                             ->columnSpanFull(),
-                        Select::make('fornecedor_id')
+                        CadastroRapido::fornecedor(Select::make('fornecedor_id')
                             ->label('Fornecedor')
                             ->relationship(
                                 'fornecedor',
@@ -51,9 +52,9 @@ class RecorrenciaForm
                             ->searchable()
                             ->preload()
                             ->live()
-                            ->afterStateUpdated(CampoCategoria::sugerir()),
+                            ->afterStateUpdated(CampoCategoria::sugerir())),
                         CampoCategoria::make(fn (?Recorrencia $record): array => Categoria::opcoesParaSelecao($record?->categoria_id)),
-                        Select::make('centro_custo_id')
+                        CadastroRapido::centroDeCusto(Select::make('centro_custo_id')
                             ->label('Centro de custo')
                             ->relationship(
                                 'centroCusto',
@@ -64,7 +65,7 @@ class RecorrenciaForm
                             )
                             ->getOptionLabelFromRecordUsing(fn ($record): string => $record->rotulo())
                             ->searchable(['codigo', 'nome'])
-                            ->preload(),
+                            ->preload()),
                         Textarea::make('observacoes')
                             ->label('Observações')
                             ->rows(2)
