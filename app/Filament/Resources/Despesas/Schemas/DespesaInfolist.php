@@ -10,6 +10,7 @@ use App\Support\Dinheiro;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
 use Illuminate\Support\HtmlString;
 
 class DespesaInfolist
@@ -43,6 +44,7 @@ class DespesaInfolist
                         TextEntry::make('valor_centavos')
                             ->label('Valor')
                             ->formatStateUsing(fn (?int $state): string => Dinheiro::formatar($state))
+                            ->fontFamily(FontFamily::Mono)
                             ->placeholder('Aguardando valor')
                             ->weight('bold'),
                         TextEntry::make('vencimento')

@@ -38,7 +38,9 @@ class RecorrenciasTable
                         TipoValorRecorrencia::Integracao => Conectores::opcoes()[$record->integracao] ?? 'Integração',
                         default => $record->tipo_valor->rotulo(),
                     })
-                    ->color(fn (Recorrencia $record): string => $record->tipo_valor->cor()),
+                    ->color(fn (Recorrencia $record): string => $record->tipo_valor->cor())
+                    // Valor ou nome da integração: texto normal, sem caixa alta.
+                    ->extraAttributes(['class' => 'cpo-etiqueta-texto']),
                 TextColumn::make('dia_vencimento')
                     ->label('Vencimento')
                     ->formatStateUsing(fn (Recorrencia $record): string => $record->descricaoVencimento()),

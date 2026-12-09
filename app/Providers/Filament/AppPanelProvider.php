@@ -54,6 +54,8 @@ class AppPanelProvider extends PanelProvider
             // O menu fica escondido e abre pelo botão no canto esquerdo do topo.
             ->sidebarFullyCollapsibleOnDesktop()
             ->renderHook(PanelsRenderHook::HEAD_START, fn (): string => view('filament.menu-escondido')->render())
+            // Visual do sistema (cartões, tabelas, etiquetas e abas): public/css/cpo-visual.css.
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.visual')->render())
             ->unsavedChangesAlerts()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

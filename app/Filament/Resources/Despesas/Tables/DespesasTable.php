@@ -15,6 +15,7 @@ use App\Models\PlanilhaImportada;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
+use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -33,6 +34,7 @@ class DespesasTable
                 TextColumn::make('vencimento')
                     ->label('Vencimento')
                     ->date('d/m/Y')
+                    ->fontFamily(FontFamily::Mono)
                     ->sortable(),
                 TextColumn::make('descricao')
                     ->label('Descrição')
@@ -57,6 +59,7 @@ class DespesasTable
                 TextColumn::make('valor_centavos')
                     ->label('Valor')
                     ->money('BRL', divideBy: 100, locale: 'pt_BR')
+                    ->fontFamily(FontFamily::Mono)
                     ->placeholder('A definir')
                     ->alignEnd()
                     ->sortable()

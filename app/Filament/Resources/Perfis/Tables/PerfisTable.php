@@ -32,6 +32,8 @@ class PerfisTable
                         : Perfis::rotulos($record->nomesDasPermissoes()))
                     ->badge()
                     ->color(fn (Perfil $record): string => $record->ehAdministrador() ? 'success' : 'gray')
+                    // Frases longas: texto normal, sem caixa alta (public/css/cpo-visual.css).
+                    ->extraAttributes(['class' => 'cpo-etiqueta-texto'])
                     ->placeholder('Nenhuma')
                     ->wrap(),
                 TextColumn::make('users_count')
