@@ -10,6 +10,8 @@
     $grupos = $contas->grupos($this->filtro);
     $anteriores = $contas->atrasadasDeMesesAnteriores();
     $usuario = auth()->user();
+    $podeSelecionar = $usuario->can('despesas.editar');
+    $selecao = $podeSelecionar ? $this->resumoDaSelecao() : ['quantidade' => 0, 'centavos' => 0];
     $nomeDoMes = mb_strtolower($contas->nomeDoMes());
     $abas = [
         ContasDoMes::TODAS => 'Todas',
@@ -158,10 +160,20 @@
                     @endif
                 </p>
 
+                @php
+                    $moviveis = $podeSelecionar
+                        ? collect($grupo['despesas'])->filter(fn ($d) => $usuario->can('update', $d))->map(fn ($d) => (string) $d->id)->values()->all()
+                        : [];
+                    $grupoTodoMarcado = $moviveis !== [] && array_diff($moviveis, $this->selecionadas) === [];
+                @endphp
+
                 <div x-show="aberto" x-collapse>
                     <div class="cpo-rolagem">
                         <table class="cpo-contas">
                             <colgroup>
+                                @if ($podeSelecionar)
+                                    <col class="cpo-largura-selecao">
+                                @endif
                                 <col class="cpo-largura-circulo">
                                 <col>
                                 <col class="cpo-largura-data">
@@ -172,6 +184,20 @@
                             </colgroup>
                             <thead>
                                 <tr>
+                                    @if ($podeSelecionar)
+                                        <th class="cpo-col-selecao">
+                                            @if ($moviveis !== [])
+                                                <input
+                                                    type="checkbox"
+                                                    class="cpo-caixa"
+                                                    title="Marcar as contas de {{ $grupo['nome'] }}"
+                                                    aria-label="Marcar todas as contas de {{ $grupo['nome'] }}"
+                                                    @checked($grupoTodoMarcado)
+                                                    wire:click="selecionarGrupo(@js($moviveis))"
+                                                >
+                                            @endif
+                                        </th>
+                                    @endif
                                     <th class="cpo-col-circulo"><span class="cpo-sr">Pagar</span></th>
                                     <th>Conta</th>
                                     <th>Vencimento</th>
@@ -184,6 +210,7 @@
                             <tbody>
                                 @foreach ($grupo['despesas'] as $despesa)
                                     @php
+                                        $podeMover = $podeSelecionar && $usuario->can('update', $despesa);
                                         $situacao = ContasDoMes::situacao($despesa);
                                         $valor = ContasDoMes::valorExibido($despesa);
                                         $podePagar = $usuario->can('registrarPagamento', $despesa);
@@ -200,6 +227,19 @@
                                         };
                                     @endphp
                                     <tr wire:key="despesa-{{ $despesa->id }}" @class(['cpo-linha-paga' => $situacao['chave'] === 'paga'])>
+                                        @if ($podeSelecionar)
+                                            <td class="cpo-col-selecao">
+                                                @if ($podeMover)
+                                                    <input
+                                                        type="checkbox"
+                                                        class="cpo-caixa"
+                                                        value="{{ $despesa->id }}"
+                                                        aria-label="Marcar {{ $despesa->descricao }}"
+                                                        wire:model.live="selecionadas"
+                                                    >
+                                                @endif
+                                            </td>
+                                        @endif
                                         <td class="cpo-col-circulo">
                                             @if ($situacao['chave'] === 'paga')
                                                 <span
@@ -267,6 +307,9 @@
                             </tbody>
                             <tfoot>
                                 <tr>
+                                    @if ($podeSelecionar)
+                                        <td></td>
+                                    @endif
                                     <td></td>
                                     <td colspan="4">Total da categoria</td>
                                     <td class="cpo-direita cpo-numero cpo-nowrap">{{ Dinheiro::formatar($grupo['total']) }}</td>
@@ -289,5 +332,19 @@
                 @endif
             </div>
         @endforelse
+
+        {{-- Contas marcadas: barra presa embaixo, com o que dá para fazer com elas --}}
+        @if ($selecao['quantidade'] > 0)
+            <div class="cpo-selecao" role="region" aria-label="Contas marcadas">
+                <span class="cpo-selecao-texto">
+                    <strong>{{ $selecao['quantidade'] }} {{ $selecao['quantidade'] === 1 ? 'conta marcada' : 'contas marcadas' }}</strong>
+                    · <span class="cpo-numero">{{ Dinheiro::formatar($selecao['centavos']) }}</span>
+                </span>
+                <div class="cpo-selecao-acoes">
+                    {{ $this->moverDeMesAction }}
+                    <button type="button" class="cpo-botao cpo-botao-escuro" wire:click="limparSelecao">Limpar</button>
+                </div>
+            </div>
+        @endif
     </div>
 </x-filament-panels::page>

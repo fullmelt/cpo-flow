@@ -7,20 +7,26 @@ use App\Enums\SituacaoDespesa;
 use App\Filament\Filtros\Periodo;
 use App\Filament\Resources\Despesas\Actions\AprovarDespesaAction;
 use App\Filament\Resources\Despesas\Actions\CancelarDespesaAction;
+use App\Filament\Resources\Despesas\Actions\MoverDeMes;
 use App\Filament\Resources\Despesas\Actions\RegistrarPagamentoAction;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Models\PlanilhaImportada;
+use Carbon\CarbonImmutable;
 use Filament\Actions\ActionGroup;
+use Filament\Actions\BulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Summarizers\Sum;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 class DespesasTable
 {
@@ -132,6 +138,20 @@ class DespesasTable
                     EditAction::make(),
                     CancelarDespesaAction::make(),
                 ]),
+            ])
+            // Só dá para marcar o que ainda pode mudar (nem paga, nem cancelada).
+            ->checkIfRecordIsSelectableUsing(fn (Despesa $record): bool => auth()->user()?->can('update', $record) ?? false)
+            ->toolbarActions([
+                BulkAction::make('moverDeMes')
+                    ->label('Mover para outro mês')
+                    ->icon(Heroicon::OutlinedCalendarDays)
+                    ->modalHeading('Mover as contas marcadas para outro mês')
+                    ->modalWidth(Width::Medium)
+                    ->modalSubmitActionLabel('Mover')
+                    ->schema(MoverDeMes::campos(fn (): CarbonImmutable => CarbonImmutable::today()))
+                    ->visible(fn (): bool => auth()->user()?->can('despesas.editar') ?? false)
+                    ->action(fn (Collection $records, array $data) => MoverDeMes::executar($records, $data['mes']))
+                    ->deselectRecordsAfterCompletion(),
             ]);
     }
 }

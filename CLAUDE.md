@@ -57,7 +57,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   `->fontFamily(FontFamily::Mono)`; etiqueta com frase longa leva a classe `cpo-etiqueta-texto`.
 - Despesas: a tela inicial (`ContasDoMesPage`, rota `index`) é Blade com CSS próprio (sem tema do Filament) e os
   números saem de `App\Despesas\ContasDoMes`; a tabela do Filament fica na rota `lista`. Links com abas ou filtros
-  (`tab`, `filters`) apontam para `lista`. Pagar e cancelar pela tela usam as mesmas Actions da despesa.
+  (`tab`, `filters`) apontam para `lista`. Pagar e cancelar pela tela usam as mesmas Actions da despesa. Mover de
+  mês (`Despesa::moverParaOMes()`, em lote por `App\Despesas\MudancaDeMes`) muda só o vencimento: a competência é a
+  chave da recorrência e não muda.
 - Painel: os números saem de `App\Painel\Resumo` (testável sem tela); os widgets em `app/Filament/Widgets` só formatam
   e checam `despesas.ver` em `canView()`. Gráfico novo estende `App\Filament\Graficos\GraficoEmReais` (uma série, em
   centavos, azul da marca e tabela para leitor de tela).

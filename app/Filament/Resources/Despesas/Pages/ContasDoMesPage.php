@@ -5,14 +5,17 @@ namespace App\Filament\Resources\Despesas\Pages;
 use App\Despesas\ContasDoMes;
 use App\Filament\Resources\Categorias\CategoriaResource;
 use App\Filament\Resources\Despesas\Actions\CancelarDespesaAction;
+use App\Filament\Resources\Despesas\Actions\MoverDeMes;
 use App\Filament\Resources\Despesas\Actions\RegistrarPagamentoAction;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Models\Despesa;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\Page;
+use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\On;
 use Livewire\Attributes\Url;
 
@@ -37,6 +40,9 @@ class ContasDoMesPage extends Page
 
     #[Url]
     public string $filtro = ContasDoMes::TODAS;
+
+    /** Ids das contas marcadas para mover de mês (texto, como vêm das caixas de seleção). */
+    public array $selecionadas = [];
 
     private ?ContasDoMes $contasCarregadas = null;
 
@@ -68,6 +74,7 @@ class ContasDoMesPage extends Page
     {
         $this->mes = ContasDoMes::doTexto($mes)->mes->format('Y-m');
         $this->contasCarregadas = null;
+        $this->selecionadas = [];
     }
 
     public function mesAnterior(): void
@@ -88,6 +95,55 @@ class ContasDoMesPage extends Page
     public function filtrar(string $filtro): void
     {
         $this->filtro = in_array($filtro, ContasDoMes::FILTROS, true) ? $filtro : ContasDoMes::TODAS;
+        // Uma conta marcada que some da aba não pode ser movida sem a pessoa ver.
+        $this->selecionadas = [];
+    }
+
+    // Seleção
+
+    /**
+     * A caixa do cabeçalho de uma categoria: marca todas as contas dela que podem
+     * mudar de mês ou, se já estão todas marcadas, desmarca.
+     *
+     * @param  list<int|string>  $ids
+     */
+    public function selecionarGrupo(array $ids): void
+    {
+        $ids = array_map('strval', $ids);
+
+        $this->selecionadas = array_diff($ids, $this->selecionadas) === []
+            ? array_values(array_diff($this->selecionadas, $ids))
+            : array_values(array_unique([...$this->selecionadas, ...$ids]));
+    }
+
+    public function limparSelecao(): void
+    {
+        $this->selecionadas = [];
+    }
+
+    /**
+     * Quantas e quanto somam as contas marcadas, para a barra de baixo.
+     *
+     * @return array{quantidade: int, centavos: int}
+     */
+    public function resumoDaSelecao(): array
+    {
+        $despesas = $this->despesasSelecionadas();
+
+        return [
+            'quantidade' => $despesas->count(),
+            'centavos' => (int) $despesas->sum(fn (Despesa $despesa): int => ContasDoMes::valorExibido($despesa) ?? 0),
+        ];
+    }
+
+    /**
+     * @return Collection<int, Despesa>
+     */
+    private function despesasSelecionadas(): Collection
+    {
+        return $this->selecionadas === []
+            ? new Collection
+            : Despesa::query()->with('pagamentoValido')->whereKey($this->selecionadas)->orderBy('vencimento')->get();
     }
 
     /**
@@ -130,6 +186,29 @@ class ContasDoMesPage extends Page
     {
         return RegistrarPagamentoAction::make()
             ->record(fn (array $arguments): ?Despesa => Despesa::find($arguments['despesa'] ?? null));
+    }
+
+    /**
+     * Botão da barra que aparece com contas marcadas.
+     */
+    public function moverDeMesAction(): Action
+    {
+        return Action::make('moverDeMes')
+            ->label('Mover para outro mês')
+            ->icon(Heroicon::OutlinedCalendarDays)
+            ->modalHeading(fn (): string => count($this->selecionadas) === 1
+                ? 'Mover 1 conta para outro mês'
+                : 'Mover '.count($this->selecionadas).' contas para outro mês')
+            ->modalWidth(Width::Medium)
+            ->modalSubmitActionLabel('Mover')
+            ->schema(MoverDeMes::campos(fn (): CarbonImmutable => $this->contas()->mes))
+            ->visible(fn (): bool => auth()->user()?->can('despesas.editar') ?? false)
+            ->disabled(fn (): bool => $this->selecionadas === [])
+            ->action(function (array $data): void {
+                MoverDeMes::executar($this->despesasSelecionadas(), $data['mes']);
+                $this->selecionadas = [];
+                $this->recarregar();
+            });
     }
 
     public function cancelarAction(): Action
