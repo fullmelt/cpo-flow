@@ -9,11 +9,12 @@ use App\Enums\TipoValorRecorrencia;
 use App\Models\Despesa;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * As contas que vencem num mês, para a tela de despesas: os totais, a
- * quantidade por aba e as despesas agrupadas pela categoria de cima, com uma
- * seção para cada subcategoria dentro do grupo.
+ * quantidade por aba e as despesas em cards por categoria, com os cards das
+ * subcategorias dentro do card da categoria de cima.
  * Canceladas ficam de fora. "Pago" é o valor dos pagamentos (com juros ou
  * desconto); "pendente" é o valor das que ainda não foram pagas.
  */
@@ -153,13 +154,13 @@ final class ContasDoMes
     // Grupos
 
     /**
-     * As despesas do filtro, agrupadas pela categoria de cima (as subcategorias, em
-     * qualquer nível, entram na dela), em ordem alfabética. Dentro do grupo, as
-     * despesas ficam em seções: primeiro as da própria categoria de cima (seção sem
-     * nome), depois uma por subcategoria, com o caminho abaixo da de cima
-     * ("Software", "Software › Nuvem").
+     * As despesas do filtro em cards por categoria, em árvore: um card para cada
+     * categoria de cima e, dentro dele, um card para cada subcategoria (em qualquer
+     * nível), só das que têm contas. Cada card tem as contas lançadas nele mesmo
+     * ('diretas') e os cards de dentro ('filhos'); 'despesas' e os totais somam o card
+     * inteiro, com os de dentro. Cards irmãos em ordem alfabética.
      *
-     * @return list<array{nome: string, cor: string, despesas: list<Despesa>, secoes: list<array{nome: ?string, despesas: list<Despesa>, total: int}>, total: int, pago: int, pendente: int, atrasado: int, percentualPago: int}>
+     * @return list<array<string, mixed>> veja card()
      */
     public function grupos(string $filtro = self::TODAS): array
     {
@@ -169,51 +170,73 @@ final class ContasDoMes
             self::PAGAS => $this->pagas(),
             default => $this->despesas,
         };
-        $arvore = $despesas->isEmpty() ? null : Arvore::carregar();
-        $raiz = fn (Despesa $despesa): int => $despesa->categoria_id === null ? 0 : $arvore->raiz($despesa->categoria_id);
 
-        return $despesas
-            ->groupBy($raiz)
-            ->map(function (Collection $doGrupo, int $raizId) use ($arvore): array {
-                $pago = self::somaPaga($doGrupo->filter(fn (Despesa $despesa): bool => $despesa->situacao === SituacaoDespesa::Paga));
-                $pendente = (int) $doGrupo->filter(fn (Despesa $despesa): bool => $despesa->situacao !== SituacaoDespesa::Paga)->sum('valor_centavos');
-                $total = $pago + $pendente;
-                $secoes = $this->secoes($doGrupo, $arvore);
+        if ($despesas->isEmpty()) {
+            return [];
+        }
 
-                return [
-                    'nome' => $raizId === 0 ? 'Sem categoria' : $arvore->nome($raizId),
-                    'cor' => self::CORES[$raizId % count(self::CORES)],
-                    'despesas' => collect($secoes)->flatMap(fn (array $secao): array => $secao['despesas'])->all(),
-                    'secoes' => $secoes,
-                    'total' => $total,
-                    'pago' => $pago,
-                    'pendente' => $pendente,
-                    'atrasado' => (int) $doGrupo->filter(fn (Despesa $despesa): bool => $despesa->estaAtrasada())->sum('valor_centavos'),
-                    'percentualPago' => $total === 0 ? 0 : (int) round($pago * 100 / $total),
-                ];
-            })
-            ->sortBy(fn (array $grupo): string => mb_strtolower($grupo['nome']))
+        $arvore = Arvore::carregar();
+        $porCategoria = $despesas->groupBy(fn (Despesa $despesa): int => $despesa->categoria_id ?? 0);
+        $filhosDe = [];
+
+        foreach ($porCategoria->keys() as $categoriaId) {
+            $pai = null;
+
+            foreach ($categoriaId === 0 ? [0] : $arvore->linhagem($categoriaId) as $id) {
+                $filhosDe[$pai ?? 'raiz'][$id] = $id;
+                $pai = $id;
+            }
+        }
+
+        return $this->cards($filhosDe['raiz'] ?? [], $filhosDe, $porCategoria, $arvore);
+    }
+
+    /**
+     * @param  array<int, int>  $ids
+     * @param  array<int|string, array<int, int>>  $filhosDe
+     * @param  Collection<int, Collection<int, Despesa>>  $porCategoria
+     * @return list<array<string, mixed>>
+     */
+    private function cards(array $ids, array $filhosDe, Collection $porCategoria, Arvore $arvore, ?string $corDoPai = null): array
+    {
+        return collect($ids)
+            ->map(fn (int $id): array => $this->card($id, $filhosDe, $porCategoria, $arvore, $corDoPai))
+            ->sortBy(fn (array $card): string => Str::lower(Str::ascii($card['nome'])))
             ->values()
             ->all();
     }
 
     /**
-     * @param  Collection<int, Despesa>  $doGrupo
-     * @return list<array{nome: ?string, despesas: list<Despesa>, total: int}>
+     * @param  array<int|string, array<int, int>>  $filhosDe
+     * @param  Collection<int, Collection<int, Despesa>>  $porCategoria
+     * @return array{id: int, nome: string, cor: string, diretas: list<Despesa>, filhos: list<array<string, mixed>>, despesas: list<Despesa>, total: int, pago: int, pendente: int, atrasado: int, percentualPago: int}
      */
-    private function secoes(Collection $doGrupo, ?Arvore $arvore): array
+    private function card(int $id, array $filhosDe, Collection $porCategoria, Arvore $arvore, ?string $corDoPai): array
     {
-        $porCategoria = $doGrupo->groupBy(fn (Despesa $despesa): int => $despesa->categoria_id ?? 0);
-        $ordem = $arvore?->emOrdem($porCategoria->keys()->all()) ?? [0];
+        // A cor sai do id; se for a mesma do card de fora, pega a seguinte, para o de dentro se destacar.
+        $cor = self::CORES[$id % count(self::CORES)];
+        $cor = $cor === $corDoPai ? self::CORES[($id + 1) % count(self::CORES)] : $cor;
+        $diretas = ($porCategoria[$id] ?? collect())->values()->all();
+        $filhos = $this->cards($filhosDe[$id] ?? [], $filhosDe, $porCategoria, $arvore, $cor);
+        $todas = collect($diretas)->merge(collect($filhos)->flatMap(fn (array $filho): array => $filho['despesas']));
 
-        return collect($ordem)
-            ->map(fn (int $categoriaId): array => [
-                'nome' => $categoriaId === 0 ? null : $arvore->abaixoDaRaiz($categoriaId),
-                'despesas' => $porCategoria[$categoriaId]->values()->all(),
-                'total' => $porCategoria[$categoriaId]->sum(fn (Despesa $despesa): int => self::valorExibido($despesa) ?? 0),
-            ])
-            ->values()
-            ->all();
+        $pago = self::somaPaga($todas->filter(fn (Despesa $despesa): bool => $despesa->situacao === SituacaoDespesa::Paga));
+        $pendente = (int) $todas->filter(fn (Despesa $despesa): bool => $despesa->situacao !== SituacaoDespesa::Paga)->sum('valor_centavos');
+        $total = $pago + $pendente;
+
+        return [
+            'id' => $id,
+            'nome' => $id === 0 ? 'Sem categoria' : $arvore->nome($id),
+            'cor' => $cor,
+            'diretas' => $diretas,
+            'filhos' => $filhos,
+            'despesas' => $todas->values()->all(),
+            'total' => $total,
+            'pago' => $pago,
+            'pendente' => $pendente,
+            'atrasado' => (int) $todas->filter(fn (Despesa $despesa): bool => $despesa->estaAtrasada())->sum('valor_centavos'),
+            'percentualPago' => $total === 0 ? 0 : (int) round($pago * 100 / $total),
+        ];
     }
 
     // Uma despesa na tela

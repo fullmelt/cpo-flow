@@ -50,7 +50,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   e a decisão de lançar ou mandar para conferência fica em `FaturaRecebida`. Na dúvida, conferência.
 - Categorias em árvore, sem limite de níveis (`categoria_pai_id`): conta que junta muitas categorias usa
   `App\Categorias\Arvore` (carrega todas uma vez: caminho, categoria de cima, as de dentro), nunca `->pai->pai` por
-  linha. Telas e painel agrupam pela categoria de cima; filtro por categoria inclui as de dentro. O `saving` da
+  linha. A tela de despesas mostra cards dentro de cards (`partes/card-categoria`, que se inclui
+  de novo); o painel agrupa pela categoria de cima; filtro por categoria inclui as de dentro. O `saving` da
   `Categoria` recusa laço (ela dentro de uma filha dela). Categoria é o único cadastro que se exclui, sempre por
   `Categoria::excluir()` (destino para despesas e recorrências via `Despesa::reclassificar()`, que não mexe na
   aprovação; filhas sobem um nível) e `CategoriaPolicy`; os outros cadastros só se desativam.
