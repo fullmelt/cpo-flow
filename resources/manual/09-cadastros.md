@@ -42,6 +42,26 @@ subcategoria) e **Ativa**.
 Para reorganizar, edite a categoria e troque o **Dentro de**: as subcategorias dela e as despesas vão junto. Por
 exemplo, para juntar "Software" (com as subcategorias dela) em "Setor de Tecnologia", edite "Software" e escolha
 "Setor de Tecnologia". Uma categoria não pode ficar dentro dela mesma nem de uma subcategoria dela.
+Duas categorias com o mesmo nome no mesmo lugar não são aceitas ("Software" e "software" dentro de "Setor de
+Tecnologia", por exemplo): edite a que já existe.
+
+A coluna **Despesas** conta as despesas lançadas na própria categoria (as das subcategorias contam nelas). A busca
+procura pelo caminho inteiro: "tecnologia" traz "Setor de Tecnologia" e tudo o que está dentro dela.
+
+### Excluir uma categoria
+
+Clique em **Excluir** na linha. A janela diz o que acontece antes de confirmar:
+
+- Se a categoria tem despesas (pagas e canceladas também) ou recorrências, escolha em **Passar as despesas e
+  recorrências para** a categoria que fica com elas. A aprovação das despesas não muda.
+- As subcategorias dela sobem um nível: ficam dentro da categoria de cima dela, ou viram principais.
+- A exclusão não se desfaz e fica na trilha de ações, com cada despesa que mudou de categoria. Para só tirar uma
+  categoria da escolha nas despesas novas, desmarque **Ativa** em vez de excluir.
+
+Exclui quem edita cadastros; se a categoria está em uso, é preciso também poder editar despesas. Fornecedores, centros
+de custo e contas de pagamento não se excluem: desative.
+
+![Excluir categoria](/ajuda/categoria-excluir.jpg)
 
 ![Cadastro de subcategoria](/ajuda/categoria-form.jpg)
 

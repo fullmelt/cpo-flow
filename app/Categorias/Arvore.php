@@ -3,6 +3,7 @@
 namespace App\Categorias;
 
 use App\Models\Categoria;
+use App\Planilhas\Campo;
 use Illuminate\Support\Str;
 
 /**
@@ -109,6 +110,22 @@ final class Arvore
         }
 
         return $ids;
+    }
+
+    /**
+     * Ids cujo caminho inteiro contém o texto, sem diferenciar maiúsculas e acentos:
+     * buscar "software" acha "Software" e tudo o que está dentro dela.
+     *
+     * @return list<int>
+     */
+    public function buscar(string $texto): array
+    {
+        $procurado = Campo::normalizar($texto);
+
+        return array_values(array_filter(
+            array_keys($this->nomes),
+            fn (int $id): bool => str_contains(Campo::normalizar($this->nomeCompleto($id)), $procurado),
+        ));
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Models\ContaPagamento;
 use App\Models\Fornecedor;
 use App\Policies\AuditoriaPolicy;
 use App\Policies\CadastroPolicy;
+use App\Policies\CategoriaPolicy;
 use Filament\Forms\Components\DatePicker;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -42,9 +43,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(AuditoriaAcesso::class, AuditoriaPolicy::class);
         Gate::policy(Activity::class, AuditoriaPolicy::class);
 
-        foreach ([Fornecedor::class, Categoria::class, CentroCusto::class, ContaPagamento::class] as $cadastro) {
+        foreach ([Fornecedor::class, CentroCusto::class, ContaPagamento::class] as $cadastro) {
             Gate::policy($cadastro, CadastroPolicy::class);
         }
+
+        Gate::policy(Categoria::class, CategoriaPolicy::class);
 
         // Uploads em andamento ficam no disco local do servidor; só o arquivo final vai para o
         // bucket. Assim o navegador não precisa enviar direto ao bucket (o que exigiria CORS lá).

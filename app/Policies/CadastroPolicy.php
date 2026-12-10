@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * Quem vê despesas vê os cadastros; quem tem "cadastros.editar" cria e altera.
  * Ninguém exclui: um cadastro que não se usa mais é desativado, para as despesas
- * antigas continuarem apontando para ele.
+ * antigas continuarem apontando para ele. A exceção são as categorias (CategoriaPolicy).
  */
 class CadastroPolicy
 {
