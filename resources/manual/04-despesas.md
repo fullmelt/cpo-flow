@@ -38,10 +38,10 @@ fora.
 - **Atrasadas de meses anteriores**: se alguma conta de um mês anterior continua sem pagamento, um aviso vermelho
   aparece acima das categorias, com o link para vê-las. Elas não entram nos totais do mês mostrado.
 - **Abas**: **Todas**, **Pendentes** (ainda não pagas), **Atrasadas** e **Pagas**, com a quantidade de cada uma.
-- **Categorias**: cada cartão é uma categoria principal, com as subcategorias dela dentro do mesmo cartão, em qualquer
-  nível. Quando há subcategorias, as contas ficam separadas por faixas com o nome de cada uma ("Software",
-  "Software › Nuvem"), a quantidade e o total; as lançadas na própria principal ficam em **Sem subcategoria**. O
-  cartão mostra o total, a barra do que já foi pago e quanto está pago, pendente e atrasado. Clique no nome para
+- **Categorias**: cada cartão é uma categoria principal. As subcategorias aparecem como cartões dentro dele, com a cor
+  e o desenho iguais, em quantos níveis houver (Setor de Tecnologia › Software › Nuvem). Em cada cartão ficam primeiro
+  as contas lançadas na própria categoria e, embaixo, os cartões das subcategorias; o total do cartão soma tudo o que
+  está dentro dele. Cada cartão mostra o total, a barra do que já foi pago e quanto está pago, pendente e atrasado. Clique no nome para
   recolher ou abrir; **Abrir tudo** e **Recolher tudo** fazem isso com todas. **+ Categoria** cadastra uma categoria
   nova.
 

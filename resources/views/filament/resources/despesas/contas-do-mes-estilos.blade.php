@@ -145,12 +145,18 @@
     .dark .cpo-contas td { border-color: rgb(255 255 255 / .05); color: var(--gray-300); }
     .cpo-contas tbody tr:hover td { background: var(--gray-50); }
     .dark .cpo-contas tbody tr:hover td { background: rgb(255 255 255 / .03); }
-    /* Faixa de uma subcategoria dentro do card */
-    .cpo-contas tr.cpo-secao > * { background: var(--gray-50); padding-block: .5rem; border-bottom: 1px solid var(--gray-100); font-weight: 600; color: var(--gray-950); }
-    .cpo-contas tr.cpo-secao > th.cpo-secao-nome { font-size: .8125rem; letter-spacing: 0; text-transform: none; border-top: 0; }
-    .cpo-secao-qtd { margin-inline-start: .5rem; font-size: .75rem; font-weight: 400; color: var(--gray-500); }
-    .dark .cpo-contas tr.cpo-secao > * { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .06); color: #fff; }
-    .dark .cpo-secao-qtd { color: var(--gray-400); }
+    /* Cards das subcategorias, dentro do card da categoria de cima (em qualquer nível) */
+    .cpo-grupo-filhos { display: grid; gap: .75rem; padding: 1rem 1.25rem 1.25rem; }
+    .cpo-rolagem + .cpo-grupo-filhos { border-top: 1px solid var(--gray-100); }
+    .dark .cpo-rolagem + .cpo-grupo-filhos { border-color: rgb(255 255 255 / .06); }
+    .cpo-grupo-dentro { border-radius: .75rem; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+    .cpo-grupo-dentro .cpo-grupo-topo { padding: .875rem 1rem .625rem; }
+    .cpo-grupo-dentro .cpo-grupo-resumo { padding: .375rem 1rem .625rem; }
+    .cpo-grupo-dentro .cpo-grupo-filhos { padding: .875rem 1rem 1rem; }
+    .cpo-grupo-dentro .cpo-grupo-rodape { padding: .625rem 1rem; }
+    .cpo-grupo-dentro .cpo-barra-fina { margin: 0 1rem; }
+    .cpo-grupo-rodape { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1.25rem; border-top: 1px solid var(--gray-100); font-weight: 600; color: var(--gray-950); }
+    .dark .cpo-grupo-rodape { border-color: rgb(255 255 255 / .06); color: #fff; }
     .cpo-contas tfoot td { border-bottom: 0; font-weight: 600; color: var(--gray-950); padding-block: .75rem; }
     .dark .cpo-contas tfoot td { color: #fff; }
     .cpo-col-circulo { padding-inline-start: 1.25rem !important; }
