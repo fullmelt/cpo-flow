@@ -51,7 +51,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Categorias em árvore, sem limite de níveis (`categoria_pai_id`): conta que junta muitas categorias usa
   `App\Categorias\Arvore` (carrega todas uma vez: caminho, categoria de cima, as de dentro), nunca `->pai->pai` por
   linha. Telas e painel agrupam pela categoria de cima; filtro por categoria inclui as de dentro. O `saving` da
-  `Categoria` recusa laço (ela dentro de uma filha dela).
+  `Categoria` recusa laço (ela dentro de uma filha dela). Categoria é o único cadastro que se exclui, sempre por
+  `Categoria::excluir()` (destino para despesas e recorrências via `Despesa::reclassificar()`, que não mexe na
+  aprovação; filhas sobem um nível) e `CategoriaPolicy`; os outros cadastros só se desativam.
 - Categoria sugerida (`App\Categorias`): `SugestorDeCategoria` tenta histórico e fornecedor antes de chamar o Claude,
   que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). A tela usa
   `App\Filament\Campos\CampoCategoria`; a sugestão nunca troca uma escolha feita à mão.

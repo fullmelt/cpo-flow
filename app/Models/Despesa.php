@@ -124,6 +124,9 @@ class Despesa extends Model
         ];
     }
 
+    /** Ligado só durante reclassificar(): a troca de categoria não mexe na aprovação. */
+    private bool $mantendoAprovacao = false;
+
     protected static function booted(): void
     {
         static::creating(function (self $despesa) {
@@ -150,7 +153,7 @@ class Despesa extends Model
                 ? SituacaoDespesa::AguardandoValor
                 : SituacaoDespesa::APagar;
 
-            if (! $despesa->historica) {
+            if (! $despesa->historica && ! $despesa->mantendoAprovacao) {
                 $despesa->ajustarAprovacao();
             }
         });
@@ -176,6 +179,23 @@ class Despesa extends Model
      * Põe na fila de aprovação, tira dela ou devolve a ela, conforme as regras
      * e o que mudou. Só para despesa em aberto (chamado no saving).
      */
+    /**
+     * Troca a categoria sem mexer em mais nada (aprovação incluída), para quando a
+     * categoria antiga é excluída. Vale também para despesa paga ou cancelada: é só
+     * reclassificação, e fica na trilha de ações como qualquer mudança de categoria.
+     */
+    public function reclassificar(int $categoriaId): void
+    {
+        $this->categoria_id = $categoriaId;
+        $this->mantendoAprovacao = true;
+
+        try {
+            $this->save();
+        } finally {
+            $this->mantendoAprovacao = false;
+        }
+    }
+
     private function ajustarAprovacao(): void
     {
         $editada = $this->isDirty(self::CAMPOS_DA_DESPESA);

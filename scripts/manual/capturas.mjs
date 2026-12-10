@@ -317,6 +317,9 @@ export default [
         await foto('categorias');
         await (await linha(pagina, 'Linhas móveis')).getByText('Editar', { exact: true }).click();
         await modal('categoria-form');
+        // Só a janela: a exclusão de verdade não acontece na captura.
+        await (await linha(pagina, 'Software')).getByText('Excluir', { exact: true }).click();
+        await modal('categoria-excluir');
 
         await ir('/centros-de-custo');
         await foto('centros-de-custo');

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Categorias em árvore: uma categoria pode ficar dentro de outra, em quantos níveis
@@ -69,6 +70,65 @@ class Categoria extends Model
     public function subcategorias(): HasMany
     {
         return $this->hasMany(self::class, 'categoria_pai_id');
+    }
+
+    /**
+     * @return HasMany<Despesa, $this>
+     */
+    public function despesas(): HasMany
+    {
+        return $this->hasMany(Despesa::class);
+    }
+
+    /**
+     * @return HasMany<Recorrencia, $this>
+     */
+    public function recorrencias(): HasMany
+    {
+        return $this->hasMany(Recorrencia::class);
+    }
+
+    /**
+     * Tem despesas (de qualquer situação) ou recorrências? Então só sai com um destino para elas.
+     */
+    public function estaEmUso(): bool
+    {
+        return $this->despesas()->exists() || $this->recorrencias()->exists();
+    }
+
+    /**
+     * Exclui a categoria. As despesas (pagas e canceladas também) e as recorrências
+     * dela passam para $destino, sem mexer na aprovação; as subcategorias sobem um
+     * nível e ficam onde ela estava. Tudo fica na trilha de ações.
+     *
+     * @throws OperacaoInvalida
+     */
+    public function excluir(?self $destino = null): void
+    {
+        DB::transaction(function () use ($destino): void {
+            $emUso = $this->estaEmUso();
+
+            if ($emUso && $destino === null) {
+                throw new OperacaoInvalida('Escolha para qual categoria vão as despesas e recorrências desta.');
+            }
+
+            if ($emUso && $destino->is($this)) {
+                throw new OperacaoInvalida('O destino não pode ser a própria categoria que vai ser excluída.');
+            }
+
+            if ($emUso && ! $destino->ativo) {
+                throw new OperacaoInvalida("A categoria \"{$destino->nome}\" está inativa. Escolha uma ativa.");
+            }
+
+            if ($emUso) {
+                $this->despesas()->lazyById()->each(fn (Despesa $despesa) => $despesa->reclassificar($destino->getKey()));
+                $this->recorrencias()->lazyById()->each(fn (Recorrencia $recorrencia) => $recorrencia->update(['categoria_id' => $destino->getKey()]));
+            }
+
+            $this->subcategorias()->get()->each(fn (self $filha) => $filha->update(['categoria_pai_id' => $this->categoria_pai_id]));
+
+            $this->delete();
+        });
     }
 
     /**

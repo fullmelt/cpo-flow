@@ -70,7 +70,8 @@ e repete os testes num MySQL igual ao do Railway.
 - **Pagamento**: data, valor pago (pode diferir do valor da despesa por juros ou desconto), conta usada e comprovante
   (obrigatório). Um pagamento errado é **estornado** com motivo: fica no histórico e a despesa volta para *a pagar*.
 - **Cancelamento** pede motivo. Despesa paga não se cancela nem se edita: estorne antes.
-- Nada se exclui. Fornecedores, categorias, centros de custo e contas de pagamento são desativados quando saem de uso.
+- Fornecedores, centros de custo e contas de pagamento não se excluem: são desativados quando saem de uso. Categorias
+  podem ser excluídas: as despesas e recorrências passam para outra categoria e as subcategorias sobem um nível.
 - Categorias têm dois níveis (categoria e subcategoria); filtrar por uma categoria traz também as subcategorias.
 - Anexos e comprovantes ficam privados no bucket e abrem por link temporário (30 minutos).
 - **Categoria sugerida**: ao digitar a descrição (despesa, recorrência ou "Criar despesa" de uma fatura), o sistema

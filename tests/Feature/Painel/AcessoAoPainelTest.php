@@ -9,7 +9,9 @@ use App\Filament\Pages\Painel;
 use App\Filament\Widgets\GastoPorMes;
 use App\Filament\Widgets\IndicadoresDoPainel;
 use App\Filament\Widgets\ProximosVencimentos;
+use App\Models\Categoria;
 use App\Models\Despesa;
+use App\Models\Fornecedor;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Livewire\Livewire;
@@ -164,6 +166,22 @@ class AcessoAoPainelTest extends TestCase
         $aprovador = User::factory()->aprovador()->create();
         $this->assertFalse($aprovador->can('registrarPagamento', $despesa));
         $this->assertFalse($aprovador->can('update', $despesa));
+    }
+
+    public function test_exclusao_de_categoria_respeita_o_perfil(): void
+    {
+        $vazia = Categoria::factory()->create();
+        $emUso = Categoria::factory()->create();
+        Despesa::factory()->create(['categoria_id' => $emUso->id]);
+
+        foreach (['consulta' => false, 'aprovador' => false, 'financeiro' => true, 'administrador' => true] as $perfil => $pode) {
+            $usuario = User::factory()->{$perfil}()->create();
+            $this->assertSame($pode, $usuario->can('delete', $vazia), $perfil);
+            $this->assertSame($pode, $usuario->can('delete', $emUso), $perfil);
+        }
+
+        // Os outros cadastros continuam só se desativando.
+        $this->assertFalse(User::factory()->administrador()->create()->can('delete', Fornecedor::factory()->create()));
     }
 
     #[DataProvider('rotasRestritas')]
