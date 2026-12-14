@@ -109,6 +109,79 @@
     }
   }
 
+  // ---------------- valor da integração (CloudTalk...) ----------------
+
+  let despesaDoValor = null;
+
+  function linhaImportacao(i) {
+    const detalhes = [i.valorOriginal, i.composicao, i.cotacao ? `cotação ${i.cotacao}` : null].filter(Boolean).join(' · ');
+    return `
+      <li class="item">
+        <div class="item-corpo">
+          <span class="item-nome"><span>${UI.esc(i.quando)}</span><span class="selo selo-texto ${i.sucesso ? 'selo-paga' : 'selo-recusada'}">${UI.esc(i.situacaoRotulo)}</span></span>
+          <small>${UI.esc(i.por)}</small>
+          ${detalhes ? `<small>${UI.esc(detalhes)}</small>` : ''}
+          ${i.erro ? `<small class="texto-neg">${UI.esc(i.erro)}</small>` : ''}
+        </div>
+        <span class="item-valor num">${i.valor != null ? UI.esc(F.moeda(i.valor)) : ''}</span>
+      </li>`;
+  }
+
+  async function abrirValor(id) {
+    const d = despesa(id);
+    if (!d) return;
+    despesaDoValor = d;
+    $('#dlg-valor-t').textContent = d.descricao;
+    $('#valor-txt').textContent = d.pode.importarValor
+      ? `O valor desta despesa vem do ${d.integracao}. Importar busca o custo do mês no sistema de origem e converte para real pela cotação do Banco Central. Isso também acontece sozinho, de madrugada, depois que o mês termina.`
+      : `O valor desta despesa vem do ${d.integracao}: é buscado sozinho, de madrugada, depois que o mês termina.`;
+    $('#valor-aviso').hidden = true;
+    const botao = $('#valor-importar');
+    botao.hidden = !d.pode.importarValor;
+    botao.disabled = false;
+    const lista = $('#valor-lista');
+    lista.innerHTML = '<li class="carregando">Carregando…</li>';
+    $('#dlg-valor').showModal();
+    try {
+      const r = await api.get(`despesas/${d.id}/importacoes`);
+      lista.innerHTML = r.importacoes.length
+        ? r.importacoes.map(linhaImportacao).join('')
+        : '<li class="vazio">Nenhuma importação ainda.</li>';
+    } catch (e) {
+      lista.innerHTML = `<li class="vazio">${UI.esc(e.message || 'Não foi possível carregar.')}</li>`;
+    }
+  }
+
+  async function importarValor() {
+    const d = despesaDoValor;
+    if (!d || !d.pode.importarValor) return;
+    const botao = $('#valor-importar');
+    const aviso = $('#valor-aviso');
+    botao.disabled = true;
+    aviso.hidden = false;
+    aviso.className = 'teste-conexao';
+    aviso.textContent = `Buscando o valor no ${d.integracao}…`;
+    try {
+      const r = await api.enviar(`despesas/${d.id}/importacao-de-valor`);
+      carregarMes(tela.mes, { manterSelecao: true }).catch(() => {});
+      aviso.className = 'teste-conexao ok';
+      aviso.textContent = `Valor importado: ${F.moeda(r.importacao.valor)}.`;
+      botao.hidden = true;
+      const lista = $('#valor-lista');
+      if (lista.querySelector('.vazio')) lista.innerHTML = '';
+      lista.insertAdjacentHTML('afterbegin', linhaImportacao(r.importacao));
+      toast(`Valor importado: ${F.moeda(r.importacao.valor)}`);
+    } catch (e) {
+      aviso.className = 'teste-conexao falha';
+      aviso.textContent = e.message || 'Não foi possível importar.';
+      botao.disabled = false;
+      // a tentativa que falhou também fica registrada
+      api.get(`despesas/${d.id}/importacoes`).then((r) => {
+        if (r.importacoes.length) $('#valor-lista').innerHTML = r.importacoes.map(linhaImportacao).join('');
+      }).catch(() => {});
+    }
+  }
+
   // ---------------- render ----------------
 
   function render() {
@@ -538,6 +611,8 @@
       }
       case 'aprovar': aprovar(id); break;
       case 'recusar': recusar(id); break;
+      case 'valor-integracao': abrirValor(id); break;
+      case 'importar-valor': importarValor(); break;
       case 'alternar-anexo': {
         const i = Number(btn.dataset.indice);
         if (anexosRemovidos.has(i)) anexosRemovidos.delete(i); else anexosRemovidos.add(i);

@@ -64,24 +64,28 @@ terminou. Se falhar, tenta de novo no dia seguinte. O mês em curso nunca é bus
 
 ### Buscar o valor na hora
 
-Na despesa aguardando valor de uma integração aparece o botão **Importar valor**. Clique e confirme em **Importar**. Se
-der certo, a despesa recebe o valor em reais e passa para **a pagar**.
+Nas contas do mês, a despesa de uma integração tem o ícone de integração ao lado dos outros botões. Na que está
+aguardando valor ele aparece em destaque, com a dica "Importar valor (CloudTalk)". Clique nele para abrir a janela do
+valor e clique em **Importar valor**. Se der certo, a despesa recebe o valor em reais e passa para **a pagar**; se der
+errado, o motivo aparece na própria janela. O botão só aparece para quem pode executar integrações e enquanto a despesa
+está aguardando valor.
 
-![Confirmação de importação de valor](/ajuda/importar-valor.jpg)
+![Janela do valor da integração, antes de importar](/ajuda/importar-valor.jpg)
 
-### A aba Importações
+### As tentativas de importação
 
-Cada tentativa, automática ou pelo botão, fica registrada na aba **Importações** da despesa: o valor na moeda original
-(com as licenças e o número de ligações), a cotação usada, o acréscimo, o valor em reais, e o erro quando falhou.
+A mesma janela lista cada tentativa, automática ou pelo botão, da mais nova para a mais antiga: quando foi, quem
+importou (ou "Automática"), o valor na moeda original (com as licenças e o número de ligações), a cotação usada, o
+acréscimo, o valor em reais, e o erro quando falhou. Nas despesas já com valor, o ícone continua lá só para consultar.
 
-![Aba de importações, com uma importação que deu certo e uma recusada](/ajuda/despesa-importacoes.jpg)
+![Tentativas de importação, uma recusada e outra que deu certo](/ajuda/despesa-importacoes.jpg)
 
 Erros comuns:
 
 - **"O CloudTalk recusou as credenciais"**: a chave da API mudou ou foi revogada. Um administrador confere em
   Administração › Integrações.
 - **"Não foi possível conectar"**: o CloudTalk ou o Banco Central estavam fora do ar. O sistema tenta de novo amanhã; ou
-  clique em **Importar valor** mais tarde.
+  clique no ícone e em **Importar valor** mais tarde.
 - **"O mês ainda não terminou"**: espere o mês virar.
 
-Se precisar, dá para digitar o valor à mão: clique em **Editar** e preencha o **Valor**.
+Se precisar, dá para digitar o valor à mão: abra a despesa nas contas do mês e preencha o **Valor**.

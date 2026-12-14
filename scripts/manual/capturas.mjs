@@ -184,15 +184,19 @@ export default [
     // Fica só na prévia: importar mudaria os dados das capturas seguintes.
     ['Despesas: importar planilha', async ({ pagina, como, ir, foto }) => {
         await como(BRUNO);
-        await ir('/antigo/despesas/importar');
-        await pagina.locator('input[type=file]').first().setInputFiles(new URL('./planilha-de-exemplo.csv', import.meta.url).pathname);
-        await pagina.locator('.filepond--file-status-main', { hasText: /conclu|complete/i }).first().waitFor({ timeout: 15000 }).catch(() => {});
-        await pagina.waitForLoadState('networkidle');
-        await pagina.waitForTimeout(800);
+        const topo = () => pagina.evaluate(() => window.scrollTo(0, 0));
+        await ir('/importar-planilha');
+        await pagina.locator('#historico').waitFor({ state: 'attached' });
+        await pagina.locator('#imp-arquivo').setInputFiles(new URL('./planilha-de-exemplo.csv', import.meta.url).pathname);
         await foto('importar-arquivo');
-        await proximo(pagina);
+        await pagina.locator('#form-arquivo button[type=submit]').click();
+        await pagina.locator('#etapa-2').waitFor({ state: 'visible' });
+        await topo();
         await foto('importar-colunas', null, { fullPage: true });
-        await proximo(pagina);
+        await pagina.locator('#form-colunas button[type=submit]').click();
+        await pagina.locator('#etapa-3').waitFor({ state: 'visible' });
+        await pagina.waitForTimeout(300);
+        await topo();
         await foto('importar-previa', null, { fullPage: true });
     }],
 
@@ -267,24 +271,26 @@ export default [
         await pagina.locator('#lista .item', { hasText: 'Linhas móveis da operação' }).locator('[data-acao="editar"]').click();
         await folha(pagina, foto, 'recorrencia-form', '#dlg-recorrencia');
 
-        // Despesa do CloudTalk já paga: tem as duas tentativas de importação, uma recusada e outra certa.
-        await ir('/antigo/despesas/lista?tab=pagas');
-        await pagina.locator('.fi-ta-search-field input').fill('CloudTalk');
-        await pagina.waitForLoadState('networkidle');
-        await pagina.waitForTimeout(800);
-        await (await linha(pagina, 'CloudTalk')).click();
-        await pagina.waitForURL(/\/despesas\/\d+$/);
-        await pagina.waitForLoadState('networkidle');
-        await aba(pagina, 'Importações');
-        await foto('despesa-importacoes', '.fi-resource-relation-manager');
-
-        // Despesa do mês passado, aguardando valor: só a janela de confirmação, sem confirmar.
-        await ir('/antigo/despesas/lista?tab=aguardando_valor');
-        await (await linha(pagina, 'CloudTalk')).click();
-        await pagina.waitForURL(/\/despesas\/\d+$/);
-        await pagina.waitForLoadState('networkidle');
-        await botao('Importar valor');
-        await modal('importar-valor');
+        // Pelo ícone de integração nas contas do mês. Nunca clica em "Importar valor": chamaria o CloudTalk.
+        const valorDaIntegracao = async (nome, seletor) => {
+            await ir('/');
+            for (let volta = 0; volta < 6; volta++) {
+                await pagina.waitForTimeout(600);
+                const icone = pagina.locator(seletor).first();
+                if (await icone.count()) {
+                    await icone.click();
+                    await pagina.locator('#valor-lista .item, #valor-lista .vazio').first().waitFor();
+                    await folha(pagina, foto, nome, '#dlg-valor');
+                    return;
+                }
+                await pagina.locator('[data-acao="mes-anterior"]').click();
+            }
+            throw new Error(`Sem despesa de integração para ${nome}`);
+        };
+        // Já paga: as duas tentativas, uma recusada e outra certa.
+        await valorDaIntegracao('despesa-importacoes', '[data-acao="valor-integracao"]:not(.destaque)');
+        // Aguardando valor: a janela com o botão, sem clicar.
+        await valorDaIntegracao('importar-valor', '[data-acao="valor-integracao"].destaque');
     }],
 
     // 08 Faturas do Drive

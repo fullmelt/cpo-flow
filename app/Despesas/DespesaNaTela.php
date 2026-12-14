@@ -4,6 +4,7 @@ namespace App\Despesas;
 
 use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
+use App\Integracoes\Conectores;
 use App\Models\Despesa;
 use App\Models\User;
 
@@ -49,15 +50,34 @@ final class DespesaNaTela
                     'nome' => $despesa->nomes_anexos[$caminho] ?? basename($caminho),
                 ])
                 ->all(),
+            'integracao' => self::integracao($despesa),
             'pode' => [
                 'editar' => $usuario->can('update', $despesa),
                 'pagar' => $usuario->can('registrarPagamento', $despesa),
                 'estornar' => $usuario->can('estornarPagamento', $despesa),
                 'cancelar' => $usuario->can('cancelar', $despesa),
                 'aprovar' => $usuario->can('aprovar', $despesa),
+                'importarValor' => $usuario->can('importarValor', $despesa),
             ],
             'motivoSemPagar' => self::motivoSemPagar($despesa),
         ];
+    }
+
+    /**
+     * Nome da integração que informa o valor (CloudTalk...), para despesa de recorrência ligada a uma.
+     */
+    private static function integracao(Despesa $despesa): ?string
+    {
+        static $nomes = null;
+        $chave = $despesa->integracaoDeOrigem();
+
+        if ($chave === null) {
+            return null;
+        }
+
+        $nomes ??= Conectores::opcoes();
+
+        return $nomes[$chave] ?? $chave;
     }
 
     /**

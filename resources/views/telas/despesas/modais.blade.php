@@ -172,6 +172,26 @@
   </footer>
 </dialog>
 
+<!-- Valor que vem de integração (CloudTalk...): tentativas e "Importar valor" -->
+<dialog id="dlg-valor" class="folha" aria-labelledby="dlg-valor-t">
+  <form method="dialog" id="form-valor">
+    <x-folha-cab id="dlg-valor" titulo="Valor da integração" />
+    <div class="folha-corpo">
+      <p class="folha-texto" id="valor-txt"></p>
+      <div class="teste-conexao" id="valor-aviso" hidden></div>
+      <section aria-labelledby="valor-lista-t">
+        <h3 class="ficha-t" id="valor-lista-t">Importações</h3>
+        <ul class="itens importacoes" id="valor-lista"></ul>
+      </section>
+    </div>
+    <footer class="folha-rodape">
+      <span class="espaco"></span>
+      <button type="button" class="btn btn-sec" data-fechar>Fechar</button>
+      <button type="button" class="btn btn-pri" data-acao="importar-valor" id="valor-importar">Importar valor</button>
+    </footer>
+  </form>
+</dialog>
+
 <!-- Mover as contas selecionadas para outro mês -->
 <dialog id="dlg-mover" class="folha folha-p" aria-labelledby="dlg-mover-t">
   <x-folha-cab id="dlg-mover" titulo="Mover para qual mês?" />

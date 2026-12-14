@@ -8,9 +8,9 @@ use App\Filament\Pages\Painel;
 use App\Filament\Resources\Atividades\AtividadeResource;
 use App\Filament\Resources\AuditoriaAcessos\AuditoriaAcessoResource;
 use App\Filament\Resources\Despesas\DespesaResource;
-use App\Filament\Resources\Despesas\Pages\ImportarDespesas;
 use App\Filament\Resources\Perfis\PerfilResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Integracao;
 use App\Models\Recorrencia;
@@ -38,7 +38,7 @@ final class Menu
                 self::recurso('Lista de despesas', DespesaResource::class, 'lista'),
                 self::pode('Recorrências', Recorrencia::class, route('recorrencias'), $atual === 'recorrencias'),
                 self::pode('Faturas recebidas', FaturaRecebida::class, route('faturas'), $atual === 'faturas'),
-                ImportarDespesas::canAccess() ? self::antiga('Importar planilha', DespesaResource::getUrl('importar')) : null,
+                Gate::allows('importar', Despesa::class) ? self::nova('Importar planilha', route('importar-planilha'), $atual === 'importar-planilha') : null,
             ],
             'Cadastros' => [
                 ...array_map(fn (TipoDeCadastro $tipo): ?array => self::pode(

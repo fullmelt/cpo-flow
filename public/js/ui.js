@@ -19,6 +19,7 @@
     cancelar: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
     aprovar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.7 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/></svg>',
+    integracao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10M8 10l4 4 4-4"/><path d="M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></svg>',
     recusar: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 13V4h3v9h-3zM17 13l-4 7c-1.5 0-2.5-1-2.2-2.6l.5-3.4H5a2 2 0 0 1-2-2.3l1.2-6A2 2 0 0 1 6.2 4H17"/></svg>'
   };
 
@@ -107,6 +108,10 @@
     if (d.pode.aprovar) {
       acoes.push(`<button type="button" class="acao aprovar" data-acao="aprovar" data-id="${d.id}" title="Aprovar" aria-label="Aprovar ${esc(d.descricao)}">${ICONES.aprovar}</button>`);
       acoes.push(`<button type="button" class="acao recusar" data-acao="recusar" data-id="${d.id}" title="Recusar" aria-label="Recusar ${esc(d.descricao)}">${ICONES.recusar}</button>`);
+    }
+    if (d.integracao) {
+      const titulo = d.pode.importarValor ? `Importar valor (${d.integracao})` : `Valor vem de ${d.integracao}`;
+      acoes.push(`<button type="button" class="acao${d.pode.importarValor ? ' destaque' : ''}" data-acao="valor-integracao" data-id="${d.id}" title="${esc(titulo)}" aria-label="${esc(titulo)}: ${esc(d.descricao)}">${ICONES.integracao}</button>`);
     }
     acoes.push(d.pode.editar
       ? `<button type="button" class="acao" data-acao="editar" data-id="${d.id}" title="Editar" aria-label="Editar ${esc(d.descricao)}">${ICONES.editar}</button>`

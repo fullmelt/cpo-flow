@@ -166,20 +166,21 @@ lista de contas a pagar usa o vencimento.
 
 ## Importar uma planilha
 
-Para trazer de uma vez as despesas que vocês controlavam em planilha (inclusive as já pagas), clique em **Importar
-planilha** (menu ☰ › Financeiro, ou no alto da lista de despesas). O botão aparece para quem tem a permissão "Importar despesas de planilha" (o perfil
+Para trazer de uma vez as despesas que vocês controlavam em planilha (inclusive as já pagas), abra **Importar
+planilha** no menu ☰. O item aparece para quem tem a permissão "Importar despesas de planilha" (o perfil
 Financeiro já vem com ela). São três etapas, e nada é gravado antes da última.
 
-**1. Arquivo.** Envie a planilha em Excel (.xlsx), LibreOffice (.ods) ou CSV, até 5 MB e 2.000 linhas. Uma despesa por
+**1. Arquivo.** Escolha a planilha e clique em **Enviar e continuar**. Vale em Excel (.xlsx), LibreOffice (.ods) ou CSV, até 5 MB e 2.000 linhas. Uma despesa por
 linha, com os nomes das colunas na primeira linha; só a primeira aba é lida. Pode ser a planilha que vocês já usam.
-Se preferir começar do zero, clique em **Baixar planilha-modelo**: ela vem com as colunas, dois exemplos e uma aba
+Se preferir começar do zero, clique em **Planilha-modelo**, no alto da página: ela vem com as colunas, dois exemplos e uma aba
 explicando cada coluna.
 
 ![Primeira etapa: envio da planilha](/ajuda/importar-arquivo.jpg)
 
 **2. Colunas.** O sistema mostra as primeiras linhas da planilha e já escolhe as colunas cujos nomes reconhece
 ("Histórico" vira Descrição, "Valor (R$)" vira Valor, "Favorecido" vira Fornecedor). Confira e escolha as que faltam;
-o que ficar em "Não importar" é ignorado. Só **Descrição** e **Vencimento** são obrigatórias.
+o que ficar em "Não importar" é ignorado. Só **Descrição** e **Vencimento** são obrigatórias. Clique em **Ver a
+prévia**; **Trocar o arquivo** volta à primeira etapa.
 
 | Coluna | Como é lida |
 | --- | --- |
@@ -196,19 +197,22 @@ o que ficar em "Não importar" é ignorado. Só **Descrição** e **Vencimento**
 **3. Prévia.** Mostra quantas despesas entram, quantas já pagas, o valor total, os **cadastros novos** que serão criados e
 as **linhas que ficam de fora**, com o número da linha na planilha e o motivo. Confira com atenção os cadastros novos: um
 fornecedor escrito de outro jeito ("Nuvem Telecom" e "Nuvem Telecom S.A.") vira um cadastro a mais. Nesse caso, corrija a
-planilha e envie de novo. Clique em **Importar** para gravar.
+planilha e envie de novo (ou use **Voltar às colunas** para trocar uma coluna). Clique em **Importar** e confirme para
+gravar; quando nenhuma linha pode entrar, o botão fica desativado.
 
 ![Terceira etapa: prévia antes de importar](/ajuda/importar-previa.jpg)
 
-Depois de importar, a lista abre filtrada pelas despesas daquela planilha.
+Depois de importar, o resultado aparece no alto da página, com o link **Ver as despesas importadas** (a lista filtrada
+pelas despesas daquela planilha), e a página volta à primeira etapa para a próxima planilha.
 
 - **Não duplica.** Linha com a mesma descrição, valor e vencimento de uma despesa que já está no sistema fica de fora.
   Dá para importar de novo a mesma planilha depois de corrigir as linhas com erro: só as que faltavam entram.
 - **Aprovação.** Despesas em aberto seguem a regra de aprovação, como as lançadas à mão. As que já foram pagas entram
   pagas, sem passar pela aprovação.
 - **Pagamentos.** Linhas com "Pago em" só entram para quem também pode registrar pagamentos.
-- **Histórico.** No pé da página de importação ficam as últimas planilhas importadas: o arquivo enviado (clique para
-  baixar), quem importou, quantas despesas entraram e as linhas que ficaram de fora, com o motivo.
+- **Histórico.** No pé da página de importação ficam as dez últimas planilhas importadas: o arquivo enviado (clique
+  para baixar), quem importou, quantas despesas entraram, **Ver despesas** e as linhas que ficaram de fora, com o motivo
+  (clique em "linhas ficaram de fora" para abrir a lista).
 
 ## Ver uma despesa
 
@@ -220,7 +224,7 @@ No alto ficam os botões do que dá para fazer com ela, conforme a situação e 
 Abaixo dos dados ficam as abas:
 
 - **Pagamentos**: os pagamentos registrados, inclusive os estornados (veja o capítulo Pagamentos).
-- **Importações**: só nas despesas cujo valor vem de uma integração (veja o capítulo Recorrências e integrações).
+- **Importações**: só nas despesas cujo valor vem de uma integração (nas contas do mês, as mesmas tentativas aparecem pelo ícone de integração; veja o capítulo Recorrências e integrações).
 
 ## Editar
 

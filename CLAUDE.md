@@ -37,8 +37,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   O que toda tela tem em comum fica em `CPO.tela.iniciar()` (`public/js/tela.js`: aviso, confirmação, erros de campo,
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
-  `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`) e faturas recebidas
-  (`/faturas`, `Dados\FaturaController`) já estão
+  `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`), faturas recebidas
+  (`/faturas`, `Dados\FaturaController`) e a importação de planilha (`/importar-planilha`) já estão
   aqui; os recursos antigos de cadastros e recorrências ficam fora do menu, mas continuam servindo o `CadastroRapido`
   das telas que ainda são Filament. Seletor de cadastro
   em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
@@ -57,6 +57,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   (`Despesa::podeSerDecididaPor()`). Despesa criada por código entra na regra também.
 - Importação de planilha (`App\Planilhas`): análise e gravação no `ImportadorDePlanilha`, que a tela só chama. Leitura
   pelo `openspout/openspout` (não use PhpSpreadsheet). Coluna nova entra no enum `Campo` (rótulo, ajuda e apelidos).
+  A tela (`/importar-planilha`, `Dados\ImportacaoDePlanilhaController`) envia o arquivo uma vez (`POST
+  /dados/planilhas/arquivo`); ele fica no disco, preso à sessão por um código (`token`), e prévia e importação mandam só
+  o código e as colunas. O caminho do arquivo nunca vai para o navegador.
 - Pacotes: `spatie/laravel-activitylog` está na v4 porque a v5 exige PHP 8.4. A API da v4 é `LogsActivity` +
   `getActivitylogOptions()`; não use nomes da v5.
 - Integrações: tudo o que aparece na tela de integrações (`/integracoes`, `Dados\IntegracaoController`) é um
@@ -96,7 +99,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   por `DespesaRequest`; pagar, estornar, cancelar, aprovar e recusar chamam os métodos do model. A tabela do Filament
   fica em `/antigo/despesas/lista`; links com abas ou filtros (`tab`, `filters`) apontam para ela. Mover de mês
   (`Despesa::moverParaOMes()`, em lote por `App\Despesas\MudancaDeMes`, `POST /dados/mover`) muda só o vencimento: a
-  competência é a chave da recorrência e não muda.
+  competência é a chave da recorrência e não muda. Despesa de integração leva `integracao` (nome do conector) e o ícone
+  que abre as tentativas (`GET /dados/despesas/{id}/importacoes`) e importa o valor (`POST .../importacao-de-valor`,
+  `ImportadorDeValor`, permissão `importarValor` da policy).
 - Painel: os números saem de `App\Painel\Resumo` (testável sem tela); os widgets em `app/Filament/Widgets` só formatam
   e checam `despesas.ver` em `canView()`. Gráfico novo estende `App\Filament\Graficos\GraficoEmReais` (uma série, em
   centavos, azul da marca e tabela para leitor de tela).

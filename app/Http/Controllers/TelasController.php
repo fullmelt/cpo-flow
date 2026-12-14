@@ -59,6 +59,16 @@ class TelasController extends Controller
     }
 
     /**
+     * Importar despesas de uma planilha: enviar, escolher as colunas, conferir e importar.
+     */
+    public function importarPlanilha(Request $request): View
+    {
+        abort_unless($request->user()->can('importar', Despesa::class), 403);
+
+        return view('telas.importar-planilha');
+    }
+
+    /**
      * Integrações (CloudTalk, Google Drive, Claude): só administradores.
      */
     public function integracoes(Request $request): View

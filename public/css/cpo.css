@@ -860,6 +860,7 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .teste-conexao.ok { background: var(--pos-fundo); color: var(--pos); }
 .teste-conexao.falha { background: var(--neg-fundo); color: var(--neg); }
 .folha-rodape .btn:disabled { opacity: .5; cursor: not-allowed; }
+.acoes-etapa .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ---------------- Faturas recebidas ---------------- */
 .item-fatura .item-valor .dica { font-weight: 400; }
@@ -887,3 +888,41 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .aviso-busca.falha { background: var(--neg-fundo); color: var(--neg); }
 .aviso-busca .btn { margin-left: auto; color: inherit; }
 @media (max-width: 479px) { .so-largo { display: none; } }
+
+/* ---------------- Importar planilha ---------------- */
+.passos-importacao { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.passos-importacao li { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 99px; border: 1px solid var(--linha); background: var(--superficie); font-size: var(--t-s); font-weight: 600; color: var(--suave); }
+.passos-importacao li span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--superficie-2); font-size: var(--t-xs); }
+.passos-importacao li[aria-current="step"] { color: var(--tinta); border-color: var(--tinta); }
+.passos-importacao li[aria-current="step"] span { background: var(--tinta); color: var(--fundo); }
+.passos-importacao li.feita { color: var(--pos); }
+.passos-importacao li.feita span { background: var(--pos-fundo); color: var(--pos); }
+.pagina-importar .cartao h2:focus { outline: none; }
+.pagina-importar form { display: flex; flex-direction: column; gap: 14px; }
+.acoes-etapa { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.acoes-etapa .espaco { flex: 1; }
+.grade-colunas { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 640px) { .grade-colunas { grid-template-columns: 1fr 1fr; } }
+.rolagem { overflow-x: auto; border: 1px solid var(--linha); border-radius: var(--raio-p); }
+.tabela { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
+.tabela th { text-align: left; font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--linha); background: var(--superficie-2); white-space: nowrap; }
+.tabela td { padding: 8px 10px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+.tabela tr:last-child td { border-bottom: 0; }
+.tabela th.num, .tabela td.num { text-align: right; }
+.resumo-importacao { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.resumo-importacao div { border: 1px solid var(--linha); border-radius: var(--raio-p); padding: 10px 12px; }
+.resumo-importacao dt { font-size: var(--t-xs); color: var(--suave); }
+.resumo-importacao dd { margin: 2px 0 0; font-size: var(--t-l); font-weight: 600; }
+#imp-previa { display: flex; flex-direction: column; gap: 16px; }
+.secao-previa { display: flex; flex-direction: column; gap: 6px; }
+.novos-cadastros { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; font-size: var(--t-s); }
+.novos-cadastros ul { margin: 4px 0 0; padding-left: 1.2em; color: var(--suave); }
+.texto-aviso { color: var(--aviso); }
+.item-planilha .item-corpo a { color: var(--acento); }
+.motivos { font-size: var(--t-xs); color: var(--suave); }
+.motivos summary { cursor: pointer; color: var(--aviso); font-weight: 600; }
+.motivos ul { margin: 4px 0 0; padding-left: 1.2em; }
+.aviso-busca a.btn { margin-left: auto; }
+.acao.destaque { color: var(--acento); }
+.acao.destaque:hover { background: var(--acento-fundo); color: var(--acento); }
+.importacoes .item-corpo { cursor: default; }

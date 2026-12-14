@@ -3,11 +3,15 @@
 namespace App\Http\Controllers\Dados;
 
 use App\Despesas\DespesaNaTela;
+use App\Enums\SituacaoImportacao;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DespesaRequest;
+use App\Integracoes\ImportadorDeValor;
 use App\Models\ContaPagamento;
 use App\Models\Despesa;
+use App\Models\Importacao;
 use App\Support\Arquivos;
+use App\Support\Dinheiro;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -110,6 +114,74 @@ class DespesaController extends Controller
         return redirect()->away(Arquivos::link($caminho));
     }
 
+    /**
+     * Busca o valor do mês na integração de origem (CloudTalk...) e grava na despesa.
+     */
+    public function importarValor(Request $request, Despesa $despesa, ImportadorDeValor $importador): JsonResponse
+    {
+        $this->authorize('importarValor', $despesa);
+
+        $importacao = $importador->importar($despesa, $request->user()->getKey());
+
+        return response()->json([
+            ...$this->dadosDaResposta($request, $despesa),
+            'importacao' => self::importacao($importacao->load('executor')),
+        ]);
+    }
+
+    /**
+     * As tentativas de buscar o valor desta despesa na integração (só inclusão).
+     */
+    public function importacoes(Despesa $despesa): JsonResponse
+    {
+        $this->authorize('view', $despesa);
+
+        return response()->json([
+            'importacoes' => $despesa->importacoes()->with('executor')->latest('id')->get()
+                ->map(fn (Importacao $importacao): array => self::importacao($importacao))
+                ->values(),
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function importacao(Importacao $importacao): array
+    {
+        $detalhes = $importacao->detalhes ?? [];
+        $composicao = null;
+
+        if (isset($detalhes['licencas_centavos'], $detalhes['custo_ligacoes_centavos'])) {
+            $ligacoes = (int) ($detalhes['ligacoes'] ?? 0);
+            $composicao = sprintf(
+                'Licenças %s + %d %s %s',
+                Dinheiro::formatar((int) $detalhes['licencas_centavos'], false),
+                $ligacoes,
+                $ligacoes === 1 ? 'ligação' : 'ligações',
+                Dinheiro::formatar((int) $detalhes['custo_ligacoes_centavos'], false),
+            );
+        }
+
+        $acrescimo = (float) $importacao->acrescimo_percentual;
+
+        return [
+            'id' => $importacao->id,
+            'quando' => $importacao->created_at?->format('d/m/Y H:i'),
+            'por' => $importacao->executor?->name ?? 'Automática',
+            'sucesso' => $importacao->situacao === SituacaoImportacao::Sucesso,
+            'situacaoRotulo' => $importacao->situacao->rotulo(),
+            'valorOriginal' => $importacao->valor_original_centavos === null ? null
+                : $importacao->moeda.' '.Dinheiro::formatar($importacao->valor_original_centavos, false),
+            'composicao' => $composicao,
+            'cotacao' => $importacao->cotacao === null ? null
+                : 'R$ '.number_format((float) $importacao->cotacao, 4, ',', '.')
+                    .($importacao->data_cotacao ? ' (PTAX '.$importacao->data_cotacao->format('d/m/Y')
+                        .($acrescimo > 0 ? ' + '.number_format($acrescimo, 2, ',', '.').'%' : '').')' : ''),
+            'valor' => $importacao->valor_centavos,
+            'erro' => $importacao->erro,
+        ];
+    }
+
     private function motivo(Request $request): string
     {
         return $request->validate(
@@ -120,8 +192,16 @@ class DespesaController extends Controller
 
     private function resposta(Request $request, Despesa $despesa, int $status = 200): JsonResponse
     {
+        return response()->json($this->dadosDaResposta($request, $despesa), $status);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dadosDaResposta(Request $request, Despesa $despesa): array
+    {
         $despesa->refresh()->load(['fornecedor', 'centroCusto', 'recorrencia', 'pagamentoValido']);
 
-        return response()->json(DespesaNaTela::dados($despesa, $request->user()), $status);
+        return DespesaNaTela::dados($despesa, $request->user());
     }
 }
