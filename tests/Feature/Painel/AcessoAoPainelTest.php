@@ -117,6 +117,10 @@ class AcessoAoPainelTest extends TestCase
             'dados do mês para consulta' => ['consulta', '/dados/mes/2026-12', 200],
             'cadastros da tela para consulta' => ['consulta', '/dados/cadastros', 200],
             'dados do mês para aprovador' => ['aprovador', '/dados/mes/2026-12', 200],
+            'recorrências (tela nova) para consulta' => ['consulta', '/recorrencias', 200],
+            'dados das recorrências para aprovador' => ['aprovador', '/dados/recorrencias', 200],
+            'cadastros (tela nova) para consulta' => ['consulta', '/cadastros/categorias', 200],
+            'lista de cadastros para aprovador' => ['aprovador', '/dados/cadastros/fornecedores', 200],
         ];
     }
 
@@ -141,12 +145,12 @@ class AcessoAoPainelTest extends TestCase
         $recorrencia = Recorrencia::factory()->create(['descricao' => 'Aluguel da sede']);
         $recorrencia->gerarDespesas();
         $despesa = $recorrencia->despesas()->firstOrFail();
-        $edicao = '/antigo/recorrencias/'.$recorrencia->id.'/editar';
+        $edicao = '/recorrencias?editar='.$recorrencia->id;
 
         $this->actingAs(User::factory()->financeiro()->create())
             ->get('/antigo/despesas/'.$despesa->id)
             ->assertOk()
-            ->assertSee($edicao);
+            ->assertSee($edicao, escape: false);
 
         $this->actingAs(User::factory()->consulta()->create())
             ->get('/antigo/despesas/'.$despesa->id)
@@ -212,5 +216,29 @@ class AcessoAoPainelTest extends TestCase
 
         $this->actingAs(User::factory()->financeiro()->create());
         $this->postJson('/dados/despesas', $nova)->assertCreated();
+    }
+
+    public function test_cadastros_e_recorrencias_da_tela_nova_respeitam_o_perfil(): void
+    {
+        $categoria = Categoria::factory()->create();
+        $recorrencia = Recorrencia::factory()->create(['categoria_id' => $categoria->id]);
+        $recorrenciaNova = [
+            'descricao' => 'Aluguel', 'categoriaId' => $categoria->id, 'tipoValor' => 'variavel',
+            'diaVencimento' => 5, 'mesesAposCompetencia' => 0, 'inicio' => '2026-12',
+        ];
+
+        foreach (['consulta', 'aprovador'] as $perfil) {
+            $this->actingAs(User::factory()->{$perfil}()->create());
+
+            $this->postJson('/dados/cadastros/categorias', ['nome' => 'Nova'])->assertForbidden();
+            $this->postJson("/dados/cadastros/categorias/{$categoria->id}", ['nome' => 'Outra'])->assertForbidden();
+            $this->postJson("/dados/categorias/{$categoria->id}/exclusao")->assertForbidden();
+            $this->postJson('/dados/recorrencias', $recorrenciaNova)->assertForbidden();
+            $this->postJson("/dados/recorrencias/{$recorrencia->id}", $recorrenciaNova)->assertForbidden();
+        }
+
+        $this->actingAs(User::factory()->financeiro()->create());
+        $this->postJson('/dados/cadastros/categorias', ['nome' => 'Nova'])->assertCreated();
+        $this->postJson('/dados/recorrencias', $recorrenciaNova)->assertCreated();
     }
 }

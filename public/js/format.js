@@ -131,7 +131,19 @@
     return `${MESES[m - 1]} ${a}`;
   }
 
+  /** "2026-12" → "12/2026" */
+  function mesAno(comp) {
+    const [a, m] = String(comp).split('-');
+    return `${m}/${a}`;
+  }
+
+  /** Para buscar sem diferenciar acento e maiúscula. */
+  function normalizar(texto) {
+    return String(texto == null ? '' : texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  }
+
   const api = {
+    mesAno, normalizar,
     MESES, MESES_CURTOS, moeda, numero, parseMoeda, isoHoje, data, diaMes, dataValida,
     competenciaDe, competenciaHoje, somarMeses, diferencaMeses, ultimoDia,
     dataNaCompetencia, somarMesesData, somarDias, nomeCompetencia, nomeCompetenciaCurto

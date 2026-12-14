@@ -27,6 +27,9 @@ class FornecedorResource extends Resource
 
     protected static ?string $slug = 'fornecedores';
 
+    // Tela nova em routes/web.php; esta fica para o \"+\" dos formulários antigos e links antigos.
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $modelLabel = 'fornecedor';
 
     protected static ?string $pluralModelLabel = 'fornecedores';

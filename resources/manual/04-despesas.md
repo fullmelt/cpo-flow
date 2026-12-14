@@ -138,9 +138,9 @@ A página antiga de nova despesa continua em **Lista de despesas › Nova despes
 
 Se o fornecedor ou o centro de custo ainda não existe, clique no **+** ao lado do campo. Abre uma janela pequena com o
 nome (e o CNPJ/CPF ou o código); ao clicar em **Cadastrar**, o novo cadastro é salvo e já fica escolhido na despesa, sem
-perder o que você já tinha preenchido. O **+** também aparece em **Conta de pagamento**, ao registrar um pagamento, e,
-nas telas antigas, nas recorrências e ao lançar uma fatura recebida. Categoria nova se cadastra em **Cadastros ›
-Categorias**, onde se escolhe a categoria de cima.
+perder o que você já tinha preenchido. O **+** também aparece em **Conta de pagamento**, ao registrar um pagamento, nas
+recorrências e, na tela antiga, ao lançar uma fatura recebida. Categoria nova se cadastra em **Cadastros › Categorias**,
+onde se escolhe a categoria de cima.
 
 O **+** só aparece para quem pode criar cadastros (Administrador e Financeiro, nos perfis prontos).
 

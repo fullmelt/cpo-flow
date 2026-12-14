@@ -2,28 +2,27 @@
 
 namespace App\Telas;
 
+use App\Cadastros\TipoDeCadastro;
 use App\Filament\Pages\Manual;
 use App\Filament\Pages\Painel;
 use App\Filament\Resources\Atividades\AtividadeResource;
 use App\Filament\Resources\AuditoriaAcessos\AuditoriaAcessoResource;
-use App\Filament\Resources\Categorias\CategoriaResource;
-use App\Filament\Resources\CentrosCusto\CentroCustoResource;
-use App\Filament\Resources\ContasPagamento\ContaPagamentoResource;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Filament\Resources\Despesas\Pages\ImportarDespesas;
 use App\Filament\Resources\Faturas\FaturaRecebidaResource;
-use App\Filament\Resources\Fornecedores\FornecedorResource;
 use App\Filament\Resources\Integracoes\IntegracaoResource;
 use App\Filament\Resources\Perfis\PerfilResource;
-use App\Filament\Resources\Recorrencias\RecorrenciaResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Recorrencia;
 use Filament\Pages\Page;
 use Filament\Resources\Resource;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * As seções do sistema no menu das telas novas, só as que o perfil da pessoa
  * abre. As que ainda são do Filament levam a marca "tela antiga" e saem daqui
- * conforme forem refeitas.
+ * conforme forem refeitas. $atual: "inicio", "recorrencias", "cadastros.{tipo}".
  */
 final class Menu
 {
@@ -37,15 +36,17 @@ final class Menu
                 self::nova('Contas do mês', route('inicio'), $atual === 'inicio'),
                 self::pagina('Painel', Painel::class),
                 self::recurso('Lista de despesas', DespesaResource::class, 'lista'),
-                self::recurso('Recorrências', RecorrenciaResource::class),
+                self::pode('Recorrências', Recorrencia::class, route('recorrencias'), $atual === 'recorrencias'),
                 self::recurso('Faturas recebidas', FaturaRecebidaResource::class),
                 ImportarDespesas::canAccess() ? self::antiga('Importar planilha', DespesaResource::getUrl('importar')) : null,
             ],
             'Cadastros' => [
-                self::recurso('Fornecedores', FornecedorResource::class),
-                self::recurso('Categorias', CategoriaResource::class),
-                self::recurso('Centros de custo', CentroCustoResource::class),
-                self::recurso('Contas de pagamento', ContaPagamentoResource::class),
+                ...array_map(fn (TipoDeCadastro $tipo): ?array => self::pode(
+                    $tipo->titulo(),
+                    $tipo->model(),
+                    route('cadastros', $tipo->value),
+                    $atual === "cadastros.{$tipo->value}",
+                ), TipoDeCadastro::cases()),
             ],
             'Administração' => [
                 self::recurso('Usuários', UserResource::class),
@@ -68,6 +69,17 @@ final class Menu
     private static function nova(string $rotulo, string $url, bool $atual): array
     {
         return ['rotulo' => $rotulo, 'url' => $url, 'antiga' => false, 'atual' => $atual];
+    }
+
+    /**
+     * Tela nova de quem pode ver os registros do model (policy viewAny).
+     *
+     * @param  class-string<Model>  $model
+     * @return ?array{rotulo: string, url: string, antiga: bool, atual: bool}
+     */
+    private static function pode(string $rotulo, string $model, string $url, bool $atual): ?array
+    {
+        return Gate::allows('viewAny', $model) ? self::nova($rotulo, $url, $atual) : null;
     }
 
     /**

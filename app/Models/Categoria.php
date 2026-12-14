@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Categorias\Arvore;
 use App\Exceptions\OperacaoInvalida;
 use App\Models\Concerns\RegistraAtividade;
+use App\Planilhas\Campo;
 use Database\Factories\CategoriaFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -129,6 +130,49 @@ class Categoria extends Model
 
             $this->delete();
         });
+    }
+
+    /**
+     * O que acontece se excluir, em frases para a pessoa confirmar (tela nova e antiga).
+     */
+    public function consequenciasDaExclusao(): string
+    {
+        $despesas = $this->despesas()->count();
+        $recorrencias = $this->recorrencias()->count();
+        $filhas = $this->subcategorias()->count();
+        $frases = [];
+
+        $uso = array_filter([
+            $despesas > 0 ? ($despesas === 1 ? '1 despesa' : "{$despesas} despesas") : null,
+            $recorrencias > 0 ? ($recorrencias === 1 ? '1 recorrência' : "{$recorrencias} recorrências") : null,
+        ]);
+        $frases[] = $uso === []
+            ? 'Ela não tem despesas nem recorrências.'
+            : 'Ela tem '.implode(' e ', $uso).', que passam para a categoria escolhida abaixo (as pagas também; a aprovação não muda).';
+
+        if ($filhas > 0) {
+            $um = $filhas === 1;
+            $frases[] = ($um ? 'A subcategoria dela ' : "As {$filhas} subcategorias dela ").($this->categoria_pai_id === null
+                ? ($um ? 'vira categoria principal.' : 'viram categorias principais.')
+                : ($um ? 'passa' : 'passam').' para dentro de "'.Arvore::carregar()->nomeCompleto($this->categoria_pai_id).'".');
+        }
+
+        $frases[] = 'Não dá para desfazer; a exclusão fica na trilha de ações. Para só tirar da lista, desative.';
+
+        return implode(' ', $frases);
+    }
+
+    /**
+     * Já existe outra com o mesmo nome (sem diferenciar acento e maiúscula) no mesmo lugar?
+     * Duas iguais só confundem, e a importação de planilha não saberia qual usar.
+     */
+    public static function nomeRepetido(string $nome, ?int $idPai, ?self $categoria = null): bool
+    {
+        return static::query()
+            ->where('categoria_pai_id', $idPai)
+            ->when($categoria?->exists, fn (Builder $query) => $query->whereKeyNot($categoria->getKey()))
+            ->pluck('nome')
+            ->contains(fn (string $outro): bool => Campo::normalizar($outro) === Campo::normalizar($nome));
     }
 
     /**

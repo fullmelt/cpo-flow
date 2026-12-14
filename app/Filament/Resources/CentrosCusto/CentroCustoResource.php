@@ -26,6 +26,9 @@ class CentroCustoResource extends Resource
 
     protected static ?string $slug = 'centros-de-custo';
 
+    // Tela nova em routes/web.php; esta fica para o \"+\" dos formulários antigos e links antigos.
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $modelLabel = 'centro de custo';
 
     protected static ?string $pluralModelLabel = 'centros de custo';

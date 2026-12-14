@@ -24,6 +24,9 @@ class RecorrenciaResource extends Resource
 
     protected static ?string $slug = 'recorrencias';
 
+    // Tela nova em routes/web.php; esta fica para o \"+\" dos formulários antigos e links antigos.
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $modelLabel = 'recorrência';
 
     protected static ?string $pluralModelLabel = 'recorrências';

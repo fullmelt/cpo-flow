@@ -7,7 +7,6 @@ use App\Exceptions\OperacaoInvalida;
 use App\Filament\Concerns\RotulosEmPortugues;
 use App\Filament\Resources\Categorias\Pages\ManageCategorias;
 use App\Models\Categoria;
-use App\Planilhas\Campo;
 use BackedEnum;
 use Closure;
 use Filament\Actions\DeleteAction;
@@ -34,6 +33,9 @@ class CategoriaResource extends Resource
     protected static ?string $model = Categoria::class;
 
     protected static ?string $slug = 'categorias';
+
+    // Tela nova em routes/web.php; esta fica para o \"+\" dos formulários antigos e links antigos.
+    protected static bool $shouldRegisterNavigation = false;
 
     protected static ?string $modelLabel = 'categoria';
 
@@ -131,11 +133,7 @@ class CategoriaResource extends Resource
 
     public static function nomeRepetido(string $nome, ?int $idPai, ?Categoria $categoria): bool
     {
-        return Categoria::query()
-            ->where('categoria_pai_id', $idPai)
-            ->when($categoria?->exists, fn (Builder $query) => $query->whereKeyNot($categoria->getKey()))
-            ->pluck('nome')
-            ->contains(fn (string $outro): bool => Campo::normalizar($outro) === Campo::normalizar($nome));
+        return Categoria::nomeRepetido($nome, $idPai, $categoria);
     }
 
     /**
@@ -145,7 +143,7 @@ class CategoriaResource extends Resource
     {
         return DeleteAction::make()
             ->modalHeading(fn (Categoria $record): string => "Excluir {$record->nome}")
-            ->modalDescription(fn (Categoria $record): string => self::oQueAconteceAoExcluir($record))
+            ->modalDescription(fn (Categoria $record): string => $record->consequenciasDaExclusao())
             ->schema(fn (Categoria $record): array => $record->estaEmUso() ? [
                 Select::make('destino')
                     ->label('Passar as despesas e recorrências para')
@@ -164,33 +162,6 @@ class CategoriaResource extends Resource
                 return true;
             })
             ->successNotificationTitle('Categoria excluída');
-    }
-
-    private static function oQueAconteceAoExcluir(Categoria $categoria): string
-    {
-        $despesas = $categoria->despesas()->count();
-        $recorrencias = $categoria->recorrencias()->count();
-        $filhas = $categoria->subcategorias()->count();
-        $frases = [];
-
-        $uso = array_filter([
-            $despesas > 0 ? ($despesas === 1 ? '1 despesa' : "{$despesas} despesas") : null,
-            $recorrencias > 0 ? ($recorrencias === 1 ? '1 recorrência' : "{$recorrencias} recorrências") : null,
-        ]);
-        $frases[] = $uso === []
-            ? 'Ela não tem despesas nem recorrências.'
-            : 'Ela tem '.implode(' e ', $uso).', que passam para a categoria escolhida abaixo (as pagas também; a aprovação não muda).';
-
-        if ($filhas > 0) {
-            $um = $filhas === 1;
-            $frases[] = ($um ? 'A subcategoria dela ' : "As {$filhas} subcategorias dela ").($categoria->categoria_pai_id === null
-                ? ($um ? 'vira categoria principal.' : 'viram categorias principais.')
-                : ($um ? 'passa' : 'passam').' para dentro de "'.Arvore::carregar()->nomeCompleto($categoria->categoria_pai_id).'".');
-        }
-
-        $frases[] = 'Não dá para desfazer; a exclusão fica na trilha de ações. Para só tirar da lista, desative.';
-
-        return implode(' ', $frases);
     }
 
     /**

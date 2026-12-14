@@ -36,6 +36,22 @@ async function proximo(pagina) {
     await pagina.waitForTimeout(400);
 }
 
+// Telas novas: espera a lista carregar (vem por JavaScript depois da página).
+async function listaCarregada(pagina) {
+    await pagina.locator('#lista .item').first().waitFor({ timeout: 15000 });
+    await pagina.waitForTimeout(300);
+}
+
+// Telas novas: fotografa só a janela (folha) aberta e fecha com Esc.
+async function folha(pagina, foto, nome, seletor) {
+    await pagina.locator(seletor).waitFor({ state: 'visible' });
+    await pagina.waitForTimeout(400);
+    await pagina.evaluate(() => document.activeElement?.blur());
+    await foto(nome, seletor);
+    await pagina.keyboard.press('Escape');
+    await pagina.waitForTimeout(300);
+}
+
 async function aba(pagina, texto) {
     await pagina.locator('.fi-tabs-item', { hasText: texto }).first().click();
     await pagina.waitForLoadState('networkidle');
@@ -105,14 +121,7 @@ export default [
         // Tela nova (Blade + JavaScript), na raiz do site; as outras ainda são do Filament, em /antigo.
         await ir('/');
         await foto('despesas-mes', null, { fullPage: true });
-        const janela = async (nome, seletor) => {
-            await pagina.locator(seletor).waitFor({ state: 'visible' });
-            await pagina.waitForTimeout(400);
-            await pagina.evaluate(() => document.activeElement?.blur());
-            await foto(nome, seletor);
-            await pagina.keyboard.press('Escape');
-            await pagina.waitForTimeout(300);
-        };
+        const janela = (nome, seletor) => folha(pagina, foto, nome, seletor);
         await pagina.locator('.mes-atual').click();
         await janela('despesas-mes-seletor', '#dlg-mes');
         await pagina.locator('[data-acao="abrir-menu"]').click();
@@ -252,12 +261,12 @@ export default [
     // 07 Recorrências e integrações
     ['Recorrências', async ({ pagina, como, ir, foto, modal, botao }) => {
         await como(BRUNO);
-        await ir('/antigo/recorrencias');
+        // Tela nova (Blade + JavaScript).
+        await ir('/recorrencias');
+        await listaCarregada(pagina);
         await foto('recorrencias-lista');
-        await (await linha(pagina, 'Linhas móveis da operação')).click();
-        await pagina.waitForURL(/editar/);
-        await pagina.waitForLoadState('networkidle');
-        await foto('recorrencia-form', null, { fullPage: true });
+        await pagina.locator('#lista .item', { hasText: 'Linhas móveis da operação' }).locator('[data-acao="editar"]').click();
+        await folha(pagina, foto, 'recorrencia-form', '#dlg-recorrencia');
 
         // Despesa do CloudTalk já paga: tem as duas tentativas de importação, uma recusada e outra certa.
         await ir('/antigo/despesas/lista?tab=pagas');
@@ -309,24 +318,30 @@ export default [
     }],
 
     // 09 Cadastros
-    ['Cadastros', async ({ pagina, como, ir, foto, modal }) => {
+    ['Cadastros', async ({ pagina, como, ir, foto }) => {
         await como(BRUNO);
-        await ir('/antigo/fornecedores');
+        // Tela nova (Blade + JavaScript), uma aba por tipo.
+        const item = (texto) => pagina.locator('#lista .item', { hasText: texto }).first();
+        await ir('/cadastros/fornecedores');
+        await listaCarregada(pagina);
         await foto('fornecedores');
-        await (await linha(pagina, 'Nuvem Telecom')).getByText('Editar', { exact: true }).click();
-        await modal('fornecedor-form');
+        await item('Nuvem Telecom').locator('[data-acao="editar"]').click();
+        await folha(pagina, foto, 'fornecedor-form', '#dlg-item');
 
-        await ir('/antigo/categorias');
+        await ir('/cadastros/categorias');
+        await listaCarregada(pagina);
         await foto('categorias');
-        await (await linha(pagina, 'Linhas móveis')).getByText('Editar', { exact: true }).click();
-        await modal('categoria-form');
+        await item('Linhas móveis').locator('[data-acao="editar"]').click();
+        await folha(pagina, foto, 'categoria-form', '#dlg-item');
         // Só a janela: a exclusão de verdade não acontece na captura.
-        await (await linha(pagina, 'Software')).getByText('Excluir', { exact: true }).click();
-        await modal('categoria-excluir');
+        await item('Software').locator('[data-acao="excluir"]').click();
+        await folha(pagina, foto, 'categoria-excluir', '#dlg-excluir');
 
-        await ir('/antigo/centros-de-custo');
+        await ir('/cadastros/centros-de-custo');
+        await listaCarregada(pagina);
         await foto('centros-de-custo');
-        await ir('/antigo/contas-de-pagamento');
+        await ir('/cadastros/contas-de-pagamento');
+        await listaCarregada(pagina);
         await foto('contas-de-pagamento');
     }],
 

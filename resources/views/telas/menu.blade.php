@@ -1,9 +1,10 @@
 {{-- Menu das seções (folha). As seções vêm de App\Telas\Menu, já filtradas pelo perfil. --}}
+@php($painel = \Filament\Facades\Filament::getPanel('app'))
 <dialog id="dlg-menu" class="folha" aria-labelledby="dlg-menu-t">
   <x-folha-cab id="dlg-menu" titulo="Menu" />
   <div class="folha-corpo">
     <nav class="menu-secoes" aria-label="Seções do sistema">
-      @foreach (\App\Telas\Menu::secoes() as $secao => $itens)
+      @foreach (\App\Telas\Menu::secoes($atual ?? '') as $secao => $itens)
         <div>
           <h3>{{ $secao }}</h3>
           <ul>

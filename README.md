@@ -20,7 +20,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 5b. Importação de planilha | Despesas (inclusive já pagas) de CSV, Excel ou ODS, com mapeamento de colunas e prévia | Feita |
 | Contas do mês | Despesas abrem no mês, com resumo, abas e grupos por categoria; menu lateral recolhível só com ícones | Feita |
 | Telas novas A | Visual do Sobrou (Blade + JavaScript puro): contas do mês com lançar, pagar, aprovar e mover; Filament em `/antigo` | Feita |
-| Telas novas B–D | Login, cadastros, recorrências, faturas, importação, painel, usuários, auditoria e manual no visual novo; tirar o Filament | A fazer |
+| Telas novas B1 | Cadastros (com exclusão de categoria e árvore) e recorrências no visual novo | Feita |
+| Telas novas B2–D | Login, 2FA, minha conta, faturas, importação, painel, usuários, auditoria e manual no visual novo; tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack

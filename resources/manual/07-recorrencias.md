@@ -5,8 +5,10 @@ sistema cria sozinho a despesa de cada mês. Fica em **Financeiro › Recorrênc
 
 ![Lista de recorrências](/ajuda/recorrencias-lista.jpg)
 
-A coluna **Valor** mostra o tipo de cada recorrência: o valor fixo em reais, **Variável (digitado)** ou o nome da
-integração de onde vem o valor. A coluna **Vencimento** resume a regra ("Dia 10 do mês seguinte").
+Cada linha mostra a descrição, o fornecedor e a categoria, a regra do vencimento ("Dia 10 do mês seguinte") e o
+período. À direita fica o valor: o valor fixo em reais, **Variável (digitado)** ou o nome da integração de onde vem o
+valor. Use a busca para achar pela descrição, fornecedor ou categoria, e os botões **Ativas**, **Inativas** e
+**Todas** para filtrar.
 
 ## Os três tipos de valor
 
@@ -18,19 +20,21 @@ integração de onde vem o valor. A coluna **Vencimento** resume a regra ("Dia 1
 
 ## Cadastrar uma recorrência
 
-1. Clique em **Nova recorrência**.
-2. Na seção **Despesa**, preencha o que vai em cada despesa gerada: **Descrição**, **Fornecedor**, **Categoria**,
-   **Centro de custo** e **Observações**. Cada despesa recebe o mês no fim da descrição: "Aluguel da sede (12/2026)".
-3. Em **Valor**, escolha **O valor é**:
+1. Clique em **+ Recorrência**, no alto da tela.
+2. Preencha o que vai em cada despesa gerada: **Descrição**, **Fornecedor**, **Categoria**, **Centro de custo** e
+   **Observações**. Cada despesa recebe o mês no fim da descrição: "Aluguel da sede (12/2026)". Ao digitar a
+   descrição, o sistema sugere a categoria (como no lançamento de despesa). O **+** ao lado do fornecedor e do centro
+   de custo cadastra um novo sem sair da janela.
+3. Em **O valor é**, escolha **Fixo**, **Variável (digitado)** ou **Vem de integração**:
    - **Fixo**: informe o **Valor mensal**.
    - **Vem de integração**: escolha a **Integração**.
-4. Em **Quando**:
+4. Depois:
    - **Dia do vencimento**: de 1 a 31. Nos meses mais curtos vira o último dia (31 vira 28 em fevereiro).
    - **Vence**: **No próprio mês** ou **No mês seguinte**. Contas de consumo (a telefonia de novembro, paga em
      dezembro) vencem no mês seguinte.
    - **Primeiro mês** e **Último mês**: o período. Sem último mês, a recorrência não tem fim.
-   - **Ativa**: desligue para parar de gerar despesas.
-5. Clique em **Criar**.
+   - **Ativa**: desmarque para parar de gerar despesas.
+5. Clique em **Salvar**.
 
 ![Formulário de recorrência](/ajuda/recorrencia-form.jpg)
 
@@ -42,9 +46,11 @@ confere as recorrências ativas e cria as despesas até o mês seguinte ao atual
 
 ### Mudar ou encerrar uma recorrência
 
-Clique na recorrência, altere e clique em **Salvar alterações**. As mudanças valem para as despesas que ainda vão ser
-geradas; as que já existem não mudam (edite cada uma, se precisar). Para encerrar, preencha o **Último mês** ou
-desligue **Ativa**. Nada é excluído.
+Clique na recorrência, altere e clique em **Salvar**. A janela mostra quantas despesas ela já gerou. As mudanças valem
+para as despesas que ainda vão ser geradas; as que já existem não mudam (edite cada uma nas contas do mês, se
+precisar). Para encerrar, preencha o **Último mês** ou desmarque **Ativa**. Nada é excluído.
+
+No detalhe de uma despesa gerada por recorrência, o nome da recorrência é um link que abre esta janela.
 
 ## Valores que vêm de integração
 

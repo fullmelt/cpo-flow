@@ -29,6 +29,9 @@ class ContaPagamentoResource extends Resource
 
     protected static ?string $slug = 'contas-de-pagamento';
 
+    // Tela nova em routes/web.php; esta fica para o \"+\" dos formulários antigos e links antigos.
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?string $modelLabel = 'conta de pagamento';
 
     protected static ?string $pluralModelLabel = 'contas de pagamento';
