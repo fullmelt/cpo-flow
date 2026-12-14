@@ -8,6 +8,7 @@ use App\Http\Controllers\Acesso\SenhaController;
 use App\Http\Controllers\Dados\CadastrosController;
 use App\Http\Controllers\Dados\DespesaController;
 use App\Http\Controllers\Dados\FaturaController;
+use App\Http\Controllers\Dados\ImportacaoDePlanilhaController;
 use App\Http\Controllers\Dados\IntegracaoController;
 use App\Http\Controllers\Dados\MesController;
 use App\Http\Controllers\Dados\MoverController;
@@ -65,6 +66,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('recorrencias', [TelasController::class, 'recorrencias'])->name('recorrencias');
     Route::get('integracoes', [TelasController::class, 'integracoes'])->name('integracoes');
     Route::get('faturas', [TelasController::class, 'faturas'])->name('faturas');
+    Route::get('importar-planilha', [TelasController::class, 'importarPlanilha'])->name('importar-planilha');
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
@@ -94,10 +96,18 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::post('despesas/{despesa}/cancelamento', [DespesaController::class, 'cancelar'])->name('despesas.cancelar');
         Route::post('despesas/{despesa}/aprovacao', [DespesaController::class, 'aprovar'])->name('despesas.aprovar');
         Route::post('despesas/{despesa}/recusa', [DespesaController::class, 'recusar'])->name('despesas.recusar');
+        Route::post('despesas/{despesa}/importacao-de-valor', [DespesaController::class, 'importarValor'])->name('despesas.importar-valor');
+        Route::get('despesas/{despesa}/importacoes', [DespesaController::class, 'importacoes'])->name('despesas.importacoes');
         Route::get('despesas/{despesa}/anexos/{indice}', [DespesaController::class, 'anexo'])
             ->whereNumber('indice')->name('despesas.anexo');
 
         Route::post('mover', MoverController::class)->name('mover');
+
+        Route::get('planilhas', [ImportacaoDePlanilhaController::class, 'index'])->name('planilhas');
+        Route::get('planilhas/modelo', [ImportacaoDePlanilhaController::class, 'modelo'])->name('planilhas.modelo');
+        Route::post('planilhas/arquivo', [ImportacaoDePlanilhaController::class, 'arquivo'])->name('planilhas.arquivo');
+        Route::post('planilhas/previa', [ImportacaoDePlanilhaController::class, 'previa'])->name('planilhas.previa');
+        Route::post('planilhas', [ImportacaoDePlanilhaController::class, 'importar'])->name('planilhas.importar');
 
         Route::get('recorrencias', [RecorrenciaController::class, 'index'])->name('recorrencias');
         Route::post('recorrencias', [RecorrenciaController::class, 'store'])->name('recorrencias.store');

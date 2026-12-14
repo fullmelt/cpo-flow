@@ -59,7 +59,7 @@ class DadosDoMesTest extends TestCase
             'vencimento' => '2026-12-20',
             'competencia' => '2026-12',
             'situacao' => 'pendente',
-            'pode' => ['editar' => true, 'pagar' => true, 'estornar' => false, 'cancelar' => true, 'aprovar' => false],
+            'pode' => ['editar' => true, 'pagar' => true, 'estornar' => false, 'cancelar' => true, 'aprovar' => false, 'importarValor' => false],
         ], collect($despesas['Workspace'])->only(['id', 'descricao', 'fornecedorId', 'fornecedor', 'categoriaId', 'valor', 'valorExibido', 'vencimento', 'competencia', 'situacao', 'pode'])->all());
 
         $this->assertSame('atrasada', $despesas['Energia']['situacao']);
@@ -97,7 +97,7 @@ class DadosDoMesTest extends TestCase
 
         $this->getJson('/dados/mes/2026-12')
             ->assertOk()
-            ->assertJsonPath('despesas.0.pode', ['editar' => false, 'pagar' => false, 'estornar' => false, 'cancelar' => false, 'aprovar' => false])
+            ->assertJsonPath('despesas.0.pode', ['editar' => false, 'pagar' => false, 'estornar' => false, 'cancelar' => false, 'aprovar' => false, 'importarValor' => false])
             ->assertJsonPath('despesas.0.motivoSemPagar', 'Seu perfil não registra pagamentos');
     }
 

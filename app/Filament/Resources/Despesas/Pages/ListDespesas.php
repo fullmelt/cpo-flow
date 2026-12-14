@@ -24,8 +24,8 @@ class ListDespesas extends ListRecords
                 ->label('Importar planilha')
                 ->icon(Heroicon::OutlinedArrowUpTray)
                 ->color('gray')
-                ->url(DespesaResource::getUrl('importar'))
-                ->visible(fn (): bool => ImportarDespesas::canAccess()),
+                ->url(fn (): string => route('importar-planilha'))
+                ->visible(fn (): bool => (bool) auth()->user()?->can('importar', Despesa::class)),
             CreateAction::make()->label('Nova despesa'),
         ];
     }
