@@ -3,7 +3,6 @@
 namespace App\Filament\Widgets;
 
 use App\Filament\Resources\Despesas\DespesaResource;
-use App\Filament\Resources\Faturas\FaturaRecebidaResource;
 use App\Painel\Resumo;
 use App\Support\Dinheiro;
 use Filament\Support\Icons\Heroicon;
@@ -62,7 +61,7 @@ class IndicadoresDoPainel extends StatsOverviewWidget
 
             Stat::make('Pendências', (string) ($aguardando + $faturas))
                 ->description(self::despesas($aguardando).' aguardando valor · '.($faturas === 1 ? '1 fatura' : "{$faturas} faturas").' para conferir')
-                ->url($faturas > 0 ? FaturaRecebidaResource::getUrl('index') : null),
+                ->url($faturas > 0 ? route('faturas') : null),
         ];
     }
 

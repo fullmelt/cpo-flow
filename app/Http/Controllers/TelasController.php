@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Cadastros\TipoDeCadastro;
 use App\Models\Despesa;
+use App\Models\FaturaRecebida;
 use App\Models\Integracao;
 use App\Models\Recorrencia;
 use Filament\Facades\Filament;
@@ -45,6 +46,16 @@ class TelasController extends Controller
         abort_unless($request->user()->can('viewAny', Recorrencia::class), 403);
 
         return view('telas.recorrencias');
+    }
+
+    /**
+     * Faturas recebidas pelo Drive: conferir, lançar, criar despesa, descartar.
+     */
+    public function faturas(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', FaturaRecebida::class), 403);
+
+        return view('telas.faturas');
     }
 
     /**

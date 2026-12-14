@@ -37,7 +37,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   O que toda tela tem em comum fica em `CPO.tela.iniciar()` (`public/js/tela.js`: aviso, confirmação, erros de campo,
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
-  `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`) e integrações (`/integracoes`) já estão
+  `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`) e faturas recebidas
+  (`/faturas`, `Dados\FaturaController`) já estão
   aqui; os recursos antigos de cadastros e recorrências ficam fora do menu, mas continuam servindo o `CadastroRapido`
   das telas que ainda são Filament. Seletor de cadastro
   em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
@@ -69,7 +70,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Faturas em PDF (`App\Faturas`): a API da Anthropic é chamada pelo SDK oficial (`anthropic-ai/sdk`), sempre atrás da
   interface `LeitorDeFaturas`. Em teste, troque por `Tests\Support\LeitorFalso` ou injete um transporte Guzzle falso
   em `Integracoes\Claude\Claude`. O que o modelo devolve é dado não confiável: passa por `LeituraDeFatura::deResposta()`
-  e a decisão de lançar ou mandar para conferência fica em `FaturaRecebida`. Na dúvida, conferência.
+  e a decisão de lançar ou mandar para conferência fica em `FaturaRecebida`. Na dúvida, conferência. A tela
+  (`/faturas`) só chama `lancarEm()`, `criarDespesa()`, `descartar()` e `lerDeNovo()` do model.
 - Categorias em árvore, sem limite de níveis (`categoria_pai_id`): conta que junta muitas categorias usa
   `App\Categorias\Arvore` (carrega todas uma vez: caminho, categoria de cima, as de dentro), nunca `->pai->pai` por
   linha. As contas do mês mostram cards dentro de cards (`CPO.contas.cards()` em `public/js/contas.js`, com as mesmas

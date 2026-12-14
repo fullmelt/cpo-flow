@@ -288,32 +288,37 @@ export default [
     }],
 
     // 08 Faturas do Drive
-    ['Faturas', async ({ pagina, como, ir, foto, modal, botao }) => {
+    // Tela nova (Blade + JavaScript). Nunca confirma "Ler de novo" nem "Buscar no Drive": chamam serviço de fora.
+    ['Faturas', async ({ pagina, como, ir, foto }) => {
         await como(BRUNO);
-        await ir('/antigo/faturas?tab=todas');
+        const abrir = async (texto) => {
+            await pagina.locator('#lista .item', { hasText: texto }).first().locator('[data-acao="abrir"]').click();
+            await pagina.locator('#dlg-fatura').waitFor({ state: 'visible' });
+        };
+        await ir('/faturas');
+        await listaCarregada(pagina);
+        await pagina.locator('[data-filtro="todas"]').click();
         await foto('faturas-lista');
 
-        await ir('/antigo/faturas');
-        await (await linha(pagina, 'boleto-escritorio-verde.pdf')).getByText('Conferir', { exact: true }).click();
-        await pagina.waitForURL(/\/faturas\/\d+$/);
-        await pagina.waitForLoadState('networkidle');
-        await foto('fatura-conferir', null, { fullPage: true });
-        await botao('Criar despesa');
-        await modal('fatura-criar-despesa');
+        await pagina.locator('[data-filtro="pendentes"]').click();
+        await abrir('boleto-escritorio-verde.pdf');
+        await pagina.waitForTimeout(300);
+        await foto('fatura-conferir', '#dlg-fatura');
+        await pagina.locator('#fatura-rodape [data-acao="criar"]').click();
+        await pagina.waitForTimeout(800);
+        await folha(pagina, foto, 'fatura-criar-despesa', '#dlg-criar');
+        await pagina.keyboard.press('Escape');
 
-        await ir('/antigo/faturas');
-        await (await linha(pagina, 'fatura-nuvem-telecom-agosto.pdf')).getByText('Conferir', { exact: true }).click();
-        await pagina.waitForURL(/\/faturas\/\d+$/);
-        await pagina.waitForLoadState('networkidle');
-        await botao('Lançar em despesa');
-        await modal('fatura-lancar');
+        await abrir('fatura-nuvem-telecom-agosto.pdf');
+        await pagina.locator('#fatura-rodape [data-acao="lancar"]').click();
+        await pagina.locator('#lan-despesa option:nth-child(2)').waitFor({ state: 'attached' });
+        await folha(pagina, foto, 'fatura-lancar', '#dlg-lancar');
+        await pagina.keyboard.press('Escape');
 
-        await ir('/antigo/faturas');
-        await (await linha(pagina, 'comunicado-reajuste.pdf')).getByText('Conferir', { exact: true }).click();
-        await pagina.waitForURL(/\/faturas\/\d+$/);
-        await pagina.waitForLoadState('networkidle');
-        await menu(pagina, 'Descartar');
-        await modal('fatura-descartar');
+        await abrir('comunicado-reajuste.pdf');
+        await pagina.locator('#fatura-rodape [data-acao="descartar"]').click();
+        await folha(pagina, foto, 'fatura-descartar', '#dlg-descartar');
+        await pagina.keyboard.press('Escape');
     }],
 
     // 09 Cadastros
