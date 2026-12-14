@@ -26,8 +26,12 @@ function codigo(segredo, instante = Date.now()) {
     return String((hash.readUInt32BE(pos) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
-// --lang deixa os campos de data no formato brasileiro (dd/mm/aaaa), como no navegador de quem usa.
-const navegador = await chromium.launch({ args: ['--lang=pt-BR'] });
+// LANG em português deixa os campos de data como dd/mm/aaaa, igual ao navegador de quem usa (o Chromium sem
+// janela ignora o locale do contexto nesses campos).
+const navegador = await chromium.launch({
+    args: ['--lang=pt-BR'],
+    env: { ...process.env, LANG: 'pt_BR.UTF-8', LANGUAGE: 'pt_BR' },
+});
 const contexto = await navegador.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
