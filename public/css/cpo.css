@@ -860,6 +860,7 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .teste-conexao.ok { background: var(--pos-fundo); color: var(--pos); }
 .teste-conexao.falha { background: var(--neg-fundo); color: var(--neg); }
 .folha-rodape .btn:disabled { opacity: .5; cursor: not-allowed; }
+.acoes-etapa .btn:disabled { opacity: .5; cursor: not-allowed; }
 
 /* ---------------- Faturas recebidas ---------------- */
 .item-fatura .item-valor .dica { font-weight: 400; }

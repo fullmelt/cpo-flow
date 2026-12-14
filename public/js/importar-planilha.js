@@ -212,7 +212,7 @@
       partes.push(`
         <div class="secao-previa">
           <h3 class="ficha-t">Como as despesas vão entrar</h3>
-          <p class="dica">${r.entram > p.entram.length ? `As ${p.entram.length} primeiras.` : 'Todas.'}</p>
+          ${r.entram > p.entram.length ? `<p class="dica">Mostrando as ${p.entram.length} primeiras de ${r.entram}.</p>` : ''}
           ${tabela([{ t: 'Linha', num: true }, { t: 'Descrição' }, { t: 'Fornecedor' }, { t: 'Categoria' }, { t: 'Valor', num: true }, { t: 'Vencimento' }, { t: 'Situação' }], p.entram.map((l) => `
             <tr>
               <td class="num">${l.linha}</td><td>${esc(l.descricao)}</td><td>${esc(l.fornecedor || '—')}</td>

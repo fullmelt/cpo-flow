@@ -180,12 +180,20 @@ class ImportacaoDePlanilhaController extends Controller
         $request->session()->forget(self::SESSAO);
         $registro->load('importador');
 
-        $pagas = $registro->despesas_pagas > 0 ? " ({$registro->despesas_pagas} já pagas)" : '';
+        $pagas = match (true) {
+            $registro->despesas_pagas === 1 => '1 entrou já paga. ',
+            $registro->despesas_pagas > 1 => "{$registro->despesas_pagas} entraram já pagas. ",
+            default => '',
+        };
+        $deFora = match (true) {
+            $registro->linhas_ignoradas === 1 => ' 1 linha ficou de fora.',
+            $registro->linhas_ignoradas > 1 => " {$registro->linhas_ignoradas} linhas ficaram de fora.",
+            default => '',
+        };
 
         return response()->json([
             'titulo' => $registro->despesas_criadas === 1 ? '1 despesa importada' : "{$registro->despesas_criadas} despesas importadas",
-            'texto' => "Despesas{$pagas}. Cadastros novos: {$registro->resumoDosCadastros()}."
-                .($registro->linhas_ignoradas > 0 ? " {$registro->linhas_ignoradas} linha(s) ficaram de fora." : ''),
+            'texto' => "{$pagas}Cadastros novos: {$registro->resumoDosCadastros()}.{$deFora}",
             'registro' => $this->registro($registro),
         ]);
     }
