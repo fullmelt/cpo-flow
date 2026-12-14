@@ -13,6 +13,6 @@ class SaudeTest extends TestCase
 
     public function test_raiz_sem_login_vai_para_o_login(): void
     {
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertRedirect('/antigo/login');
     }
 }

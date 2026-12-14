@@ -1,7 +1,8 @@
 # Despesas
 
-A despesa é uma conta a pagar: o que é, de quem, quanto, quando vence e a que mês se refere. Fica em **Financeiro ›
-Despesas**, que abre nas contas do mês. O número em vermelho ao lado do menu é a quantidade de despesas atrasadas.
+A despesa é uma conta a pagar: o que é, de quem, quanto, quando vence e a que mês se refere. A tela inicial do
+sistema, **Contas do mês**, mostra as despesas que vencem no mês; a **Lista de despesas** (no menu ☰, em Financeiro) mostra
+todas, com busca e filtros.
 
 ## Situações de uma despesa
 
@@ -24,48 +25,50 @@ de despesas).
 
 ![Contas do mês, agrupadas por categoria](/ajuda/despesas-mes.jpg)
 
-A tela de despesas mostra as contas que **vencem** no mês escolhido, separadas por categoria. As canceladas ficam de
-fora.
+É a tela que abre depois de entrar. Mostra as contas que **vencem** no mês escolhido, separadas por categoria. As
+canceladas ficam de fora. Ela se atualiza sozinha a cada 20 segundos: se outra pessoa pagar ou aprovar uma conta, a
+mudança aparece sem recarregar a página.
 
 - **Mês**: use as setas ‹ › ao lado do nome do mês, ou clique no nome para escolher outro mês e ano. **Ir para o mês
-  atual** volta para hoje.
+  atual** volta para hoje. O endereço da página guarda o mês (`?mes=2027-01`), então dá para mandar o link de um mês.
 
 ![Escolha do mês](/ajuda/despesas-mes-seletor.jpg)
 
-- **Resumo**: o cartão **Total do mês** soma tudo o que vence no mês, com a barra de quanto já foi quitado (pela
-  quantidade de contas). Ao lado: quantas despesas há, o **total pago** (o valor dos pagamentos, com juros ou
-  desconto), o **total pendente** com o que está em atraso em vermelho e as que estão **aguardando** valor ou aprovação.
+- **Resumo**: o cartão **Total do mês** soma tudo o que vence no mês (o pago, com juros ou desconto, mais o que falta
+  pagar), com a barra de quanto já foi quitado (pela quantidade de contas). Ao lado: o **pago**, o **pendente** com o
+  que está em atraso em vermelho, quantas estão **em aprovação** (e quantas foram recusadas) e quantas estão **sem
+  valor**.
 - **Atrasadas de meses anteriores**: se alguma conta de um mês anterior continua sem pagamento, um aviso vermelho
-  aparece acima das categorias, com o link para vê-las. Elas não entram nos totais do mês mostrado.
-- **Abas**: **Todas**, **Pendentes** (ainda não pagas), **Atrasadas** e **Pagas**, com a quantidade de cada uma.
+  aparece no alto, com o botão **Ver atrasadas**. Elas não entram nos totais do mês mostrado.
+- **Filtros**: **Todas**, **Pendentes** (ainda não pagas), **Atrasadas**, **Pagas** e **Em aprovação** (esperando ou
+  recusadas), com a quantidade de cada um.
 - **Categorias**: cada cartão é uma categoria principal. As subcategorias aparecem como cartões dentro dele, com a cor
   e o desenho iguais, em quantos níveis houver (Setor de Tecnologia › Software › Nuvem). Em cada cartão ficam primeiro
   as contas lançadas na própria categoria e, embaixo, os cartões das subcategorias; o total do cartão soma tudo o que
-  está dentro dele. Cada cartão mostra o total, a barra do que já foi pago e quanto está pago, pendente e atrasado. Clique no nome para
-  recolher ou abrir; **Abrir tudo** e **Recolher tudo** fazem isso com todas. **+ Categoria** cadastra uma categoria
-  nova.
+  está dentro dele. Cada cartão mostra o total, a barra do que já foi pago e quanto está pago, pendente e atrasado.
+  Clique no nome para recolher ou abrir; o sistema lembra dos que você recolheu neste navegador. **+ Conta**, no pé do
+  cartão, lança uma despesa já nessa categoria.
 
 Em cada linha:
 
 | Coluna | O que mostra |
 | --- | --- |
-| **Caixa** | Marca a conta para **mover de mês** (veja abaixo). A caixa no cabeçalho da categoria marca todas as contas dela. Só aparece para quem edita despesas, e não aparece nas pagas e canceladas. |
-| **Círculo** | Clique no círculo vazio para **registrar o pagamento** (abre a mesma janela da página da despesa). Verde com ✓ é conta paga. Tracejado quer dizer que ainda não dá para pagar: passe o mouse para ver o motivo (sem valor, esperando aprovação, recusada ou seu perfil não registra pagamentos). |
-| **Conta** | A descrição, o fornecedor e a subcategoria. Clique para abrir a despesa. |
+| **Círculo** | Clique no círculo vazio para **registrar o pagamento**. Verde com ✓ é conta paga: clique nele para **estornar** o pagamento (pede o motivo). Tracejado quer dizer que ainda não dá para pagar: passe o mouse para ver o motivo (sem valor, esperando aprovação, recusada ou seu perfil não registra pagamentos). |
+| **Conta** | A descrição, o fornecedor e o nº do documento. Clique para editar (ou para abrir a página da despesa, para quem só consulta e nas pagas). |
 | **Vencimento** | Em vermelho quando está atrasada. |
 | **Tipo** | **Fixa**, **Variável** ou **Integração** para as que vêm de uma recorrência; **Avulsa** para as lançadas uma a uma. |
-| **Status** | Pendente, Atrasada, Paga, Sem valor, Em aprovação ou Recusada. |
-| **Valor** | O valor da despesa; nas pagas, o valor do pagamento. |
-| **Ações** | O lápis edita a despesa (ou o olho, para quem só consulta e para as pagas); a lixeira cancela, pedindo o motivo. |
+| **Status** | Pendente, Atrasada, Paga, Sem valor, Em aprovação ou Recusada (passe o mouse para ver o motivo da recusa). |
+| **Valor** | O valor da despesa; nas pagas, o valor do pagamento (e, embaixo, o da despesa, se for diferente). |
+| **Ações** | 👍 e 👎 aprovam ou recusam (só para quem aprova, nas que esperam aprovação); o lápis edita (ou o olho abre a página da despesa); o ⊗ cancela, pedindo o motivo. |
 
 ![Registrar o pagamento pelo círculo](/ajuda/despesas-mes-pagar.jpg)
 
 ### Mover contas para outro mês
 
-Para adiar uma ou mais contas, marque as caixas à esquerda delas. Embaixo da tela aparece uma barra com quantas estão
-marcadas e quanto somam. Clique em **Mover para outro mês**, escolha o mês (o padrão é o seguinte ao que você está
-vendo) e clique em **Mover**. As contas saem do mês e aparecem no escolhido; o aviso no canto tem o link para ir até lá.
-**Limpar** desmarca tudo; trocar de mês ou de aba também desmarca.
+Para adiar uma ou mais contas, clique em **Selecionar**, acima das categorias, e toque nas contas (as pagas não podem
+ser marcadas). Embaixo da tela aparece uma barra com quantas estão marcadas e quanto somam; **Todas** marca as do filtro
+que está na tela. Clique em **Mover para outro mês** e escolha o mês. As contas saem do mês e aparecem no escolhido; se
+alguma não pôde mudar, o aviso diz qual e por quê. **Cancelar** (ou a tecla Esc) sai da seleção.
 
 - O **vencimento** vai para o mesmo dia no mês escolhido. Se o dia não existe (31 em fevereiro, por exemplo), vai para o
   último dia do mês.
@@ -73,18 +76,18 @@ vendo) e clique em **Mover**. As contas saem do mês e aparecem no escolhido; o 
 - Contas **pagas** e **canceladas** não mudam de mês. Para mover uma paga, estorne o pagamento antes.
 - A mudança fica na trilha de ações, como qualquer edição.
 
-Na **Lista completa** dá para fazer o mesmo: marque as linhas e use **Mover para outro mês** no alto da tabela.
+Na **Lista de despesas** dá para fazer o mesmo: marque as linhas e use **Mover para outro mês** no alto da tabela.
 
 ![Contas marcadas e a janela de mover para outro mês](/ajuda/despesas-mes-mover.jpg)
 
-No alto, **+ Despesa** lança uma conta nova, **Importar planilha** traz várias de uma vez e **Lista completa** abre a
-lista com busca e filtros.
+No alto, **+ Despesa** lança uma conta nova. A **Lista de despesas**, a **Importação de planilha** e as outras seções
+ficam no menu **☰**.
 
-## Lista completa
+## Lista de despesas
 
-![Lista completa de despesas](/ajuda/despesas-lista.jpg)
+![Lista de despesas](/ajuda/despesas-lista.jpg)
 
-A **Lista completa** mostra as despesas de todos os meses, com busca, filtros e ordenação. As abas no alto separam por
+A **Lista de despesas** (menu ☰ › Financeiro) mostra as despesas de todos os meses, com busca, filtros e ordenação. As abas no alto separam por
 situação: **Em aberto** (a aba inicial, com as que aguardam valor e as a pagar), **Atrasadas**, **Aguardando valor**,
 **Pagas**, **Canceladas** e **Todas**. Com a aprovação ligada, aparece também a aba **Para aprovar**.
 
@@ -102,33 +105,42 @@ as que estão dentro dela, em qualquer nível (Linhas móveis, Internet).
 
 ![Filtros da lista de despesas](/ajuda/despesas-filtros.jpg)
 
-> Exemplo: para saber quanto a empresa pagou de telefonia no trimestre, abra a **Lista completa**, a aba **Pagas**, filtre a categoria
+> Exemplo: para saber quanto a empresa pagou de telefonia no trimestre, abra a **Lista de despesas**, a aba **Pagas**, filtre a categoria
 > **Telefonia** e o período de competência. O total aparece no rodapé.
 
 ## Lançar uma despesa
 
-1. Clique em **+ Despesa**, no alto da tela de despesas.
-2. Preencha a seção **Despesa**:
+1. Clique em **+ Despesa**, no alto das contas do mês (ou em **+ Conta**, no pé do cartão de uma categoria).
+2. Preencha:
    - **Descrição**: o que é a conta, por exemplo "Aluguel da sede (12/2026)".
    - **Fornecedor**: quem cobra. Se não está na lista, clique no **+** ao lado do campo (veja abaixo).
    - **Categoria**: obrigatória. Veja abaixo como funciona a sugestão.
+   - **Valor**: no formato `1.234,56`. Se ainda não sabe, deixe em branco: a despesa fica "sem valor".
+   - **Vencimento**: obrigatório. Vem com o dia de hoje no mês que está na tela.
    - **Centro de custo**: a área que arca com a despesa.
    - **Nº do documento**: número da nota fiscal, do boleto ou da fatura.
-3. Em **Valor e datas**:
-   - **Valor**: no formato `1.234,56`. Se ainda não sabe, deixe em branco: a despesa fica "aguardando valor".
-   - **Vencimento**: obrigatório.
    - **Competência**: o mês a que a despesa se refere. Em branco, o sistema usa o mês do vencimento.
-4. Em **Observações e anexos**, anexe o boleto, a nota ou o contrato (PDF, imagem, XML ou planilha, até 10 MB cada).
-5. Clique em **Criar**. A despesa abre já salva.
+   - **Anexos**: o boleto, a nota ou o contrato (PDF, imagem, XML ou planilha, até 10 MB cada).
+3. Clique em **Salvar**. A conta aparece no mês do vencimento.
 
-![Formulário de nova despesa, com a categoria sugerida](/ajuda/despesa-nova.jpg)
+![Janela de nova despesa](/ajuda/despesas-mes-nova.jpg)
+
+Para **editar**, clique no nome da conta ou no lápis: abre a mesma janela, com os anexos já enviados (clique para abrir;
+**Remover** tira o anexo ao salvar). Se a despesa foi recusada, o motivo aparece no alto: corrija e salve para ela voltar
+à aprovação. **Histórico** abre a página da despesa, com os pagamentos e as mudanças; **Cancelar despesa** cancela,
+pedindo o motivo.
+
+A página antiga de nova despesa continua em **Lista de despesas › Nova despesa**, com o mesmo resultado:
+
+![Formulário de nova despesa da lista, com a categoria sugerida](/ajuda/despesa-nova.jpg)
 
 ### Cadastrar sem sair da despesa
 
-Se o fornecedor, a categoria ou o centro de custo ainda não existe, clique no **+** ao lado do campo. Abre uma janela com
-o mesmo formulário do cadastro; ao clicar em **Criar**, o novo cadastro é salvo e já fica escolhido na despesa, sem
-perder o que você já tinha preenchido. O **+** também aparece nas recorrências, ao lançar uma fatura recebida e no campo
-**Pago com** do registro de pagamento.
+Se o fornecedor ou o centro de custo ainda não existe, clique no **+** ao lado do campo. Abre uma janela pequena com o
+nome (e o CNPJ/CPF ou o código); ao clicar em **Cadastrar**, o novo cadastro é salvo e já fica escolhido na despesa, sem
+perder o que você já tinha preenchido. O **+** também aparece em **Conta de pagamento**, ao registrar um pagamento, e,
+nas telas antigas, nas recorrências e ao lançar uma fatura recebida. Categoria nova se cadastra em **Cadastros ›
+Categorias**, onde se escolhe a categoria de cima.
 
 O **+** só aparece para quem pode criar cadastros (Administrador e Financeiro, nos perfis prontos).
 
@@ -136,7 +148,7 @@ O **+** só aparece para quem pode criar cadastros (Administrador e Financeiro, 
 
 ### Categoria sugerida
 
-Quando você sai do campo **Descrição** ou escolhe o **Fornecedor**, o sistema sugere a categoria e explica de onde veio a
+Enquanto você digita a **Descrição** ou ao escolher o **Fornecedor**, o sistema sugere a categoria e explica de onde veio a
 sugestão, logo abaixo do campo:
 
 - **pelo histórico**: despesas com a mesma descrição já foram lançadas nessa categoria;
@@ -155,7 +167,7 @@ lista de contas a pagar usa o vencimento.
 ## Importar uma planilha
 
 Para trazer de uma vez as despesas que vocês controlavam em planilha (inclusive as já pagas), clique em **Importar
-planilha**, no alto da lista. O botão aparece para quem tem a permissão "Importar despesas de planilha" (o perfil
+planilha** (menu ☰ › Financeiro, ou no alto da lista de despesas). O botão aparece para quem tem a permissão "Importar despesas de planilha" (o perfil
 Financeiro já vem com ela). São três etapas, e nada é gravado antes da última.
 
 **1. Arquivo.** Envie a planilha em Excel (.xlsx), LibreOffice (.ods) ou CSV, até 5 MB e 2.000 linhas. Uma despesa por

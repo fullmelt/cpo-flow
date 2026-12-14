@@ -11,9 +11,11 @@ use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -30,7 +32,7 @@ class AppPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('app')
-            ->path('')
+            ->path('antigo')
             ->brandName('CPO Flow')
             ->login(Login::class)
             ->passwordReset()
@@ -62,6 +64,14 @@ class AppPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            // A tela das contas do mês já é a nova (fora do Filament, em routes/web.php).
+            ->navigationItems([
+                NavigationItem::make('Contas do mês')
+                    ->url(fn (): string => route('inicio'))
+                    ->icon(Heroicon::OutlinedCalendarDays)
+                    ->group('Financeiro')
+                    ->sort(-10),
+            ])
             ->navigationGroups([
                 'Financeiro',
                 'Cadastros',

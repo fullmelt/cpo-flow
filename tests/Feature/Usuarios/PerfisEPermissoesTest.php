@@ -169,7 +169,7 @@ class PerfisEPermissoesTest extends TestCase
 
     public function test_administrador_nao_abre_para_edicao(): void
     {
-        $this->get('/perfis/'.$this->perfil(Perfis::ADMINISTRADOR)->id.'/editar')->assertForbidden();
+        $this->get('/antigo/perfis/'.$this->perfil(Perfis::ADMINISTRADOR)->id.'/editar')->assertForbidden();
     }
 
     public function test_exclusao_so_de_perfil_criado_na_tela_e_sem_usuarios(): void

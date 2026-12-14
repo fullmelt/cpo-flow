@@ -5,7 +5,6 @@ namespace Tests\Feature\Despesas;
 use App\Despesas\MudancaDeMes;
 use App\Enums\SituacaoDespesa;
 use App\Exceptions\OperacaoInvalida;
-use App\Filament\Resources\Despesas\Pages\ContasDoMesPage;
 use App\Filament\Resources\Despesas\Pages\ListDespesas;
 use App\Models\Categoria;
 use App\Models\Despesa;
@@ -124,69 +123,43 @@ class MoverDeMesTest extends TestCase
         $this->assertSame('2026-12-10', $aberta->fresh()->vencimento->toDateString());
     }
 
-    // Tela das contas do mês
+    // Tela das contas do mês (POST /dados/mover)
 
-    public function test_marca_e_move_pela_tela_do_mes(): void
+    public function test_move_pela_tela_do_mes(): void
     {
         $this->actingAs(User::factory()->financeiro()->create());
         $internet = $this->despesa('Internet', '2026-12-10');
         $linhas = $this->despesa('Linhas móveis', '2026-12-20');
         $fica = $this->despesa('Fica em dezembro', '2026-12-22');
+        $paga = $this->despesa('Paga', '2026-12-05');
+        $paga->registrarPagamento(['pago_em' => '2026-12-05', 'valor_centavos' => 10_000]);
 
-        Livewire::test(ContasDoMesPage::class)
-            ->set('selecionadas', [(string) $internet->id, (string) $linhas->id])
-            ->assertSee('2 contas marcadas')
-            ->callAction('moverDeMes', data: ['mes' => '2027-01'])
-            ->assertHasNoActionErrors()
-            ->assertNotified('2 contas movidas para janeiro 2027')
-            ->assertSet('selecionadas', [])
-            ->assertDontSee('Internet')
-            ->assertSee('Fica em dezembro');
+        $this->postJson('/dados/mover', ['mes' => '2027-01', 'despesas' => [$internet->id, $linhas->id, $paga->id]])
+            ->assertOk()
+            ->assertExactJson(['movidas' => 2, 'ignoradas' => ['Paga: já está paga']]);
 
         $this->assertSame('2027-01-10', $internet->fresh()->vencimento->toDateString());
         $this->assertSame('2027-01-20', $linhas->fresh()->vencimento->toDateString());
         $this->assertSame('2026-12-22', $fica->fresh()->vencimento->toDateString());
+        $this->assertSame('2026-12-05', $paga->fresh()->vencimento->toDateString());
     }
 
-    public function test_caixa_da_categoria_marca_e_desmarca_as_contas_que_podem_mudar(): void
+    public function test_mover_pela_tela_valida_o_mes_e_a_lista(): void
     {
         $this->actingAs(User::factory()->financeiro()->create());
-        $a = $this->despesa('A', '2026-12-10');
-        $b = $this->despesa('B', '2026-12-11');
-        $paga = $this->despesa('Paga', '2026-12-05');
-        $paga->registrarPagamento(['pago_em' => '2026-12-05', 'valor_centavos' => 10_000]);
 
-        $tela = Livewire::test(ContasDoMesPage::class)
-            ->set('selecionadas', [(string) $a->id])
-            ->call('selecionarGrupo', [$a->id, $b->id]);
-
-        $this->assertEqualsCanonicalizing([(string) $a->id, (string) $b->id], $tela->get('selecionadas'));
-
-        $tela->call('selecionarGrupo', [$a->id, $b->id])->assertSet('selecionadas', []);
+        $this->postJson('/dados/mover', ['mes' => '2027-13', 'despesas' => []])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['mes', 'despesas']);
     }
 
-    public function test_trocar_de_mes_ou_de_aba_limpa_a_selecao(): void
-    {
-        $this->actingAs(User::factory()->financeiro()->create());
-        $a = $this->despesa('A', '2026-12-10');
-
-        Livewire::test(ContasDoMesPage::class)
-            ->set('selecionadas', [(string) $a->id])
-            ->call('filtrar', 'pendentes')
-            ->assertSet('selecionadas', [])
-            ->set('selecionadas', [(string) $a->id])
-            ->call('proximoMes')
-            ->assertSet('selecionadas', []);
-    }
-
-    public function test_perfil_consulta_nao_ve_a_selecao(): void
+    public function test_perfil_consulta_nao_move_pela_tela(): void
     {
         $this->actingAs(User::factory()->consulta()->create());
-        $this->despesa('Internet', '2026-12-10');
+        $internet = $this->despesa('Internet', '2026-12-10');
 
-        Livewire::test(ContasDoMesPage::class)
-            ->assertDontSeeHtml('wire:model.live="selecionadas"')
-            ->assertActionHidden('moverDeMes');
+        $this->postJson('/dados/mover', ['mes' => '2027-01', 'despesas' => [$internet->id]])->assertForbidden();
+        $this->assertSame('2026-12-10', $internet->fresh()->vencimento->toDateString());
     }
 
     // Lista completa

@@ -75,7 +75,7 @@ class TrilhaDeAcessoTest extends TestCase
         $this->actingAs($usuario)
             ->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])
             ->withHeader('X-Forwarded-For', '203.0.113.9')
-            ->post('/logout')
+            ->post('/antigo/logout')
             ->assertRedirect();
 
         $this->assertDatabaseHas('auditoria_acessos', [

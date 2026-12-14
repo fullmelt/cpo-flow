@@ -6,7 +6,7 @@ registro guarda quando foi pago, quanto, com qual conta e o comprovante.
 ## Registrar um pagamento
 
 O botão **Registrar pagamento** aparece nas despesas **a pagar**: na página da despesa, no círculo vazio da linha nas
-contas do mês e, na lista completa, como o ícone de cédulas na linha.
+contas do mês e, na lista de despesas, como o ícone de cédulas na linha.
 
 1. Clique em **Registrar pagamento** (ou no círculo da linha).
 2. Confira os campos:

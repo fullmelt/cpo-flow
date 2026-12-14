@@ -19,11 +19,13 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 5a. Perfis e aprovação | Perfis e permissões editáveis na tela, perfil Aprovador, aprovação de despesas antes do pagamento | Feita |
 | 5b. Importação de planilha | Despesas (inclusive já pagas) de CSV, Excel ou ODS, com mapeamento de colunas e prévia | Feita |
 | Contas do mês | Despesas abrem no mês, com resumo, abas e grupos por categoria; menu lateral recolhível só com ícones | Feita |
+| Telas novas A | Visual do Sobrou (Blade + JavaScript puro): contas do mês com lançar, pagar, aprovar e mover; Filament em `/antigo` | Feita |
+| Telas novas B–D | Login, cadastros, recorrências, faturas, importação, painel, usuários, auditoria e manual no visual novo; tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
 
-- PHP 8.3+, Laravel 13, Filament 5 (Livewire 4)
+- PHP 8.3+, Laravel 13; telas novas em Blade + JavaScript puro (sem npm), as ainda não refeitas no Filament 5 (Livewire 4), em `/antigo`
 - `spatie/laravel-permission` para perfis e `spatie/laravel-activitylog` (v4) para a trilha de ações
 - MySQL no Railway (SQLite no desenvolvimento; os testes rodam no SQLite e, no CI, também no MySQL 8)
 - Bucket do Railway, compatível com S3, para anexos; e-mail pelo Resend
@@ -60,11 +62,11 @@ e repete os testes num MySQL igual ao do Railway.
 
 ## Despesas
 
-- **Contas do mês** (`/despesas`): as contas que vencem no mês escolhido, sem as canceladas. Resumo (total, pago,
-  pendente, atrasado, aguardando), abas (todas, pendentes, atrasadas, pagas) e grupos pela categoria principal. O
-  círculo da linha registra o pagamento; a lixeira cancela. Atrasadas de meses anteriores aparecem num aviso, fora dos
-  totais. Os números saem de `App\Despesas\ContasDoMes`. A **lista completa** (`/despesas/lista`) continua com busca,
-  filtros e todas as situações.
+- **Contas do mês** (`/`, a tela inicial, no visual novo): as contas que vencem no mês escolhido, sem as canceladas.
+  Resumo (total, pago, pendente, em aprovação, sem valor), filtros e cards por categoria, um dentro do outro. Pela
+  própria tela se lança, edita (com anexos), paga (com comprovante), estorna, cancela, aprova, recusa e move de mês;
+  ela se atualiza a cada 20 s. Atrasadas de meses anteriores aparecem num aviso, fora dos totais. A **lista de
+  despesas** (`/antigo/despesas/lista`) continua com busca, filtros e todas as situações.
 - **Situação**: *aguardando valor* (lançada sem valor, comum em contas variáveis), *a pagar*, *paga* e *cancelada*.
   *Atrasada* é uma despesa a pagar com vencimento passado; não é gravada, é calculada.
 - **Pagamento**: data, valor pago (pode diferir do valor da despesa por juros ou desconto), conta usada e comprovante
@@ -72,7 +74,7 @@ e repete os testes num MySQL igual ao do Railway.
 - **Cancelamento** pede motivo. Despesa paga não se cancela nem se edita: estorne antes.
 - Fornecedores, centros de custo e contas de pagamento não se excluem: são desativados quando saem de uso. Categorias
   podem ser excluídas: as despesas e recorrências passam para outra categoria e as subcategorias sobem um nível.
-- Categorias têm dois níveis (categoria e subcategoria); filtrar por uma categoria traz também as subcategorias.
+- Categorias em árvore, em quantos níveis precisar; filtrar por uma categoria traz também as de dentro.
 - Anexos e comprovantes ficam privados no bucket e abrem por link temporário (30 minutos).
 - **Categoria sugerida**: ao digitar a descrição (despesa, recorrência ou "Criar despesa" de uma fatura), o sistema
   preenche a categoria e diz de onde veio a sugestão. A ordem é: a mesma descrição já lançada antes (sem número nem mês,

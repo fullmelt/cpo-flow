@@ -31,7 +31,7 @@ class AcessoAoPainelTest extends TestCase
     {
         $this->actingAs(User::factory()->consulta()->semDoisFatores()->create())
             ->get('/')
-            ->assertRedirect('/multi-factor-authentication/set-up');
+            ->assertRedirect('/antigo/multi-factor-authentication/set-up');
     }
 
     public function test_senha_certa_ainda_pede_o_codigo_do_2fa(): void
@@ -54,7 +54,7 @@ class AcessoAoPainelTest extends TestCase
 
         $usuario->update(['ativo' => false]);
 
-        $this->get('/')->assertRedirect('/login');
+        $this->get('/')->assertRedirect('/antigo/login');
         $this->assertGuest();
         $this->assertDatabaseHas('auditoria_acessos', [
             'user_id' => $usuario->id,
@@ -80,39 +80,43 @@ class AcessoAoPainelTest extends TestCase
     public static function rotasRestritas(): array
     {
         return [
-            'usuários para consulta' => ['consulta', '/usuarios', 403],
-            'usuários para financeiro' => ['financeiro', '/usuarios', 403],
-            'usuários para administrador' => ['administrador', '/usuarios', 200],
-            'acessos para financeiro' => ['financeiro', '/auditoria/acessos', 403],
-            'acessos para administrador' => ['administrador', '/auditoria/acessos', 200],
-            'ações para consulta' => ['consulta', '/auditoria/acoes', 403],
-            'ações para administrador' => ['administrador', '/auditoria/acoes', 200],
-            'despesas para consulta' => ['consulta', '/despesas', 200],
-            'nova despesa para consulta' => ['consulta', '/despesas/nova', 403],
-            'nova despesa para financeiro' => ['financeiro', '/despesas/nova', 200],
-            'fornecedores para consulta' => ['consulta', '/fornecedores', 200],
-            'categorias para financeiro' => ['financeiro', '/categorias', 200],
-            'centros de custo para administrador' => ['administrador', '/centros-de-custo', 200],
-            'contas de pagamento para consulta' => ['consulta', '/contas-de-pagamento', 200],
-            'recorrências para consulta' => ['consulta', '/recorrencias', 200],
-            'nova recorrência para consulta' => ['consulta', '/recorrencias/nova', 403],
-            'nova recorrência para financeiro' => ['financeiro', '/recorrencias/nova', 200],
-            'faturas para consulta' => ['consulta', '/faturas', 200],
-            'integrações para financeiro' => ['financeiro', '/integracoes', 403],
-            'integrações para administrador' => ['administrador', '/integracoes', 200],
-            'perfis para financeiro' => ['financeiro', '/perfis', 403],
-            'perfis para aprovador' => ['aprovador', '/perfis', 403],
-            'perfis para administrador' => ['administrador', '/perfis', 200],
-            'novo perfil para administrador' => ['administrador', '/perfis/novo', 200],
-            'despesas para aprovador' => ['aprovador', '/despesas', 200],
-            'nova despesa para aprovador' => ['aprovador', '/despesas/nova', 403],
-            'lista completa de despesas para consulta' => ['consulta', '/despesas/lista', 200],
-            'lista completa de despesas para aprovador' => ['aprovador', '/despesas/lista', 200],
-            'importar planilha para financeiro' => ['financeiro', '/despesas/importar', 200],
-            'importar planilha para consulta' => ['consulta', '/despesas/importar', 403],
-            'importar planilha para aprovador' => ['aprovador', '/despesas/importar', 403],
-            'importar planilha para administrador' => ['administrador', '/despesas/importar', 200],
-            'usuários para aprovador' => ['aprovador', '/usuarios', 403],
+            'usuários para consulta' => ['consulta', '/antigo/usuarios', 403],
+            'usuários para financeiro' => ['financeiro', '/antigo/usuarios', 403],
+            'usuários para administrador' => ['administrador', '/antigo/usuarios', 200],
+            'acessos para financeiro' => ['financeiro', '/antigo/auditoria/acessos', 403],
+            'acessos para administrador' => ['administrador', '/antigo/auditoria/acessos', 200],
+            'ações para consulta' => ['consulta', '/antigo/auditoria/acoes', 403],
+            'ações para administrador' => ['administrador', '/antigo/auditoria/acoes', 200],
+            'despesas para consulta' => ['consulta', '/antigo/despesas', 200],
+            'nova despesa para consulta' => ['consulta', '/antigo/despesas/nova', 403],
+            'nova despesa para financeiro' => ['financeiro', '/antigo/despesas/nova', 200],
+            'fornecedores para consulta' => ['consulta', '/antigo/fornecedores', 200],
+            'categorias para financeiro' => ['financeiro', '/antigo/categorias', 200],
+            'centros de custo para administrador' => ['administrador', '/antigo/centros-de-custo', 200],
+            'contas de pagamento para consulta' => ['consulta', '/antigo/contas-de-pagamento', 200],
+            'recorrências para consulta' => ['consulta', '/antigo/recorrencias', 200],
+            'nova recorrência para consulta' => ['consulta', '/antigo/recorrencias/nova', 403],
+            'nova recorrência para financeiro' => ['financeiro', '/antigo/recorrencias/nova', 200],
+            'faturas para consulta' => ['consulta', '/antigo/faturas', 200],
+            'integrações para financeiro' => ['financeiro', '/antigo/integracoes', 403],
+            'integrações para administrador' => ['administrador', '/antigo/integracoes', 200],
+            'perfis para financeiro' => ['financeiro', '/antigo/perfis', 403],
+            'perfis para aprovador' => ['aprovador', '/antigo/perfis', 403],
+            'perfis para administrador' => ['administrador', '/antigo/perfis', 200],
+            'novo perfil para administrador' => ['administrador', '/antigo/perfis/novo', 200],
+            'despesas para aprovador' => ['aprovador', '/antigo/despesas', 200],
+            'nova despesa para aprovador' => ['aprovador', '/antigo/despesas/nova', 403],
+            'lista completa de despesas para consulta' => ['consulta', '/antigo/despesas/lista', 200],
+            'lista completa de despesas para aprovador' => ['aprovador', '/antigo/despesas/lista', 200],
+            'importar planilha para financeiro' => ['financeiro', '/antigo/despesas/importar', 200],
+            'importar planilha para consulta' => ['consulta', '/antigo/despesas/importar', 403],
+            'importar planilha para aprovador' => ['aprovador', '/antigo/despesas/importar', 403],
+            'importar planilha para administrador' => ['administrador', '/antigo/despesas/importar', 200],
+            'usuários para aprovador' => ['aprovador', '/antigo/usuarios', 403],
+            'contas do mês (tela nova) para consulta' => ['consulta', '/', 200],
+            'dados do mês para consulta' => ['consulta', '/dados/mes/2026-12', 200],
+            'cadastros da tela para consulta' => ['consulta', '/dados/cadastros', 200],
+            'dados do mês para aprovador' => ['aprovador', '/dados/mes/2026-12', 200],
         ];
     }
 
@@ -137,15 +141,15 @@ class AcessoAoPainelTest extends TestCase
         $recorrencia = Recorrencia::factory()->create(['descricao' => 'Aluguel da sede']);
         $recorrencia->gerarDespesas();
         $despesa = $recorrencia->despesas()->firstOrFail();
-        $edicao = '/recorrencias/'.$recorrencia->id.'/editar';
+        $edicao = '/antigo/recorrencias/'.$recorrencia->id.'/editar';
 
         $this->actingAs(User::factory()->financeiro()->create())
-            ->get('/despesas/'.$despesa->id)
+            ->get('/antigo/despesas/'.$despesa->id)
             ->assertOk()
             ->assertSee($edicao);
 
         $this->actingAs(User::factory()->consulta()->create())
-            ->get('/despesas/'.$despesa->id)
+            ->get('/antigo/despesas/'.$despesa->id)
             ->assertOk()
             ->assertSee('Aluguel da sede')
             ->assertDontSee($edicao);
@@ -190,5 +194,23 @@ class AcessoAoPainelTest extends TestCase
         $this->actingAs(User::factory()->{$perfil}()->create())
             ->get($rota)
             ->assertStatus($status);
+    }
+
+    public function test_acoes_da_tela_nova_respeitam_o_perfil(): void
+    {
+        $despesa = Despesa::factory()->create(['valor_centavos' => 1_000]);
+        $nova = ['descricao' => 'X', 'categoriaId' => $despesa->categoria_id, 'vencimento' => '2026-12-10'];
+
+        foreach (['consulta', 'aprovador'] as $perfil) {
+            $this->actingAs(User::factory()->{$perfil}()->create());
+            $this->postJson('/dados/despesas', $nova)->assertForbidden();
+            $this->postJson("/dados/despesas/{$despesa->id}", $nova)->assertForbidden();
+            $this->postJson("/dados/despesas/{$despesa->id}/cancelamento", ['motivo' => 'x'])->assertForbidden();
+            $this->postJson('/dados/mover', ['mes' => '2027-01', 'despesas' => [$despesa->id]])->assertForbidden();
+            $this->postJson('/dados/cadastros/fornecedores', ['nome' => 'Y'])->assertForbidden();
+        }
+
+        $this->actingAs(User::factory()->financeiro()->create());
+        $this->postJson('/dados/despesas', $nova)->assertCreated();
     }
 }

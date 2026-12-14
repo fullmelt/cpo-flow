@@ -26,10 +26,19 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Seletor de cadastro (fornecedor, categoria, centro de custo, conta de pagamento) em formulário passa por
   `App\Filament\Campos\CadastroRapido`, que põe o "+" com o formulário do próprio recurso e checa a `CadastroPolicy`.
 - Arquivos (anexos, comprovantes) são privados, no disco padrão; links por `App\Support\Arquivos::link()`.
-- Telas só pelo Filament (painel `app`, na raiz do site, em `app/Providers/Filament/AppPanelProvider.php`).
-  Gere recursos com `php artisan make:filament-resource` para seguir a estrutura do Filament 5
-  (`Schemas/`, `Tables/`, `Pages/`) e depois ajuste: `$slug` em português, `$modelLabel`/`$pluralModelLabel` em
-  minúsculas e o trait `App\Filament\Concerns\RotulosEmPortugues` (títulos "Centros de custo", não "Centros De Custo").
+- Telas: o sistema está saindo do Filament para telas no estilo do Sobrou (Blade + JavaScript puro, sem npm/Vite),
+  uma seção por vez. Tela nova: rota em `routes/web.php` no grupo `AreaLogada` (sessão, usuário ativo e 2FA do
+  Filament), view em `resources/views/telas` (layout `layouts.base`, janelas `<dialog class="folha">`), CSS em
+  `public/css/cpo.css` e script em `public/js` (`window.CPO`: `fmt`, `api`, `contas`, `ui` e um controlador por tela).
+  Os dados vão e vêm em JSON por `/dados/*` (controllers em `App\Http\Controllers\Dados`, nomes em camelCase, dinheiro
+  em centavos); cada ação confere a policy no servidor e as regras ficam no model (`OperacaoInvalida` vira 422).
+  O JavaScript não é otimista: manda, espera e recarrega. Texto no HTML sempre por `CPO.ui.esc()`. O menu das telas
+  novas vem de `App\Telas\Menu` (só o que o perfil abre; o que ainda é Filament leva "tela antiga").
+  O painel do Filament (login, 2FA, minha conta e as seções ainda não refeitas) fica em `/antigo`
+  (`app/Providers/Filament/AppPanelProvider.php`); depois do login vai para `route('inicio')` (`DepoisDoLogin`).
+  Enquanto houver tela no Filament: gere recursos com `php artisan make:filament-resource` (estrutura do Filament 5,
+  `Schemas/`, `Tables/`, `Pages/`) e ajuste `$slug` em português, `$modelLabel`/`$pluralModelLabel` em minúsculas e o
+  trait `App\Filament\Concerns\RotulosEmPortugues`.
 - Autorização por policy com as permissões de `App\Support\Perfis`. Nunca confie só em esconder botão.
 - Aprovação de despesas: regras em `App\Aprovacao\RegrasDeAprovacao` (tabela `configuracoes`); o `saving` da despesa
   põe na fila ou devolve a ela, e `registrarPagamento()` recusa o que não está aprovado. Quem lançou não aprova
@@ -50,23 +59,27 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   e a decisão de lançar ou mandar para conferência fica em `FaturaRecebida`. Na dúvida, conferência.
 - Categorias em árvore, sem limite de níveis (`categoria_pai_id`): conta que junta muitas categorias usa
   `App\Categorias\Arvore` (carrega todas uma vez: caminho, categoria de cima, as de dentro), nunca `->pai->pai` por
-  linha. A tela de despesas mostra cards dentro de cards (`partes/card-categoria`, que se inclui
-  de novo); o painel agrupa pela categoria de cima; filtro por categoria inclui as de dentro. O `saving` da
+  linha. As contas do mês mostram cards dentro de cards (`CPO.contas.cards()` em `public/js/contas.js`, com as mesmas
+  regras de `ContasDoMes::grupos()`); o painel agrupa pela categoria de cima; filtro por categoria inclui as de dentro. O `saving` da
   `Categoria` recusa laço (ela dentro de uma filha dela). Categoria é o único cadastro que se exclui, sempre por
   `Categoria::excluir()` (destino para despesas e recorrências via `Despesa::reclassificar()`, que não mexe na
   aprovação; filhas sobem um nível) e `CategoriaPolicy`; os outros cadastros só se desativam.
 - Categoria sugerida (`App\Categorias`): `SugestorDeCategoria` tenta histórico e fornecedor antes de chamar o Claude,
-  que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). A tela usa
-  `App\Filament\Campos\CampoCategoria`; a sugestão nunca troca uma escolha feita à mão.
+  que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). O Filament usa
+  `App\Filament\Campos\CampoCategoria` e a tela nova `GET /dados/sugestao-de-categoria`; a sugestão nunca troca uma
+  escolha feita à mão.
 - Visual: `public/css/cpo-visual.css` (carregado pelo `AppPanelProvider`) muda cartões, tabelas, etiquetas, abas,
   indicadores e o menu lateral (recolhível em ícones, `sidebarCollapsibleOnDesktop`) do Filament no sistema todo; não
   há tema compilado (sem Vite/npm). Valor em reais e datas de vencimento em tabela ou detalhe levam
   `->fontFamily(FontFamily::Mono)`; etiqueta com frase longa leva a classe `cpo-etiqueta-texto`.
-- Despesas: a tela inicial (`ContasDoMesPage`, rota `index`) é Blade com CSS próprio (sem tema do Filament) e os
-  números saem de `App\Despesas\ContasDoMes`; a tabela do Filament fica na rota `lista`. Links com abas ou filtros
-  (`tab`, `filters`) apontam para `lista`. Pagar e cancelar pela tela usam as mesmas Actions da despesa. Mover de
-  mês (`Despesa::moverParaOMes()`, em lote por `App\Despesas\MudancaDeMes`) muda só o vencimento: a competência é a
-  chave da recorrência e não muda.
+- Despesas: a tela inicial (`/`, rota `inicio`) é a primeira tela nova: `resources/views/telas/despesas*` e
+  `public/js/despesas.js`. O mês vem de `GET /dados/mes/{AAAA-MM}` (despesas por `App\Despesas\DespesaNaTela`, com o
+  que a pessoa pode fazer em `pode`); resumo e cards saem no navegador (`contas.js`) com as regras de
+  `App\Despesas\ContasDoMes`, que continua sendo a referência (`tests/Feature/Telas/DadosDoMesTest`). Lançar e editar
+  por `DespesaRequest`; pagar, estornar, cancelar, aprovar e recusar chamam os métodos do model. A tabela do Filament
+  fica em `/antigo/despesas/lista`; links com abas ou filtros (`tab`, `filters`) apontam para ela. Mover de mês
+  (`Despesa::moverParaOMes()`, em lote por `App\Despesas\MudancaDeMes`, `POST /dados/mover`) muda só o vencimento: a
+  competência é a chave da recorrência e não muda.
 - Painel: os números saem de `App\Painel\Resumo` (testável sem tela); os widgets em `app/Filament/Widgets` só formatam
   e checam `despesas.ver` em `canView()`. Gráfico novo estende `App\Filament\Graficos\GraficoEmReais` (uma série, em
   centavos, azul da marca e tabela para leitor de tela).
@@ -88,5 +101,6 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 
 - Usuários de teste vêm com 2FA configurado (`User::factory()`); use `->semDoisFatores()` para o fluxo de configuração
   e `->administrador()`, `->financeiro()`, `->consulta()` para o perfil.
+- Telas novas: teste as rotas `/dados/*` com `getJson`/`postJson` (ou `post` com `UploadedFile` e `Accept: application/json`).
 - Telas do Filament: teste com `Livewire::test(Pagina::class)` (`fillForm`, `call`, `callAction`, `assertHasFormErrors`).
 - Toda regra de permissão nova ganha um caso em `tests/Feature/Painel/AcessoAoPainelTest.php`.

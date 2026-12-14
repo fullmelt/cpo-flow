@@ -182,7 +182,7 @@ class TelasDeDespesaTest extends TestCase
         $despesa = Despesa::factory()->create();
         $despesa->registrarPagamento(['pago_em' => today(), 'valor_centavos' => 100]);
 
-        $this->get("/despesas/{$despesa->id}/editar")->assertForbidden();
+        $this->get("/antigo/despesas/{$despesa->id}/editar")->assertForbidden();
 
         Livewire::test(ViewDespesa::class, ['record' => $despesa->getRouteKey()])
             ->assertActionHidden('registrarPagamento')
@@ -218,9 +218,9 @@ class TelasDeDespesaTest extends TestCase
         $this->actingAs(User::factory()->consulta()->create());
         $despesa = Despesa::factory()->create();
 
-        $this->get('/despesas')->assertOk();
-        $this->get("/despesas/{$despesa->id}")->assertOk();
-        $this->get('/despesas/nova')->assertForbidden();
+        $this->get('/antigo/despesas')->assertOk();
+        $this->get("/antigo/despesas/{$despesa->id}")->assertOk();
+        $this->get('/antigo/despesas/nova')->assertForbidden();
 
         Livewire::test(ViewDespesa::class, ['record' => $despesa->getRouteKey()])
             ->assertActionHidden('registrarPagamento')
@@ -297,7 +297,7 @@ class TelasDeDespesaTest extends TestCase
         ]);
         Storage::disk('local')->put('despesas/anexos/abc.pdf', 'pdf');
 
-        $this->get("/despesas/{$despesa->id}")
+        $this->get("/antigo/despesas/{$despesa->id}")
             ->assertOk()
             ->assertSee('nota fiscal.pdf');
     }
