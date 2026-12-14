@@ -26,7 +26,8 @@ function codigo(segredo, instante = Date.now()) {
     return String((hash.readUInt32BE(pos) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
-const navegador = await chromium.launch();
+// --lang deixa os campos de data no formato brasileiro (dd/mm/aaaa), como no navegador de quem usa.
+const navegador = await chromium.launch({ args: ['--lang=pt-BR'] });
 const contexto = await navegador.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 2,
@@ -74,7 +75,7 @@ let ultimaJanela = null;
 
 async function entrar(email, comCodigo = true) {
     await sair();
-    await ir('/login');
+    await ir('/antigo/login');
     await pagina.fill('input[type=email]', email);
     await pagina.fill('input[type=password]', SENHA);
     await pagina.locator('input[type=password]').press('Enter');
@@ -119,7 +120,7 @@ if (filtro) {
 
 // PDF com todos os capítulos, já com as capturas novas.
 await como('ana@unicpo.test');
-await ir('/manual/completo');
+await ir('/antigo/manual/completo');
 await pagina.emulateMedia({ media: 'print' });
 await pagina.pdf({ path: `${saida}/manual-cpo-flow.pdf`, format: 'A4', printBackground: true });
 console.log(`  ${saida}/manual-cpo-flow.pdf`);

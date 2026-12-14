@@ -46,7 +46,7 @@ final class ContasDoMes
             ->whereDate('vencimento', '>=', $this->mes->toDateString())
             ->whereDate('vencimento', '<=', $this->mes->endOfMonth()->toDateString())
             ->where('situacao', '!=', SituacaoDespesa::Cancelada)
-            ->with(['categoria', 'fornecedor', 'recorrencia', 'pagamentoValido'])
+            ->with(['categoria', 'fornecedor', 'centroCusto', 'recorrencia', 'pagamentoValido'])
             ->orderBy('vencimento')
             ->orderBy('descricao')
             ->get();
@@ -60,6 +60,24 @@ final class ContasDoMes
         return new self(is_string($mes) && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $mes)
             ? CarbonImmutable::createFromFormat('!Y-m', $mes)
             : null);
+    }
+
+    /**
+     * As contas do mês, já com o que a tela mostra carregado.
+     *
+     * @return Collection<int, Despesa>
+     */
+    public function despesas(): Collection
+    {
+        return $this->despesas;
+    }
+
+    /**
+     * Cor do card de uma categoria (a tela usa a de id + 1 quando a de fora é igual).
+     */
+    public static function corDaCategoria(int $id): string
+    {
+        return self::CORES[$id % count(self::CORES)];
     }
 
     public function nomeDoMes(): string
@@ -214,8 +232,8 @@ final class ContasDoMes
     private function card(int $id, array $filhosDe, Collection $porCategoria, Arvore $arvore, ?string $corDoPai): array
     {
         // A cor sai do id; se for a mesma do card de fora, pega a seguinte, para o de dentro se destacar.
-        $cor = self::CORES[$id % count(self::CORES)];
-        $cor = $cor === $corDoPai ? self::CORES[($id + 1) % count(self::CORES)] : $cor;
+        $cor = self::corDaCategoria($id);
+        $cor = $cor === $corDoPai ? self::corDaCategoria($id + 1) : $cor;
         $diretas = ($porCategoria[$id] ?? collect())->values()->all();
         $filhos = $this->cards($filhosDe[$id] ?? [], $filhosDe, $porCategoria, $arvore, $cor);
         $todas = collect($diretas)->merge(collect($filhos)->flatMap(fn (array $filho): array => $filho['despesas']));

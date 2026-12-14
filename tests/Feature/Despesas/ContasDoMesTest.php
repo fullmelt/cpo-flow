@@ -3,13 +3,11 @@
 namespace Tests\Feature\Despesas;
 
 use App\Despesas\ContasDoMes;
-use App\Filament\Resources\Despesas\Pages\ContasDoMesPage;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class ContasDoMesTest extends TestCase
@@ -107,10 +105,6 @@ class ContasDoMesTest extends TestCase
         $this->assertSame(['Servidores'], array_column($software['filhos'][0]['despesas'], 'descricao'));
         $this->assertNotSame($software['cor'], $software['filhos'][0]['cor'], 'O card de dentro tem cor própria.');
 
-        $this->actingAs(User::factory()->financeiro()->create());
-        Livewire::withQueryParams(['mes' => '2026-12'])->test(ContasDoMesPage::class)
-            ->assertSeeInOrder(['SETOR DE TECNOLOGIA', '4 contas', 'Consultoria', 'HARDWARE', 'Notebook', 'SOFTWARE', '2 contas', 'CRM', 'NUVEM', 'Servidores', 'Total de Nuvem', 'Total de Software', 'Total da categoria'])
-            ->assertSee('class="cpo-grupo cpo-grupo-dentro"', escape: false);
     }
 
     public function test_card_sem_subcategorias_nao_tem_cards_dentro(): void
@@ -118,10 +112,10 @@ class ContasDoMesTest extends TestCase
         $software = Categoria::factory()->create(['nome' => 'Software']);
         $this->despesa('CRM', '2026-12-20', 64_000, $software);
 
-        $this->actingAs(User::factory()->financeiro()->create());
-        Livewire::withQueryParams(['mes' => '2026-12'])->test(ContasDoMesPage::class)
-            ->assertSee('CRM')
-            ->assertDontSee('class="cpo-grupo cpo-grupo-dentro"', escape: false);
+        $grupos = (new ContasDoMes(CarbonImmutable::parse('2026-12-01')))->grupos();
+
+        $this->assertSame(['CRM'], array_column($grupos[0]['diretas'], 'descricao'));
+        $this->assertSame([], $grupos[0]['filhos']);
     }
 
     public function test_avisa_das_atrasadas_de_meses_anteriores_sem_somar_no_mes(): void

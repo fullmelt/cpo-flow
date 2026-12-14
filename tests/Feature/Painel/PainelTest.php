@@ -139,7 +139,7 @@ class PainelTest extends TestCase
         $atrasada = $this->despesa(123456, '2026-12-01', ['descricao' => 'Aluguel da sede']);
         $distante = $this->despesa(5000, '2027-02-10');
 
-        $this->get('/')->assertOk()->assertSee('Mês de competência');
+        $this->get('/antigo')->assertOk()->assertSee('Mês de competência');
 
         Livewire::test(IndicadoresDoPainel::class, ['pageFilters' => ['mes' => '2026-12']])
             ->assertSee('R$ 1.234,56')

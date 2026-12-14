@@ -66,7 +66,7 @@ de custo e contas de pagamento não se excluem: desative.
 ![Cadastro de subcategoria](/ajuda/categoria-form.jpg)
 
 Na tela de despesas, cada subcategoria vira um cartão dentro do cartão da categoria de cima. No painel, o gasto das
-subcategorias soma na categoria principal. No filtro da lista completa
+subcategorias soma na categoria principal. No filtro da lista de despesas
 de despesas, escolher uma categoria traz também as que estão dentro dela.
 
 ## Centros de custo

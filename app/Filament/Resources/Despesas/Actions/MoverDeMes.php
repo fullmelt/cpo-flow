@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Despesas\Actions;
 
 use App\Despesas\MudancaDeMes;
-use App\Filament\Resources\Despesas\DespesaResource;
 use App\Models\Despesa;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -74,7 +73,7 @@ final class MoverDeMes
             ->actions($resultado->movidas > 0 ? [
                 Action::make('verMes')
                     ->label('Ver '.$nome)
-                    ->url(DespesaResource::getUrl('index', ['mes' => $destino->format('Y-m')])),
+                    ->url(route('inicio', ['mes' => $destino->format('Y-m')])),
             ] : []);
 
         match (true) {

@@ -64,10 +64,10 @@ class ManualTest extends TestCase
 
     public function test_versao_para_imprimir_exige_login(): void
     {
-        $this->get('/manual/completo')->assertRedirect('/login');
+        $this->get('/antigo/manual/completo')->assertRedirect('/antigo/login');
 
         $this->actingAs(User::factory()->consulta()->create())
-            ->get('/manual/completo')
+            ->get('/antigo/manual/completo')
             ->assertOk()
             ->assertSee('Manual do CPO Flow')
             ->assertSee(Manual::capitulos()->first()['titulo']);
