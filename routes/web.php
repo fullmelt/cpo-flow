@@ -12,6 +12,7 @@ use App\Http\Controllers\Dados\ImportacaoDePlanilhaController;
 use App\Http\Controllers\Dados\IntegracaoController;
 use App\Http\Controllers\Dados\MesController;
 use App\Http\Controllers\Dados\MoverController;
+use App\Http\Controllers\Dados\PainelController;
 use App\Http\Controllers\Dados\RecorrenciaController;
 use App\Http\Controllers\TelasController;
 use App\Http\Middleware\AreaLogada;
@@ -67,6 +68,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('integracoes', [TelasController::class, 'integracoes'])->name('integracoes');
     Route::get('faturas', [TelasController::class, 'faturas'])->name('faturas');
     Route::get('importar-planilha', [TelasController::class, 'importarPlanilha'])->name('importar-planilha');
+    Route::get('painel', [TelasController::class, 'painel'])->name('painel');
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
@@ -103,6 +105,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
 
         Route::post('mover', MoverController::class)->name('mover');
 
+        Route::get('painel', [PainelController::class, 'index'])->name('painel');
         Route::get('planilhas', [ImportacaoDePlanilhaController::class, 'index'])->name('planilhas');
         Route::get('planilhas/modelo', [ImportacaoDePlanilhaController::class, 'modelo'])->name('planilhas.modelo');
         Route::post('planilhas/arquivo', [ImportacaoDePlanilhaController::class, 'arquivo'])->name('planilhas.arquivo');

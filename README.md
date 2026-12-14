@@ -25,7 +25,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas C1 | Integrações no visual novo | Feita |
 | Telas novas C2 | Faturas recebidas no visual novo | Feita |
 | Telas novas C3 | Importação de planilha e "Importar valor" (nas contas do mês) no visual novo | Feita |
-| Telas novas D | Painel, usuários, perfis, auditoria e manual no visual novo; tirar o Filament | A fazer |
+| Telas novas D1 | Painel no visual novo | Feita |
+| Telas novas D2–D5 | Lista e detalhe de despesas, usuários, perfis, auditoria e manual no visual novo; tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
@@ -107,7 +108,7 @@ Windows-1252), `.xlsx` e `.ods`, até 5 MB e 2.000 linhas, só a primeira aba. T
 
 ## Painel
 
-A página inicial, para quem vê despesas (todos os perfis). No alto, dois filtros que valem para a página inteira:
+Em `/painel` (menu ☰ › Financeiro), para quem vê despesas (todos os perfis). No alto, dois filtros que valem para a página inteira:
 **mês de competência** (o mês atual por padrão) e **centro de custo** (todos por padrão).
 
 - **Situação do dia**, que não depende do mês escolhido: total *a pagar*, *atrasadas* (com link para a aba de
@@ -117,10 +118,11 @@ A página inicial, para quem vê despesas (todos os perfis). No alto, dois filtr
 - **Pago no mês**: pagamentos pela data em que foram feitos, sem os estornados (vale o valor pago, com juros ou desconto).
 - **Gráficos**: gasto por competência nos 12 meses até o mês escolhido; gasto do mês por categoria (subcategorias
   somam na categoria de cima) e por centro de custo. Acima de 8 barras, as menores se juntam em "Outras".
-- **Próximos vencimentos**: despesas em aberto que vencem nos próximos 30 dias, com as atrasadas no topo. Clicar abre
-  a despesa.
+- **Próximos vencimentos**: as dez primeiras despesas em aberto que vencem nos próximos 30 dias, com as atrasadas no
+  topo. Clicar abre as contas do mês do vencimento.
 
-As contas ficam em `App\Painel\Resumo`; os widgets do Filament só mostram.
+As contas ficam em `App\Painel\Resumo`; `Dados\PainelController` manda os números em JSON e `public/js/painel.js`
+desenha (gráficos em SVG por `public/js/graficos.js`, com dica e tabela para leitor de tela).
 
 ## Recorrências e integrações
 

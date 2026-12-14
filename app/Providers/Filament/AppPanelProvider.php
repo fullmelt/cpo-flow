@@ -7,6 +7,7 @@ use App\Filament\Avatares\IniciaisLocais;
 use App\Http\Middleware\Autenticar;
 use App\Http\Middleware\ExigirDoisFatores;
 use App\Manual\Manual;
+use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Integracao;
 use App\Models\Recorrencia;
@@ -66,7 +67,6 @@ class AppPanelProvider extends PanelProvider
             ->unsavedChangesAlerts()
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             // Telas que já são as novas (fora do Filament, em routes/web.php).
             ->navigationItems([
                 NavigationItem::make('Contas do mês')
@@ -74,6 +74,12 @@ class AppPanelProvider extends PanelProvider
                     ->icon(Heroicon::OutlinedCalendarDays)
                     ->group('Financeiro')
                     ->sort(-10),
+                NavigationItem::make('Painel')
+                    ->url(fn (): string => route('painel'))
+                    ->icon(Heroicon::OutlinedChartBar)
+                    ->group('Financeiro')
+                    ->sort(-9)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Despesa::class)),
                 NavigationItem::make('Recorrências')
                     ->url(fn (): string => route('recorrencias'))
                     ->icon(Heroicon::OutlinedArrowPath)

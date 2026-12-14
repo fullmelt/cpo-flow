@@ -77,4 +77,14 @@ class TelasController extends Controller
 
         return view('telas.integracoes');
     }
+
+    /**
+     * Painel: indicadores do dia, gasto do mês por categoria e centro de custo, os 12 meses e os próximos vencimentos.
+     */
+    public function painel(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', Despesa::class), 403);
+
+        return view('telas.painel');
+    }
 }

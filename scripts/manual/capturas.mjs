@@ -102,10 +102,16 @@ export default [
     }],
 
     // 03 Painel
+    // Tela nova (Blade + JavaScript); o menu aberto ainda é o das telas antigas.
     ['Painel', async ({ pagina, como, ir, foto }) => {
         await como(ANA);
-        await ir('/antigo');
+        await ir('/painel');
+        await pagina.locator('.indicador').first().waitFor();
+        await pagina.locator('#vencimentos .item, #vencimentos .vazio').first().waitFor();
+        await pagina.waitForTimeout(400);
         await foto('painel', null, { fullPage: true });
+        await ir('/antigo/despesas/lista');
+        await pagina.waitForLoadState('networkidle');
         // O menu fica recolhido nos ícones: abre pela seta no canto esquerdo do topo, fotografa e recolhe de novo.
         await pagina.locator('.fi-topbar-open-collapse-sidebar-btn').click();
         await pagina.waitForTimeout(600);

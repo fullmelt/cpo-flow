@@ -38,7 +38,7 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
   `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`), faturas recebidas
-  (`/faturas`, `Dados\FaturaController`) e a importação de planilha (`/importar-planilha`) já estão
+  (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`) e o painel (`/painel`) já estão
   aqui; os recursos antigos de cadastros e recorrências ficam fora do menu, mas continuam servindo o `CadastroRapido`
   das telas que ainda são Filament. Seletor de cadastro
   em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
@@ -102,9 +102,10 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   competência é a chave da recorrência e não muda. Despesa de integração leva `integracao` (nome do conector) e o ícone
   que abre as tentativas (`GET /dados/despesas/{id}/importacoes`) e importa o valor (`POST .../importacao-de-valor`,
   `ImportadorDeValor`, permissão `importarValor` da policy).
-- Painel: os números saem de `App\Painel\Resumo` (testável sem tela); os widgets em `app/Filament/Widgets` só formatam
-  e checam `despesas.ver` em `canView()`. Gráfico novo estende `App\Filament\Graficos\GraficoEmReais` (uma série, em
-  centavos, azul da marca e tabela para leitor de tela).
+- Painel (`/painel`, `Dados\PainelController`): os números saem de `App\Painel\Resumo` (testável sem tela) e a tela só
+  desenha. Gráficos em SVG por `CPO.graficos` (`public/js/graficos.js`: `colunas()` e `barras()`, uma série na cor
+  `--grafico`, dica no mouse e no teclado e "Ver em tabela"); antes de mexer em gráfico, siga a skill de visualização
+  (cor validada nos dois temas, sem legenda para uma série, sem número em toda barra).
 - Manual (Ajuda › Manual): capítulos em `resources/manual/NN-nome.md`, capturas e PDF em `public/ajuda`, gerados por
   `scripts/manual/gerar.sh` (dados de `cpo:demonstracao`, passos em `scripts/manual/capturas.mjs`). Tela nova ou mudada
   atualiza o capítulo e as capturas no mesmo PR. As capturas nunca confirmam ação que chama serviço de fora.

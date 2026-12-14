@@ -4,16 +4,11 @@ namespace Tests\Feature\Painel;
 
 use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\EventoAcesso;
-use App\Filament\Pages\Painel;
-use App\Filament\Widgets\GastoPorMes;
-use App\Filament\Widgets\IndicadoresDoPainel;
-use App\Filament\Widgets\ProximosVencimentos;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Models\Fornecedor;
 use App\Models\Recorrencia;
 use App\Models\User;
-use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -129,23 +124,21 @@ class AcessoAoPainelTest extends TestCase
             'dados das recorrências para aprovador' => ['aprovador', '/dados/recorrencias', 200],
             'cadastros (tela nova) para consulta' => ['consulta', '/cadastros/categorias', 200],
             'lista de cadastros para aprovador' => ['aprovador', '/dados/cadastros/fornecedores', 200],
+            'painel para aprovador' => ['aprovador', '/painel', 200],
+            'números do painel para financeiro' => ['financeiro', '/dados/painel', 200],
         ];
     }
 
-    public function test_painel_so_mostra_numeros_para_quem_ve_despesas(): void
+    public function test_painel_so_para_quem_ve_despesas(): void
     {
         $this->actingAs(User::factory()->consulta()->create());
+        $this->get('/painel')->assertOk();
+        $this->getJson('/dados/painel')->assertOk();
 
-        Livewire::test(Painel::class)
-            ->assertSeeLivewire(IndicadoresDoPainel::class)
-            ->assertSeeLivewire(ProximosVencimentos::class);
-
+        // Sem perfil: não vê despesas, então nem o painel nem os números.
         $this->actingAs(User::factory()->create());
-
-        Livewire::test(Painel::class)
-            ->assertDontSeeLivewire(IndicadoresDoPainel::class)
-            ->assertDontSeeLivewire(GastoPorMes::class)
-            ->assertDontSeeLivewire(ProximosVencimentos::class);
+        $this->get('/painel')->assertForbidden();
+        $this->getJson('/dados/painel')->assertForbidden();
     }
 
     public function test_link_da_recorrencia_na_despesa_so_para_quem_pode_editar(): void
