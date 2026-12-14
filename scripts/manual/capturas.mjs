@@ -111,7 +111,7 @@ export default [
         await pagina.waitForTimeout(400);
         await foto('painel', null, { fullPage: true });
         await ir('/antigo/despesas/lista');
-        await listaCarregada(pagina);
+        await pagina.waitForLoadState('networkidle');
         // O menu fica recolhido nos ícones: abre pela seta no canto esquerdo do topo, fotografa e recolhe de novo.
         await pagina.locator('.fi-topbar-open-collapse-sidebar-btn').click();
         await pagina.waitForTimeout(600);
