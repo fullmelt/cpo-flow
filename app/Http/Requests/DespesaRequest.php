@@ -2,14 +2,13 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Categoria;
 use App\Models\CentroCusto;
 use App\Models\Despesa;
 use App\Models\Fornecedor;
+use App\Rules\CadastroAtivo;
 use App\Support\Arquivos;
-use Closure;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 /**
  * Formulário da despesa na tela do mês. O navegador manda FormData (por causa
@@ -36,11 +35,9 @@ class DespesaRequest extends FormRequest
 
         return [
             'descricao' => ['required', 'string', 'max:255'],
-            'fornecedorId' => ['nullable', 'integer', $this->cadastroAtivo(Fornecedor::class, $despesa?->fornecedor_id)],
-            'categoriaId' => ['required', 'integer', Rule::exists('categorias', 'id')->where(
-                fn ($query) => $query->where('ativo', true)->orWhere('id', $despesa?->categoria_id),
-            )],
-            'centroCustoId' => ['nullable', 'integer', $this->cadastroAtivo(CentroCusto::class, $despesa?->centro_custo_id)],
+            'fornecedorId' => ['nullable', 'integer', new CadastroAtivo(Fornecedor::class, $despesa?->fornecedor_id)],
+            'categoriaId' => ['required', 'integer', new CadastroAtivo(Categoria::class, $despesa?->categoria_id, 'Categoria não encontrada ou desativada.')],
+            'centroCustoId' => ['nullable', 'integer', new CadastroAtivo(CentroCusto::class, $despesa?->centro_custo_id)],
             'numeroDocumento' => ['nullable', 'string', 'max:60'],
             'valor' => ['nullable', 'integer', 'min:1', 'max:'.self::VALOR_MAXIMO],
             'vencimento' => ['required', 'date_format:Y-m-d'],
@@ -58,7 +55,6 @@ class DespesaRequest extends FormRequest
         return [
             'descricao.required' => 'Informe a descrição da despesa.',
             'categoriaId.required' => 'Escolha a categoria.',
-            'categoriaId.exists' => 'Categoria não encontrada ou desativada.',
             'valor.min' => 'O valor precisa ser maior que zero.',
             'valor.max' => 'Valor alto demais.',
             'vencimento.*' => 'Informe o vencimento.',
@@ -116,22 +112,5 @@ class DespesaRequest extends FormRequest
         $despesa = $this->route('despesa');
 
         return $despesa instanceof Despesa ? $despesa : null;
-    }
-
-    /**
-     * @param  class-string<Model>  $model
-     */
-    private function cadastroAtivo(string $model, ?int $atual): Closure
-    {
-        return function (string $atributo, mixed $valor, Closure $falha) use ($model, $atual): void {
-            $existe = $model::query()
-                ->whereKey($valor)
-                ->where(fn ($query) => $query->where('ativo', true)->orWhere('id', $atual))
-                ->exists();
-
-            if (! $existe) {
-                $falha('Cadastro não encontrado ou desativado.');
-            }
-        };
     }
 }

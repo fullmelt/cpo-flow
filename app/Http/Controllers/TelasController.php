@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Cadastros\TipoDeCadastro;
 use App\Models\Despesa;
+use App\Models\Recorrencia;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -24,5 +26,23 @@ class TelasController extends Controller
         }
 
         return view('telas.despesas');
+    }
+
+    /**
+     * Fornecedores, categorias, centros de custo e contas de pagamento (uma aba por tipo).
+     */
+    public function cadastros(Request $request, string $tipo = 'fornecedores'): View
+    {
+        $tipo = TipoDeCadastro::daUrl($tipo);
+        abort_unless($request->user()->can('viewAny', $tipo->model()), 403);
+
+        return view('telas.cadastros', ['tipo' => $tipo]);
+    }
+
+    public function recorrencias(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', Recorrencia::class), 403);
+
+        return view('telas.recorrencias');
     }
 }

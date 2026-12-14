@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Despesas\Schemas;
 
 use App\Enums\SituacaoAprovacao;
-use App\Filament\Resources\Recorrencias\RecorrenciaResource;
 use App\Models\Despesa;
 use App\Support\Arquivos;
 use App\Support\Dinheiro;
@@ -57,7 +56,7 @@ class DespesaInfolist
                             ->label('Recorrência')
                             // A recorrência não tem página de visualização: o link só aparece para quem pode editá-la.
                             ->url(fn (Despesa $record): ?string => $record->recorrencia && auth()->user()?->can('update', $record->recorrencia)
-                                ? RecorrenciaResource::getUrl('edit', ['record' => $record->recorrencia_id])
+                                ? route('recorrencias', ['editar' => $record->recorrencia_id])
                                 : null)
                             ->color(fn (Despesa $record): ?string => $record->recorrencia && auth()->user()?->can('update', $record->recorrencia) ? 'primary' : null)
                             ->placeholder('Lançada avulsa'),

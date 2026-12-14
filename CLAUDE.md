@@ -34,6 +34,12 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   em centavos); cada ação confere a policy no servidor e as regras ficam no model (`OperacaoInvalida` vira 422).
   O JavaScript não é otimista: manda, espera e recarrega. Texto no HTML sempre por `CPO.ui.esc()`. O menu das telas
   novas vem de `App\Telas\Menu` (só o que o perfil abre; o que ainda é Filament leva "tela antiga").
+  O que toda tela tem em comum fica em `CPO.tela.iniciar()` (`public/js/tela.js`: aviso, confirmação, erros de campo,
+  máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
+  e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
+  `CadastroRequest`) e recorrências (`/recorrencias`, `RecorrenciaRequest`) já estão aqui; os recursos antigos deles
+  ficam fora do menu, mas continuam servindo o `CadastroRapido` das telas que ainda são Filament. Seletor de cadastro
+  em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
   O painel do Filament (login, 2FA, minha conta e as seções ainda não refeitas) fica em `/antigo`
   (`app/Providers/Filament/AppPanelProvider.php`); depois do login vai para `route('inicio')` (`DepoisDoLogin`).
   Enquanto houver tela no Filament: gere recursos com `php artisan make:filament-resource` (estrutura do Filament 5,
@@ -63,7 +69,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   regras de `ContasDoMes::grupos()`); o painel agrupa pela categoria de cima; filtro por categoria inclui as de dentro. O `saving` da
   `Categoria` recusa laço (ela dentro de uma filha dela). Categoria é o único cadastro que se exclui, sempre por
   `Categoria::excluir()` (destino para despesas e recorrências via `Despesa::reclassificar()`, que não mexe na
-  aprovação; filhas sobem um nível) e `CategoriaPolicy`; os outros cadastros só se desativam.
+  aprovação; filhas sobem um nível) e `CategoriaPolicy`; os outros cadastros só se desativam. A tela nova pergunta o
+  que vai acontecer em `GET /dados/categorias/{id}/exclusao` (`Categoria::consequenciasDaExclusao()`) e exclui no
+  `POST` do mesmo endereço; nome repetido no mesmo nível é `Categoria::nomeRepetido()`.
 - Categoria sugerida (`App\Categorias`): `SugestorDeCategoria` tenta histórico e fornecedor antes de chamar o Claude,
   que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). O Filament usa
   `App\Filament\Campos\CampoCategoria` e a tela nova `GET /dados/sugestao-de-categoria`; a sugestão nunca troca uma

@@ -89,7 +89,8 @@ class AreaLogadaTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('codigo');
         $this->postJson('/dados/cadastros/contas-de-pagamento', ['nome' => 'Itaú', 'tipo' => 'nao-existe'])
             ->assertUnprocessable()->assertJsonValidationErrors('tipo');
-        $this->postJson('/dados/cadastros/categorias', ['nome' => 'X'])->assertNotFound();
+        $this->postJson('/dados/cadastros/categorias', ['nome' => 'Marketing'])->assertCreated()->assertJsonPath('rotulo', 'Marketing');
+        $this->postJson('/dados/cadastros/bancos', ['nome' => 'X'])->assertNotFound();
 
         $this->assertDatabaseHas('fornecedores', ['nome' => 'Google Brasil']);
         $this->assertSame(1, CentroCusto::count());

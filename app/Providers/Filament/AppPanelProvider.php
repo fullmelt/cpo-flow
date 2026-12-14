@@ -2,10 +2,12 @@
 
 namespace App\Providers\Filament;
 
+use App\Cadastros\TipoDeCadastro;
 use App\Filament\Avatares\IniciaisLocais;
 use App\Filament\Pages\Auth\Login;
 use App\Http\Middleware\Autenticar;
 use App\Manual\Manual;
+use App\Models\Recorrencia;
 use App\Support\Cores;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -64,13 +66,30 @@ class AppPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            // A tela das contas do mês já é a nova (fora do Filament, em routes/web.php).
+            // Telas que já são as novas (fora do Filament, em routes/web.php).
             ->navigationItems([
                 NavigationItem::make('Contas do mês')
                     ->url(fn (): string => route('inicio'))
                     ->icon(Heroicon::OutlinedCalendarDays)
                     ->group('Financeiro')
                     ->sort(-10),
+                NavigationItem::make('Recorrências')
+                    ->url(fn (): string => route('recorrencias'))
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->group('Financeiro')
+                    ->sort(3)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Recorrencia::class)),
+                ...array_map(fn (TipoDeCadastro $tipo): NavigationItem => NavigationItem::make($tipo->titulo())
+                    ->url(fn (): string => route('cadastros', $tipo->value))
+                    ->icon(match ($tipo) {
+                        TipoDeCadastro::Fornecedores => Heroicon::OutlinedBuildingStorefront,
+                        TipoDeCadastro::Categorias => Heroicon::OutlinedTag,
+                        TipoDeCadastro::CentrosDeCusto => Heroicon::OutlinedSquares2x2,
+                        TipoDeCadastro::ContasDePagamento => Heroicon::OutlinedBuildingLibrary,
+                    })
+                    ->group('Cadastros')
+                    ->sort(array_search($tipo, TipoDeCadastro::cases(), true))
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', $tipo->model())), TipoDeCadastro::cases()),
             ])
             ->navigationGroups([
                 'Financeiro',

@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\Dados;
 
+use App\Cadastros\CadastroNaTela;
+use App\Cadastros\TipoDeCadastro;
 use App\Categorias\SugestorDeCategoria;
 use App\Enums\TipoContaPagamento;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\CadastroRequest;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
 use App\Models\ContaPagamento;
@@ -15,18 +18,11 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Opções dos seletores da tela (só cadastros ativos), o cadastro rápido do "+"
- * e a categoria sugerida pela descrição e pelo fornecedor.
+ * Opções dos seletores (só cadastros ativos), a tela de cadastros (listar, criar,
+ * editar, excluir categoria), o "+" dos formulários e a categoria sugerida.
  */
 class CadastrosController extends Controller
 {
-    /** Tipos do cadastro rápido: caminho na URL => model. */
-    private const TIPOS = [
-        'fornecedores' => Fornecedor::class,
-        'centros-de-custo' => CentroCusto::class,
-        'contas-de-pagamento' => ContaPagamento::class,
-    ];
-
     public function index(Request $request): JsonResponse
     {
         $this->authorize('viewAny', Despesa::class);
@@ -50,36 +46,69 @@ class CadastrosController extends Controller
         ]);
     }
 
-    public function store(Request $request, string $tipo): JsonResponse
+    /**
+     * Tela de cadastros: todos do tipo, ativos e inativos, com quanto cada um é usado.
+     */
+    public function lista(Request $request, string $tipo): JsonResponse
     {
-        $model = self::TIPOS[$tipo] ?? abort(404);
-        $this->authorize('create', $model);
-
-        $v = $request->validate(match ($model) {
-            Fornecedor::class => [
-                'nome' => ['required', 'string', 'max:255'],
-                'documento' => ['nullable', 'string', 'max:20'],
-            ],
-            CentroCusto::class => [
-                'nome' => ['required', 'string', 'max:255'],
-                'codigo' => ['nullable', 'string', 'max:30', Rule::unique(CentroCusto::class, 'codigo')],
-            ],
-            ContaPagamento::class => [
-                'nome' => ['required', 'string', 'max:255'],
-                'tipo' => ['required', Rule::enum(TipoContaPagamento::class)],
-            ],
-        }, [
-            'nome.required' => 'Informe o nome.',
-            'codigo.unique' => 'Já existe um centro de custo com esse código.',
-            'tipo.*' => 'Escolha o tipo.',
-        ]);
-
-        $cadastro = $model::create(array_map(fn ($valor) => is_string($valor) ? trim($valor) : $valor, $v));
+        $tipo = TipoDeCadastro::daUrl($tipo);
+        $this->authorize('viewAny', $tipo->model());
+        $usuario = $request->user();
 
         return response()->json([
-            'id' => $cadastro->getKey(),
-            'nome' => $cadastro instanceof CentroCusto ? $cadastro->rotulo() : $cadastro->nome,
-        ], 201);
+            'itens' => CadastroNaTela::lista($tipo, $usuario),
+            'tiposDeContaDePagamento' => collect(TipoContaPagamento::cases())
+                ->map(fn (TipoContaPagamento $t): array => ['id' => $t->value, 'nome' => $t->rotulo()]),
+            'pode' => [
+                'criar' => $usuario->can('create', $tipo->model()),
+                'editar' => $usuario->can('cadastros.editar'),
+            ],
+        ]);
+    }
+
+    /**
+     * Cria pelo "+" dos formulários ou pela tela de cadastros.
+     */
+    public function store(CadastroRequest $request, string $tipo): JsonResponse
+    {
+        $cadastro = $request->tipo()->model()::create($request->dados());
+
+        return response()->json(CadastroNaTela::item($request->tipo(), $cadastro->refresh(), $request->user()), 201);
+    }
+
+    public function update(CadastroRequest $request, string $tipo, int $id): JsonResponse
+    {
+        $cadastro = $request->cadastro();
+        $cadastro->update($request->dados());
+
+        return response()->json(CadastroNaTela::item($request->tipo(), $cadastro->refresh(), $request->user()));
+    }
+
+    /**
+     * Exclui uma categoria (único cadastro que se exclui), passando despesas e
+     * recorrências para o destino (Categoria::excluir()).
+     */
+    public function consequencias(Categoria $categoria): JsonResponse
+    {
+        $this->authorize('delete', $categoria);
+
+        return response()->json([
+            'texto' => $categoria->consequenciasDaExclusao(),
+            'precisaDestino' => $categoria->estaEmUso(),
+        ]);
+    }
+
+    public function excluirCategoria(Request $request, Categoria $categoria): JsonResponse
+    {
+        $this->authorize('delete', $categoria);
+
+        $v = $request->validate([
+            'destinoId' => ['nullable', 'integer', Rule::exists('categorias', 'id')],
+        ], ['destinoId.exists' => 'Categoria de destino não encontrada.']);
+
+        $categoria->excluir(isset($v['destinoId']) ? Categoria::find($v['destinoId']) : null);
+
+        return response()->json(null, 204);
     }
 
     /**

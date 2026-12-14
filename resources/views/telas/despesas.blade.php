@@ -13,12 +13,12 @@
   @include('telas.despesas.cabecalho')
   @include('telas.despesas.conteudo')
   @include('telas.despesas.modais')
-  @include('telas.menu', ['painel' => $painel])
+  @include('telas.partes.comuns', ['atual' => 'inicio'])
 </div>
 @endsection
 
 @push('scripts')
-  @foreach (['format', 'api', 'contas', 'ui', 'despesas'] as $js)
+  @foreach (['format', 'api', 'contas', 'ui', 'tela', 'despesas'] as $js)
     <script src="{{ asset("js/{$js}.js") }}?v={{ filemtime(public_path("js/{$js}.js")) }}"></script>
   @endforeach
 @endpush
