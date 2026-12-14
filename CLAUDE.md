@@ -27,9 +27,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   `App\Filament\Campos\CadastroRapido`, que põe o "+" com o formulário do próprio recurso e checa a `CadastroPolicy`.
 - Arquivos (anexos, comprovantes) são privados, no disco padrão; links por `App\Support\Arquivos::link()`.
 - Telas: o sistema está saindo do Filament para telas no estilo do Sobrou (Blade + JavaScript puro, sem npm/Vite),
-  uma seção por vez. Tela nova: rota em `routes/web.php` no grupo `AreaLogada` (sessão, usuário ativo e 2FA do
-  Filament), view em `resources/views/telas` (layout `layouts.base`, janelas `<dialog class="folha">`), CSS em
-  `public/css/cpo.css` e script em `public/js` (`window.CPO`: `fmt`, `api`, `contas`, `ui` e um controlador por tela).
+  uma seção por vez. Tela nova: rota em `routes/web.php` no grupo `AreaLogada` (sessão, usuário ativo e 2FA), view em
+  `resources/views/telas` (layout `layouts.base`, janelas `<dialog class="folha">`), CSS em `public/css/cpo.css` e script em
+  `public/js` (`window.CPO`: `fmt`, `api`, `contas`, `ui` e um controlador por tela).
   Os dados vão e vêm em JSON por `/dados/*` (controllers em `App\Http\Controllers\Dados`, nomes em camelCase, dinheiro
   em centavos); cada ação confere a policy no servidor e as regras ficam no model (`OperacaoInvalida` vira 422).
   O JavaScript não é otimista: manda, espera e recarrega. Texto no HTML sempre por `CPO.ui.esc()`. O menu das telas
@@ -40,8 +40,12 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   `CadastroRequest`) e recorrências (`/recorrencias`, `RecorrenciaRequest`) já estão aqui; os recursos antigos deles
   ficam fora do menu, mas continuam servindo o `CadastroRapido` das telas que ainda são Filament. Seletor de cadastro
   em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
-  O painel do Filament (login, 2FA, minha conta e as seções ainda não refeitas) fica em `/antigo`
-  (`app/Providers/Filament/AppPanelProvider.php`); depois do login vai para `route('inicio')` (`DepoisDoLogin`).
+  Login (`/entrar`, depois `/entrar/codigo`), esqueci a senha, configuração do 2FA (`/configurar-2fa`) e Minha conta
+  (`/minha-conta`) são telas novas em `App\Http\Controllers\Acesso`; o 2FA passa por `App\Acesso\DoisFatores` (usa o
+  `AppAuthentication` do Filament, mesmas colunas no `users`) e é exigido pelo `ExigirDoisFatores`. Rota que tem de
+  abrir antes do 2FA vai no grupo `AreaLogada::SEM_DOIS_FATORES`. O painel do Filament (seções ainda não refeitas) fica
+  em `/antigo` (`app/Providers/Filament/AppPanelProvider.php`), sem login, perfil ou 2FA próprios: usa a mesma sessão,
+  o "Sair" dele volta a `/entrar` (`DepoisDoLogout`) e os endereços antigos de login e perfil redirecionam.
   Enquanto houver tela no Filament: gere recursos com `php artisan make:filament-resource` (estrutura do Filament 5,
   `Schemas/`, `Tables/`, `Pages/`) e ajuste `$slug` em português, `$modelLabel`/`$pluralModelLabel` em minúsculas e o
   trait `App\Filament\Concerns\RotulosEmPortugues`.
@@ -109,6 +113,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 
 - Usuários de teste vêm com 2FA configurado (`User::factory()`); use `->semDoisFatores()` para o fluxo de configuração
   e `->administrador()`, `->financeiro()`, `->consulta()` para o perfil.
+- Login, 2FA e Minha conta: `tests/Feature/Acesso` (código do aplicativo nos testes:
+  `app(Google2FA::class)->getCurrentOtp('JBSWY3DPEHPK3PXP')`).
 - Telas novas: teste as rotas `/dados/*` com `getJson`/`postJson` (ou `post` com `UploadedFile` e `Accept: application/json`).
 - Telas do Filament: teste com `Livewire::test(Pagina::class)` (`fillForm`, `call`, `callAction`, `assertHasFormErrors`).
 - Toda regra de permissão nova ganha um caso em `tests/Feature/Painel/AcessoAoPainelTest.php`.

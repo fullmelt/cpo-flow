@@ -24,7 +24,7 @@ configurou faz isso no próximo acesso) e o **Último acesso**.
 ![Formulário de usuário](/ajuda/usuario-form.jpg)
 
 Passe a senha inicial à pessoa por um canal seguro (pessoalmente, ou por um cofre de senhas), nunca no mesmo e-mail do
-login. No primeiro acesso ela configura o 2FA (veja o capítulo Primeiro acesso) e pode trocar a senha no **Perfil**.
+login. No primeiro acesso ela configura o 2FA (veja o capítulo Primeiro acesso) e pode trocar a senha em **Minha conta**.
 
 ## Mudar o perfil ou a senha
 

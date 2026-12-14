@@ -62,44 +62,43 @@ export default [
     // 02 Primeiro acesso
     ['Login', async ({ pagina, ir, foto, sair, pronto }) => {
         await sair();
-        await ir('/antigo/login');
-        await foto('login', '.fi-simple-main');
+        await ir('/entrar');
+        await foto('login', '.auth-cartao');
         // Uma senha errada, para a trilha de acessos ter uma falha de login.
-        await pagina.fill('input[type=email]', BRUNO);
-        await pagina.fill('input[type=password]', 'senha-errada-123');
-        await pagina.locator('input[type=password]').press('Enter');
+        await pagina.fill('#email', BRUNO);
+        await pagina.fill('#password', 'senha-errada-123');
+        await pagina.locator('#password').press('Enter');
         await pronto();
     }],
-    ['2FA: configuração', async ({ pagina, entrar, foto, modal, botao, codigo }) => {
+    ['2FA: configuração', async ({ pagina, entrar, foto, pronto, codigo }) => {
         await entrar('diego@unicpo.test', false);
-        await pagina.waitForURL(/set-up/);
-        await foto('2fa-configurar');
-        await botao('Configurar');
-        await pagina.locator('.fi-modal-window').last().waitFor({ state: 'visible' });
-        await pagina.waitForTimeout(500);
-        await foto('2fa-app', '.fi-modal-window >> visible=true');
+        await pagina.waitForURL(/configurar-2fa/);
+        await pagina.locator('.qr-2fa').waitFor({ state: 'visible' });
+        await foto('2fa-configurar', '.auth-cartao');
 
-        // Segunda etapa: os códigos de recuperação. O segredo deste usuário aparece na própria janela.
-        const segredo = (await pagina.locator('.fi-modal-window').last().innerText()).match(/\b[A-Z2-7]{16,}\b/)[0];
-        await pagina.locator('.fi-modal-window input[type=password]').last().fill('Demonstracao2026!');
-        await pagina.locator('.fi-modal-window input:not([type=hidden]):not([type=password])').first().click();
-        await pagina.keyboard.type(codigo(segredo));
-        await botao('Próximo');
-        await modal('2fa-recuperacao');
-    }],
-    ['2FA: código', async ({ pagina, ir, foto, sair, pronto, codigo }) => {
-        await sair();
-        await ir('/antigo/login');
-        await pagina.fill('input[type=email]', BRUNO);
-        await pagina.fill('input[type=password]', 'Demonstracao2026!');
-        await pagina.locator('input[type=password]').press('Enter');
+        // Os códigos de recuperação. O segredo deste usuário aparece na própria página.
+        const segredo = (await pagina.locator('.segredo-2fa').innerText()).replace(/\s+/g, '');
+        await pagina.fill('#codigo', codigo(segredo));
+        await pagina.fill('#password', 'Demonstracao2026!');
+        await pagina.locator('#password').press('Enter');
+        await pagina.waitForURL(/codigos-de-recuperacao/);
         await pronto();
-        await foto('2fa-codigo', '.fi-simple-main');
+        await foto('2fa-codigos', '.auth-cartao');
     }],
-    ['Perfil', async ({ como, ir, foto }) => {
+    ['2FA: código', async ({ pagina, ir, foto, sair, pronto }) => {
+        await sair();
+        await ir('/entrar');
+        await pagina.fill('#email', BRUNO);
+        await pagina.fill('#password', 'Demonstracao2026!');
+        await pagina.locator('#password').press('Enter');
+        await pagina.waitForURL(/entrar\/codigo/);
+        await pronto();
+        await foto('2fa-codigo', '.auth-cartao');
+    }],
+    ['Minha conta', async ({ como, ir, foto }) => {
         await como(ANA);
-        await ir('/antigo/profile');
-        await foto('perfil', null, { fullPage: true });
+        await ir('/minha-conta');
+        await foto('minha-conta', null, { fullPage: true });
     }],
 
     // 03 Painel

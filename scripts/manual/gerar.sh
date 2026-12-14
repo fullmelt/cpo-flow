@@ -36,7 +36,7 @@ SERVIDOR=$!
 trap 'kill $SERVIDOR 2>/dev/null || true' EXIT
 
 for _ in $(seq 1 30); do
-  curl -s -o /dev/null "http://127.0.0.1:${PORTA}/antigo/login" && break
+  curl -s -o /dev/null "http://127.0.0.1:${PORTA}/entrar" && break
   sleep 1
 done
 

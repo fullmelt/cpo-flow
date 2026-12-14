@@ -79,10 +79,10 @@ let ultimaJanela = null;
 
 async function entrar(email, comCodigo = true) {
     await sair();
-    await ir('/antigo/login');
-    await pagina.fill('input[type=email]', email);
-    await pagina.fill('input[type=password]', SENHA);
-    await pagina.locator('input[type=password]').press('Enter');
+    await ir('/entrar');
+    await pagina.fill('#email', email);
+    await pagina.fill('#password', SENHA);
+    await pagina.locator('#password').press('Enter');
     await pronto();
     if (!comCodigo) return;
     // Todos os usuários de demonstração têm o mesmo segredo e um código só vale uma vez: cada login usa uma
@@ -91,10 +91,10 @@ async function entrar(email, comCodigo = true) {
         await pagina.waitForTimeout(30000 - (Date.now() % 30000) + 500);
     }
     ultimaJanela = Math.floor(Date.now() / 30000);
-    const campo = pagina.locator('input[autocomplete="one-time-code"], input[inputmode="numeric"]').first();
+    const campo = pagina.locator('#codigo');
     await campo.fill(codigo(SEGREDO));
     await campo.press('Enter');
-    await pagina.waitForURL((url) => !url.pathname.includes('login'), { timeout: 20000 });
+    await pagina.waitForURL((url) => !url.pathname.startsWith('/entrar'), { timeout: 20000 });
     await pronto();
     usuarioAtual = email;
 }

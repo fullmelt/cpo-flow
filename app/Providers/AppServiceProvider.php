@@ -6,7 +6,7 @@ use App\Categorias\ClassificadorClaude;
 use App\Categorias\ClassificadorDeCategorias;
 use App\Faturas\LeitorClaude;
 use App\Faturas\LeitorDeFaturas;
-use App\Http\Responses\DepoisDoLogin;
+use App\Http\Responses\DepoisDoLogout;
 use App\Models\AuditoriaAcesso;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
@@ -15,7 +15,7 @@ use App\Models\Fornecedor;
 use App\Policies\AuditoriaPolicy;
 use App\Policies\CadastroPolicy;
 use App\Policies\CategoriaPolicy;
-use Filament\Auth\Http\Responses\Contracts\LoginResponse;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
 use Filament\Forms\Components\DatePicker;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(LeitorDeFaturas::class, LeitorClaude::class);
         $this->app->bind(ClassificadorDeCategorias::class, ClassificadorClaude::class);
-        $this->app->bind(LoginResponse::class, DepoisDoLogin::class);
+        $this->app->bind(LogoutResponse::class, DepoisDoLogout::class);
     }
 
     public function boot(): void

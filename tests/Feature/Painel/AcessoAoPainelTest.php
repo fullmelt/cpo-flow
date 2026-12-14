@@ -4,7 +4,6 @@ namespace Tests\Feature\Painel;
 
 use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\EventoAcesso;
-use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Painel;
 use App\Filament\Widgets\GastoPorMes;
 use App\Filament\Widgets\IndicadoresDoPainel;
@@ -31,19 +30,21 @@ class AcessoAoPainelTest extends TestCase
     {
         $this->actingAs(User::factory()->consulta()->semDoisFatores()->create())
             ->get('/')
-            ->assertRedirect('/antigo/multi-factor-authentication/set-up');
+            ->assertRedirect('/configurar-2fa');
+
+        // As telas antigas também exigem o 2FA.
+        $this->get('/antigo/despesas')->assertRedirect('/configurar-2fa');
     }
 
     public function test_senha_certa_ainda_pede_o_codigo_do_2fa(): void
     {
         User::factory()->create(['email' => 'pessoa@unicpo.test']);
 
-        Livewire::test(Login::class)
-            ->fillForm(['email' => 'pessoa@unicpo.test', 'password' => 'SenhaForte12345'])
-            ->call('authenticate')
-            ->assertNoRedirect();
+        $this->post('/entrar', ['email' => 'pessoa@unicpo.test', 'password' => 'SenhaForte12345'])
+            ->assertRedirect('/entrar/codigo');
 
         $this->assertGuest();
+        $this->get('/')->assertRedirect('/entrar');
     }
 
     public function test_usuario_desativado_perde_a_sessao_na_hora(): void
@@ -54,7 +55,7 @@ class AcessoAoPainelTest extends TestCase
 
         $usuario->update(['ativo' => false]);
 
-        $this->get('/')->assertRedirect('/antigo/login');
+        $this->get('/')->assertRedirect('/entrar');
         $this->assertGuest();
         $this->assertDatabaseHas('auditoria_acessos', [
             'user_id' => $usuario->id,
@@ -66,12 +67,11 @@ class AcessoAoPainelTest extends TestCase
     {
         User::factory()->inativo()->create(['email' => 'saiu@unicpo.test']);
 
-        Livewire::test(Login::class)
-            ->fillForm(['email' => 'saiu@unicpo.test', 'password' => 'SenhaForte12345'])
-            ->call('authenticate')
-            ->assertHasFormErrors(['email']);
+        $this->post('/entrar', ['email' => 'saiu@unicpo.test', 'password' => 'SenhaForte12345'])
+            ->assertSessionHasErrors(['email' => __('auth.failed')]);
 
         $this->assertGuest();
+        $this->assertNull(session('login.pendente'));
     }
 
     /**
@@ -80,6 +80,8 @@ class AcessoAoPainelTest extends TestCase
     public static function rotasRestritas(): array
     {
         return [
+            'minha conta para consulta' => ['consulta', '/minha-conta', 200],
+            'minha conta para aprovador' => ['aprovador', '/minha-conta', 200],
             'usuários para consulta' => ['consulta', '/antigo/usuarios', 403],
             'usuários para financeiro' => ['financeiro', '/antigo/usuarios', 403],
             'usuários para administrador' => ['administrador', '/antigo/usuarios', 200],

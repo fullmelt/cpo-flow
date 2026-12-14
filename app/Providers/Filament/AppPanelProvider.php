@@ -4,12 +4,12 @@ namespace App\Providers\Filament;
 
 use App\Cadastros\TipoDeCadastro;
 use App\Filament\Avatares\IniciaisLocais;
-use App\Filament\Pages\Auth\Login;
 use App\Http\Middleware\Autenticar;
+use App\Http\Middleware\ExigirDoisFatores;
 use App\Manual\Manual;
 use App\Models\Recorrencia;
 use App\Support\Cores;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -36,15 +36,14 @@ class AppPanelProvider extends PanelProvider
             ->id('app')
             ->path('antigo')
             ->brandName('CPO Flow')
-            ->login(Login::class)
-            ->passwordReset()
-            ->profile(isSimple: false)
-            // 2FA por aplicativo autenticador, obrigatório para todos. Quem ainda
-            // não configurou é levado à tela de configuração logo após a senha.
-            ->multiFactorAuthentication(
-                AppAuthentication::make()->recoverable(),
-                isRequired: true,
-            )
+            // Login, 2FA, esqueci a senha e Minha conta são telas novas (routes/web.php,
+            // App\Http\Controllers\Acesso); o painel só divide a sessão com elas.
+            ->userMenuItems([
+                Action::make('conta')
+                    ->label('Minha conta')
+                    ->icon(Heroicon::OutlinedUserCircle)
+                    ->url(fn (): string => route('conta')),
+            ])
             ->colors([
                 'primary' => Cores::azul(),
                 'gray' => Cores::cinza(),
@@ -115,6 +114,8 @@ class AppPanelProvider extends PanelProvider
             ->authMiddleware([
                 // Authenticate do Filament + encerramento da sessão de quem foi desativado.
                 Autenticar::class,
+                // 2FA obrigatório: sem ele, só a tela de configurar (/configurar-2fa).
+                ExigirDoisFatores::class,
             ]);
     }
 }

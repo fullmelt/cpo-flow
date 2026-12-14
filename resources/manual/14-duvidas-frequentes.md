@@ -52,13 +52,13 @@ O gasto do painel é pela **competência** (o mês do consumo), sem as despesas 
 
 ### Troquei de celular.
 
-Antes de trocar, entre no **Perfil**, clique em **Desativar** no 2FA e configure de novo no celular novo. Se já perdeu o
-celular antigo, entre com um **código de recuperação** e faça o mesmo. Sem os códigos, peça a um administrador para
+Antes de trocar, entre em **Minha conta**, clique em **Trocar aplicativo** e configure o celular novo. Se já perdeu o
+celular antigo, entre com um **código de recuperação** e use outro código dele em **Trocar aplicativo**. Sem os códigos, peça a um administrador para
 redefinir o 2FA.
 
 ### Esqueci a senha.
 
-Use **Esqueceu sua senha?** na tela de login. O link chega no seu e-mail. Se o e-mail não chegar, peça a um
+Use **Esqueci a senha** na tela de login. O link chega no seu e-mail. Se o e-mail não chegar, peça a um
 administrador para definir uma senha nova para você em Administração › Usuários.
 
 ### O sistema me tirou da sessão.

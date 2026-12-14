@@ -30,6 +30,7 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('SenhaForte12345'),
             'ativo' => true,
             'app_authentication_secret' => 'JBSWY3DPEHPK3PXP',
+            'app_authentication_recovery_codes' => null,
             'remember_token' => Str::random(10),
         ];
     }

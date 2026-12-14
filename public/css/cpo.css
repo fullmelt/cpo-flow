@@ -818,3 +818,29 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .item-categoria:not(.sub) .item-nome > span:first-child { text-transform: uppercase; letter-spacing: .03em; font-family: var(--f-titulo); font-weight: 600; }
 /* etiqueta com nome próprio ou frase (integração, "Variável (digitado)"): sem caixa alta */
 .selo-texto { text-transform: none; letter-spacing: 0; font-size: var(--t-xs); }
+
+/* ==========================================================================
+   Acesso: login, código do 2FA, configuração do aplicativo e Minha conta
+   ========================================================================== */
+
+.auth-cartao-largo { max-width: 520px; }
+.auth-form input[type="text"], .form-linha input[type="password"] {
+  width: 100%; min-height: var(--toque); padding: 10px 12px;
+  border: 1px solid var(--linha); border-radius: var(--raio-p); background: var(--fundo); font-size: 1rem;
+}
+.codigo-2fa { font-family: var(--f-numero); font-size: 1.35rem !important; letter-spacing: .3em; text-align: center; }
+.passos-2fa { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 12px; font-size: var(--t-s); }
+.passos-2fa li::marker { font-weight: 700; color: var(--acento); }
+.qr-2fa { display: block; margin: 10px auto 6px; width: 192px; height: 192px; padding: 8px; background: #fff; border-radius: var(--raio-p); border: 1px solid var(--linha); }
+.segredo-2fa, .codigos-recuperacao code { font-family: var(--f-numero); font-size: var(--t-s); overflow-wrap: anywhere; color: var(--tinta); }
+.codigos-recuperacao {
+  list-style: none; margin: 0; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px;
+  background: var(--superficie-2); border-radius: var(--raio-p);
+}
+.btn-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--acento); cursor: pointer; text-decoration: underline; }
+.pagina-conta .cartao h3 { font-size: var(--t-m, 1rem); font-weight: 600; margin-top: 8px; }
+.pagina-conta .cartao-sub .selo { margin-right: 4px; vertical-align: middle; }
+.pagina-conta .auth-form > div:last-child { display: flex; }
+.pagina-conta .form-linha .campo .dica, .pagina-conta .form-linha .erro { position: static; }
+.pagina-conta .form-linha { align-items: flex-start; }
+.pagina-conta .form-linha > .btn { margin-top: calc(var(--t-s) * 1.5 + 6px); }
