@@ -37,8 +37,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   O que toda tela tem em comum fica em `CPO.tela.iniciar()` (`public/js/tela.js`: aviso, confirmação, erros de campo,
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
-  `CadastroRequest`) e recorrências (`/recorrencias`, `RecorrenciaRequest`) já estão aqui; os recursos antigos deles
-  ficam fora do menu, mas continuam servindo o `CadastroRapido` das telas que ainda são Filament. Seletor de cadastro
+  `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`) e integrações (`/integracoes`) já estão
+  aqui; os recursos antigos de cadastros e recorrências ficam fora do menu, mas continuam servindo o `CadastroRapido`
+  das telas que ainda são Filament. Seletor de cadastro
   em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
   Login (`/entrar`, depois `/entrar/codigo`), esqueci a senha, configuração do 2FA (`/configurar-2fa`) e Minha conta
   (`/minha-conta`) são telas novas em `App\Http\Controllers\Acesso`; o 2FA passa por `App\Acesso\DoisFatores` (usa o
@@ -57,9 +58,11 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   pelo `openspout/openspout` (não use PhpSpreadsheet). Coluna nova entra no enum `Campo` (rótulo, ajuda e apelidos).
 - Pacotes: `spatie/laravel-activitylog` está na v4 porque a v5 exige PHP 8.4. A API da v4 é `LogsActivity` +
   `getActivitylogOptions()`; não use nomes da v5.
-- Integrações: tudo o que aparece na tela de integrações é um `App\Integracoes\Integravel` registrado em
-  `Conectores::LISTA` (credenciais, configuração, teste de conexão). Quem fornece valor de despesa implementa também
-  `Conector`, que só apura o valor na moeda de origem; conversão (`Cambio\BancoCentral`) e gravação ficam no
+- Integrações: tudo o que aparece na tela de integrações (`/integracoes`, `Dados\IntegracaoController`) é um
+  `App\Integracoes\Integravel` registrado em `Conectores::LISTA` (credenciais, configuração, teste de conexão). Os
+  campos são `App\Integracoes\CampoDeIntegracao` (tipo, ajuda, opções e regras de validação), sem Filament: a tela
+  monta o formulário com eles e o servidor valida com `regras()`. Credencial nunca volta para a tela (só "salva" ou
+  não). Quem fornece valor de despesa implementa também `Conector`, que só apura o valor na moeda de origem; conversão (`Cambio\BancoCentral`) e gravação ficam no
   `ImportadorDeValor`. Chamadas HTTP pelo `Http` do Laravel, para os testes usarem `Http::fake()`; nunca faça chamada
   real em teste (`Http::preventStrayRequests()` está ligado).
   Credenciais vão em `integracoes.credenciais` (criptografadas) e nunca em log, auditoria ou mensagem de erro.

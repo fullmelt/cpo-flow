@@ -7,11 +7,13 @@ use App\Http\Controllers\Acesso\EntrarController;
 use App\Http\Controllers\Acesso\SenhaController;
 use App\Http\Controllers\Dados\CadastrosController;
 use App\Http\Controllers\Dados\DespesaController;
+use App\Http\Controllers\Dados\IntegracaoController;
 use App\Http\Controllers\Dados\MesController;
 use App\Http\Controllers\Dados\MoverController;
 use App\Http\Controllers\Dados\RecorrenciaController;
 use App\Http\Controllers\TelasController;
 use App\Http\Middleware\AreaLogada;
+use App\Integracoes\Conectores;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 // As telas que ainda não mudaram são do painel do Filament, em /antigo
 // (app/Providers/Filament/AppPanelProvider.php), que usa este mesmo login.
 $tiposDeCadastro = array_column(TipoDeCadastro::cases(), 'value');
+$integracoes = array_keys(Conectores::LISTA);
 
 // Acesso: login com 2FA, esqueci a senha (App\Http\Controllers\Acesso).
 Route::middleware('guest')->group(function () {
@@ -45,15 +48,19 @@ Route::redirect('antigo/login', '/entrar');
 Route::redirect('antigo/profile', '/minha-conta');
 Route::redirect('antigo/multi-factor-authentication/set-up', '/configurar-2fa');
 Route::redirect('antigo/password-reset/request', '/esqueci-a-senha');
+// Seções que saíram do Filament.
+Route::redirect('antigo/integracoes', '/integracoes');
+Route::get('antigo/integracoes/{qualquer}', fn () => redirect('/integracoes'))->where('qualquer', '.*');
 Route::get('antigo/password-reset/reset', fn (Request $request) => redirect()->route('password.reset', [
     'token' => (string) $request->query('token'),
     'email' => (string) $request->query('email'),
 ]));
 
-Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro) {
+Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $integracoes) {
     Route::get('/', [TelasController::class, 'despesas'])->name('inicio');
     Route::get('cadastros/{tipo?}', [TelasController::class, 'cadastros'])->whereIn('tipo', $tiposDeCadastro)->name('cadastros');
     Route::get('recorrencias', [TelasController::class, 'recorrencias'])->name('recorrencias');
+    Route::get('integracoes', [TelasController::class, 'integracoes'])->name('integracoes');
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
@@ -63,7 +70,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro) {
     Route::get('codigos-de-recuperacao', [DoisFatoresController::class, 'codigos'])->name('dois-fatores.codigos');
 
     // API JSON da tela (sessão + CSRF, sem token separado)
-    Route::prefix('dados')->name('dados.')->group(function () use ($tiposDeCadastro) {
+    Route::prefix('dados')->name('dados.')->group(function () use ($tiposDeCadastro, $integracoes) {
         Route::get('mes/{mes}', [MesController::class, 'show'])
             ->where('mes', '\d{4}-(0[1-9]|1[0-2])')->name('mes');
 
@@ -91,5 +98,9 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro) {
         Route::get('recorrencias', [RecorrenciaController::class, 'index'])->name('recorrencias');
         Route::post('recorrencias', [RecorrenciaController::class, 'store'])->name('recorrencias.store');
         Route::post('recorrencias/{recorrencia}', [RecorrenciaController::class, 'update'])->name('recorrencias.update');
+
+        Route::get('integracoes', [IntegracaoController::class, 'index'])->name('integracoes');
+        Route::post('integracoes/{chave}', [IntegracaoController::class, 'update'])->whereIn('chave', $integracoes)->name('integracoes.update');
+        Route::post('integracoes/{chave}/teste', [IntegracaoController::class, 'testar'])->whereIn('chave', $integracoes)->name('integracoes.testar');
     });
 });

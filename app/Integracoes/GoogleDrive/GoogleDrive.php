@@ -2,12 +2,11 @@
 
 namespace App\Integracoes\GoogleDrive;
 
+use App\Integracoes\CampoDeIntegracao;
 use App\Integracoes\FalhaNaIntegracao;
 use App\Integracoes\Integravel;
 use App\Models\Integracao;
 use Closure;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -62,34 +61,34 @@ final class GoogleDrive implements Integravel
     public function camposDeCredenciais(): array
     {
         return [
-            Textarea::make('conta_de_servico')
-                ->label('Chave da conta de serviço (JSON)')
-                ->helperText('Google Cloud › IAM › Contas de serviço › Chaves › Adicionar chave › JSON. Cole aqui o conteúdo inteiro do arquivo baixado.')
-                ->rows(4)
-                ->columnSpanFull()
-                ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
-                    if (filled($value) && self::lerContaDeServico((string) $value) === null) {
-                        $fail('Este não é o arquivo JSON de uma conta de serviço do Google (faltam "client_email" e "private_key").');
+            new CampoDeIntegracao(
+                nome: 'conta_de_servico',
+                rotulo: 'Chave da conta de serviço (JSON)',
+                tipo: CampoDeIntegracao::TEXTO_LONGO,
+                ajuda: 'Google Cloud › IAM › Contas de serviço › Chaves › Adicionar chave › JSON. Cole aqui o conteúdo inteiro do arquivo baixado.',
+                regras: [function (string $atributo, mixed $valor, Closure $falha): void {
+                    if (filled($valor) && self::lerContaDeServico((string) $valor) === null) {
+                        $falha('Este não é o arquivo JSON de uma conta de serviço do Google (faltam "client_email" e "private_key").');
                     }
-                }),
+                }],
+            ),
         ];
     }
 
-    public function camposDeConfiguracao(): array
+    public function camposDeConfiguracao(Integracao $integracao): array
     {
-        return [
-            TextInput::make('pasta')
-                ->label('Pasta das faturas')
-                ->placeholder('https://drive.google.com/drive/folders/...')
-                ->helperText(function (?Integracao $record): string {
-                    $email = $record ? self::lerContaDeServico($record->credencial('conta_de_servico'))['client_email'] ?? null : null;
+        $email = self::lerContaDeServico($integracao->credencial('conta_de_servico'))['client_email'] ?? null;
 
-                    return $email
-                        ? "Link ou ID da pasta. Compartilhe a pasta, como leitor, com {$email}."
-                        : 'Link ou ID da pasta. Depois de salvar a chave, aparece aqui o e-mail com quem a pasta deve ser compartilhada.';
-                })
-                ->maxLength(255)
-                ->columnSpanFull(),
+        return [
+            new CampoDeIntegracao(
+                nome: 'pasta',
+                rotulo: 'Pasta das faturas',
+                exemplo: 'https://drive.google.com/drive/folders/...',
+                ajuda: $email
+                    ? "Link ou ID da pasta. Compartilhe a pasta, como leitor, com {$email}."
+                    : 'Link ou ID da pasta. Depois de salvar a chave, aparece aqui o e-mail com quem a pasta deve ser compartilhada.',
+                regras: ['max:255'],
+            ),
         ];
     }
 

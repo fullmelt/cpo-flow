@@ -6,8 +6,6 @@ use App\Enums\SituacaoFatura;
 use App\Faturas\LeitorDeFaturas;
 use App\Filament\Resources\Faturas\Pages\ListFaturas;
 use App\Filament\Resources\Faturas\Pages\ViewFatura;
-use App\Filament\Resources\Integracoes\Pages\EditIntegracao;
-use App\Filament\Resources\Integracoes\Pages\ListIntegracoes;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
@@ -197,36 +195,33 @@ class TelasDeFaturaTest extends TestCase
     {
         $this->actingAs(User::factory()->administrador()->create());
 
-        Livewire::test(ListIntegracoes::class)->assertOk();
+        $this->getJson('/dados/integracoes')->assertOk();
         $this->assertSame(['claude', 'cloudtalk', 'google_drive'], Integracao::orderBy('chave')->pluck('chave')->all());
 
+        $this->postJson('/dados/integracoes/google_drive', [
+            'ativa' => false,
+            'credenciais' => ['conta_de_servico' => '{"qualquer": "coisa"}'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['credenciais.conta_de_servico']);
+
+        $chave = json_encode(['client_email' => 'robo@projeto.iam.gserviceaccount.com', 'private_key' => 'chave-secreta']);
+        $resposta = $this->postJson('/dados/integracoes/google_drive', [
+            'ativa' => true,
+            'credenciais' => ['conta_de_servico' => $chave],
+            'configuracao' => ['pasta' => 'https://drive.google.com/drive/folders/PASTA123'],
+        ])->assertOk();
+
+        // Depois de salvar, a tela mostra com quem compartilhar a pasta, mas nunca a chave.
+        $this->assertStringContainsString('robo@projeto.iam.gserviceaccount.com', (string) $resposta->json('configuracao.0.ajuda'));
+        $this->assertStringNotContainsString('chave-secreta', $resposta->getContent());
+
         $drive = Integracao::para('google_drive');
-
-        Livewire::test(EditIntegracao::class, ['record' => $drive->getRouteKey()])
-            ->fillForm(['credenciais_novas' => ['conta_de_servico' => '{"qualquer": "coisa"}']])
-            ->call('save')
-            ->assertHasFormErrors(['credenciais_novas.conta_de_servico']);
-
-        Livewire::test(EditIntegracao::class, ['record' => $drive->getRouteKey()])
-            ->fillForm([
-                'ativa' => true,
-                'credenciais_novas' => ['conta_de_servico' => json_encode(['client_email' => 'robo@projeto.iam.gserviceaccount.com', 'private_key' => 'chave'])],
-                'configuracao' => ['pasta' => 'https://drive.google.com/drive/folders/PASTA123'],
-            ])
-            ->call('save')
-            ->assertHasNoFormErrors()
-            ->assertSet('data.credenciais_novas.conta_de_servico', null)
-            // Depois de salvar, a tela mostra com quem compartilhar a pasta, mas nunca a chave.
-            ->assertSee('robo@projeto.iam.gserviceaccount.com');
-
-        $this->assertTrue($drive->refresh()->ativa);
+        $this->assertTrue($drive->ativa);
         $this->assertSame('https://drive.google.com/drive/folders/PASTA123', $drive->config('pasta'));
 
-        // Integração sem configuração (Claude) abre e salva só com a chave.
-        Livewire::test(EditIntegracao::class, ['record' => Integracao::para('claude')->getRouteKey()])
-            ->fillForm(['ativa' => true, 'credenciais_novas' => ['api_key' => 'sk-ant-teste']])
-            ->call('save')
-            ->assertHasNoFormErrors();
+        // Integração sem configuração (Claude) salva só com a chave.
+        $this->postJson('/dados/integracoes/claude', ['ativa' => true, 'credenciais' => ['api_key' => 'sk-ant-teste']])
+            ->assertOk()
+            ->assertJsonPath('configuracao', []);
 
         $this->assertSame('sk-ant-teste', Integracao::para('claude')->credencial('api_key'));
     }

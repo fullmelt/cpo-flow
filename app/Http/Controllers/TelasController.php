@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Cadastros\TipoDeCadastro;
 use App\Models\Despesa;
+use App\Models\Integracao;
 use App\Models\Recorrencia;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
@@ -44,5 +45,15 @@ class TelasController extends Controller
         abort_unless($request->user()->can('viewAny', Recorrencia::class), 403);
 
         return view('telas.recorrencias');
+    }
+
+    /**
+     * Integrações (CloudTalk, Google Drive, Claude): só administradores.
+     */
+    public function integracoes(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', Integracao::class), 403);
+
+        return view('telas.integracoes');
     }
 }
