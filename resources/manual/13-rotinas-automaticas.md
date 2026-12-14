@@ -5,7 +5,7 @@ Algumas tarefas rodam automaticamente, sem ninguém clicar. Todos os horários s
 | Quando | O que acontece | Onde ver o resultado |
 | --- | --- | --- |
 | Todo dia, 5h30 | Cria as despesas das **recorrências ativas** até o mês seguinte ao atual. Nunca duplica. | Financeiro › Despesas |
-| Todo dia, 6h | Busca o valor das despesas de **integração** (CloudTalk) cujo mês já terminou. O que falhar é tentado de novo no dia seguinte. | Aba **Importações** da despesa |
+| Todo dia, 6h | Busca o valor das despesas de **integração** (CloudTalk) cujo mês já terminou. O que falhar é tentado de novo no dia seguinte. | Ícone de integração da despesa, nas contas do mês |
 | De hora em hora | Confere a **pasta do Drive**, lê os PDFs novos e lança ou manda para conferência. | Financeiro › Faturas recebidas |
 
 ## O que você precisa fazer

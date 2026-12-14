@@ -24,7 +24,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas B2 | Login, 2FA, esqueci a senha e minha conta no visual novo | Feita |
 | Telas novas C1 | Integrações no visual novo | Feita |
 | Telas novas C2 | Faturas recebidas no visual novo | Feita |
-| Telas novas C3–D | Importação, painel, usuários, auditoria e manual no visual novo; tirar o Filament | A fazer |
+| Telas novas C3 | Importação de planilha e "Importar valor" (nas contas do mês) no visual novo | Feita |
+| Telas novas D | Painel, usuários, perfis, auditoria e manual no visual novo; tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
@@ -90,7 +91,7 @@ e repete os testes num MySQL igual ao do Railway.
 
 ### Importação de planilha
 
-**Despesas › Importar planilha** (permissão `despesas.importar`, do Financeiro). Lê CSV (`;` ou `,`, UTF-8 ou
+**Importar planilha** no menu (`/importar-planilha`, permissão `despesas.importar`, do Financeiro). Lê CSV (`;` ou `,`, UTF-8 ou
 Windows-1252), `.xlsx` e `.ods`, até 5 MB e 2.000 linhas, só a primeira aba. Três etapas: arquivo, qual coluna é qual
 (`App\Planilhas\Campo` reconhece os cabeçalhos comuns) e prévia; nada é gravado antes de **Importar**.
 
