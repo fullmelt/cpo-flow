@@ -947,8 +947,8 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .ind-valor { font-family: var(--f-numero); font-size: var(--t-l); font-weight: 600; }
 .ind-texto { font-size: var(--t-xs); color: var(--suave); display: flex; gap: 4px; align-items: flex-start; }
 .ind-texto svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: 1px; }
-.indicador.alerta .ind-valor, .indicador.alerta .ind-texto { color: var(--neg); }
-.indicador.alerta { border-color: color-mix(in srgb, var(--neg) 40%, var(--linha)); }
+.indicador.ind-alerta .ind-valor, .indicador.ind-alerta .ind-texto { color: var(--neg); }
+.indicador.ind-alerta { border-color: color-mix(in srgb, var(--neg) 40%, var(--linha)); }
 .grade-graficos { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 900px) { .grade-graficos { grid-template-columns: 1fr 1fr; } }
 .grafico { min-width: 0; }
@@ -964,14 +964,14 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .grafico .alvo { fill: transparent; cursor: default; }
 .grafico .alvo:focus { outline: none; }
 .grafico .alvo:focus-visible { stroke: var(--acento); stroke-width: 2; }
-.barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.barra { display: grid; grid-template-columns: minmax(90px, 36%) 1fr; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 6px; font-size: var(--t-s); }
-.barra:hover, .barra:focus-visible { background: var(--superficie-2); outline: none; }
-.barra-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.barra-trilho { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.barra-marca { display: block; height: 16px; width: calc((100% - 84px) * var(--p)); min-width: 2px; background: var(--grafico); border-radius: 0 4px 4px 0; transition: opacity .1s; }
-.barra-marca.ativa { opacity: .75; }
-.barra-valor { font-family: var(--f-numero); font-size: var(--t-xs); white-space: nowrap; }
+.g-barras { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.g-barra { display: grid; grid-template-columns: minmax(90px, 36%) 1fr; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 6px; font-size: var(--t-s); }
+.g-barra:hover, .g-barra:focus-visible { background: var(--superficie-2); outline: none; }
+.g-barra-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-barra-trilho { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.g-barra-marca { display: block; height: 16px; width: calc((100% - 84px) * var(--p)); min-width: 2px; background: var(--grafico); border-radius: 0 4px 4px 0; transition: opacity .1s; }
+.g-barra-marca.ativa { opacity: .75; }
+.g-barra-valor { font-family: var(--f-numero); font-size: var(--t-xs); white-space: nowrap; }
 .ver-tabela { font-size: var(--t-s); }
 .ver-tabela summary { cursor: pointer; color: var(--acento); font-weight: 600; width: max-content; }
 .ver-tabela .tabela { margin-top: 8px; }
@@ -988,6 +988,10 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .venc-desc strong { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .venc-valor { font-family: var(--f-numero); font-size: var(--t-s); text-align: right; }
 @media (max-width: 560px) {
-  .vencimentos .item-corpo { grid-template-columns: auto 1fr auto; }
-  .vencimentos .selo { grid-column: 2 / 4; justify-self: start; }
+  .vencimentos .item-corpo { grid-template-columns: 1fr auto; grid-template-areas: "desc valor" "data selo"; }
+  .venc-desc { grid-area: desc; }
+  .venc-desc strong { white-space: normal; }
+  .venc-valor { grid-area: valor; }
+  .venc-data { grid-area: data; font-size: var(--t-xs); }
+  .vencimentos .selo { grid-area: selo; justify-self: end; }
 }

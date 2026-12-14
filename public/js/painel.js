@@ -81,7 +81,7 @@
       <span class="ind-rotulo">${esc(rotulo)}</span>
       <strong class="ind-valor">${esc(valor)}</strong>
       <span class="ind-texto">${alerta ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.5 20h19L12 4Zm0 6v4m0 3v.5"/></svg>` : ''}${esc(texto)}</span>`;
-    return `<li class="indicador${alerta ? ' alerta' : ''}">${url ? `<a href="${esc(url)}">${conteudo}</a>` : conteudo}</li>`;
+    return `<li class="indicador${alerta ? ' ind-alerta' : ''}">${url ? `<a href="${esc(url)}">${conteudo}</a>` : conteudo}</li>`;
   }
 
   function renderIndicadores(d) {

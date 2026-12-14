@@ -185,17 +185,17 @@
       return;
     }
     const maximo = Math.max(...itens.map((i) => i.valor));
-    const lista = html('ul', 'barras');
+    const lista = html('ul', 'g-barras');
     itens.forEach((item) => {
-      const linha = html('li', 'barra');
+      const linha = html('li', 'g-barra');
       linha.tabIndex = 0;
       linha.setAttribute('aria-label', `${item.rotulo}: ${F.moeda(item.valor)}`);
-      const nome = html('span', 'barra-nome', item.rotulo);
+      const nome = html('span', 'g-barra-nome', item.rotulo);
       nome.title = item.rotulo;
-      const trilho = html('span', 'barra-trilho');
-      const marca = html('span', 'barra-marca');
+      const trilho = html('span', 'g-barra-trilho');
+      const marca = html('span', 'g-barra-marca');
       marca.style.setProperty('--p', String(maximo > 0 ? item.valor / maximo : 0));
-      trilho.append(marca, html('span', 'barra-valor', reaisCurto(item.valor)));
+      trilho.append(marca, html('span', 'g-barra-valor', reaisCurto(item.valor)));
       linha.append(nome, trilho);
       ligarDica(linha, item.valor, item.rotulo, marca);
       lista.append(linha);
