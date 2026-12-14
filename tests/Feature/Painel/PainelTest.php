@@ -4,11 +4,6 @@ namespace Tests\Feature\Painel;
 
 use App\Enums\SituacaoDespesa;
 use App\Enums\SituacaoFatura;
-use App\Filament\Pages\Painel;
-use App\Filament\Widgets\GastoPorCategoria;
-use App\Filament\Widgets\GastoPorMes;
-use App\Filament\Widgets\IndicadoresDoPainel;
-use App\Filament\Widgets\ProximosVencimentos;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
 use App\Models\Despesa;
@@ -17,7 +12,6 @@ use App\Models\Pagamento;
 use App\Models\User;
 use App\Painel\Resumo;
 use Carbon\CarbonImmutable;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class PainelTest extends TestCase
@@ -133,30 +127,70 @@ class PainelTest extends TestCase
         $this->assertCount(24, Resumo::opcoesDeMes());
     }
 
+    public function test_comparacao_com_o_mes_anterior(): void
+    {
+        $this->assertSame('Sem gasto no mês anterior para comparar', Resumo::comparacao(100, 0));
+        $this->assertSame('12% a mais que o mês anterior', Resumo::comparacao(112, 100));
+        $this->assertSame('50% a menos que o mês anterior', Resumo::comparacao(50, 100));
+        $this->assertSame('Igual ao mês anterior', Resumo::comparacao(100, 100));
+    }
+
     public function test_tela_mostra_indicadores_graficos_e_vencimentos(): void
     {
         $this->actingAs(User::factory()->consulta()->create());
         $atrasada = $this->despesa(123456, '2026-12-01', ['descricao' => 'Aluguel da sede']);
         $distante = $this->despesa(5000, '2027-02-10');
 
-        $this->get('/antigo')->assertOk()->assertSee('Mês de competência');
+        $this->get('/painel')->assertOk()->assertSee('Mês de competência');
+        // O painel antigo saiu; /antigo leva ao primeiro item do menu (contas do mês).
+        $this->get('/antigo')->assertRedirect(route('inicio'));
 
-        Livewire::test(IndicadoresDoPainel::class, ['pageFilters' => ['mes' => '2026-12']])
-            ->assertSee('R$ 1.234,56')
-            ->assertSee('Gasto em dezembro de 2026')
-            ->assertSee('1 despesa com vencimento passado');
+        $resposta = $this->getJson('/dados/painel?mes=2026-12')->assertOk();
+        $resposta->assertJsonPath('mes', '2026-12')
+            ->assertJsonPath('nomeDoMes', 'dezembro de 2026')
+            ->assertJsonPath('indicadores.atrasadas', ['quantidade' => 1, 'total' => 123456])
+            ->assertJsonPath('indicadores.gasto.total', 123456)
+            ->assertJsonPath('indicadores.gasto.comparacao', 'Sem gasto no mês anterior para comparar')
+            ->assertJsonPath('indicadores.faturasParaConferir', 0)
+            ->assertJsonPath('porCategoria.0', ['nome' => $atrasada->categoria->nome, 'total' => 123456])
+            ->assertJsonCount(12, 'porMes')
+            ->assertJsonPath('porMes.11.mes', '2026-12')
+            ->assertJsonPath('porMes.11.total', 123456)
+            ->assertJsonPath('vencimentos.total', 1)
+            ->assertJsonPath('vencimentos.lista.0.id', $atrasada->id)
+            ->assertJsonPath('vencimentos.lista.0.situacao', 'atrasada')
+            ->assertJsonPath('vencimentos.lista.0.url', route('inicio', ['mes' => '2026-12']));
+        $this->assertNotContains($distante->id, array_column($resposta->json('vencimentos.lista'), 'id'));
+        $this->assertStringContainsString('tab=atrasadas', $resposta->json('links.atrasadas'));
+        $this->assertCount(24, $resposta->json('meses'));
 
-        Livewire::test(GastoPorCategoria::class, ['pageFilters' => ['mes' => '2026-12']])
-            ->assertSee('Por categoria em dezembro de 2026')
-            ->assertSee($atrasada->categoria->nome);
+        $this->getJson('/dados/painel?mes=2026-11')
+            ->assertJsonPath('porCategoria', [])
+            ->assertJsonPath('porMes.11.total', 0);
 
-        Livewire::test(GastoPorMes::class, ['pageFilters' => ['mes' => '2026-11']])
-            ->assertSee('Nenhum gasto no período');
+        // Filtro que não vale cai no mês atual.
+        $this->getJson('/dados/painel?mes=2026-13&centroCustoId=abc')
+            ->assertJsonPath('mes', '2026-12')
+            ->assertJsonPath('centroCustoId', null);
+    }
 
-        Livewire::test(ProximosVencimentos::class)
-            ->assertCanSeeTableRecords([$atrasada])
-            ->assertCanNotSeeTableRecords([$distante]);
+    public function test_financeiro_ve_faturas_para_conferir_e_filtra_por_centro(): void
+    {
+        $this->actingAs(User::factory()->financeiro()->create());
+        $centro = CentroCusto::factory()->create(['nome' => 'Operação']);
+        $this->despesa(1000, '2026-12-10', ['centro_custo_id' => $centro->id]);
+        $this->despesa(9000, '2026-12-11');
+        FaturaRecebida::factory()->create(['situacao' => SituacaoFatura::ParaConferir]);
 
-        Livewire::test(Painel::class)->assertSchemaStateSet(['mes' => '2026-12'], 'filtersForm');
+        $this->getJson('/dados/painel')
+            ->assertJsonPath('indicadores.faturasParaConferir', 1)
+            ->assertJsonPath('links.faturas', route('faturas'))
+            ->assertJsonPath('indicadores.aPagar.total', 10000);
+
+        $this->getJson("/dados/painel?centroCustoId={$centro->id}")
+            ->assertJsonPath('centroCustoId', $centro->id)
+            ->assertJsonPath('indicadores.aPagar.total', 1000)
+            ->assertJsonPath('porCentroDeCusto', [['nome' => 'Operação', 'total' => 1000]])
+            ->assertJsonPath('vencimentos.total', 1);
     }
 }

@@ -72,6 +72,24 @@ final class Resumo
     }
 
     /**
+     * "12% a mais que o mês anterior", sem juízo: gastar mais não é bom nem ruim por si.
+     */
+    public static function comparacao(int $atual, int $anterior): string
+    {
+        if ($anterior === 0) {
+            return 'Sem gasto no mês anterior para comparar';
+        }
+
+        $variacao = (int) round(($atual - $anterior) / $anterior * 100);
+
+        return match (true) {
+            $variacao > 0 => "{$variacao}% a mais que o mês anterior",
+            $variacao < 0 => abs($variacao).'% a menos que o mês anterior',
+            default => 'Igual ao mês anterior',
+        };
+    }
+
+    /**
      * @return Builder<Despesa>
      */
     private function despesas(): Builder
