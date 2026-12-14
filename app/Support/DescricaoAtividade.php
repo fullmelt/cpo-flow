@@ -115,6 +115,9 @@ final class DescricaoAtividade
         'restored' => 'Restauração',
         'perfil_alterado' => 'Troca de perfil',
         '2fa_redefinido' => '2FA redefinido',
+        '2fa_configurado' => '2FA configurado',
+        'codigos_recuperacao_gerados' => 'Códigos de recuperação gerados',
+        'senha_alterada' => 'Senha alterada',
         'permissoes_alteradas' => 'Troca de permissões',
     ];
 

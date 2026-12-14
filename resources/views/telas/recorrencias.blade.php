@@ -3,10 +3,9 @@
 @section('titulo', 'Recorrências · CPO Flow')
 
 @section('conteudo')
-@php($painel = \Filament\Facades\Filament::getPanel('app'))
 <div id="app"
   data-api="{{ url('dados') }}/"
-  data-login="{{ $painel->getLoginUrl() }}"
+  data-login="{{ route('login') }}"
   data-mes-hoje="{{ now()->format('Y-m') }}">
   <x-topo titulo="Recorrências">
     @can('create', \App\Models\Recorrencia::class)

@@ -1,6 +1,10 @@
 <?php
 
 use App\Cadastros\TipoDeCadastro;
+use App\Http\Controllers\Acesso\ContaController;
+use App\Http\Controllers\Acesso\DoisFatoresController;
+use App\Http\Controllers\Acesso\EntrarController;
+use App\Http\Controllers\Acesso\SenhaController;
 use App\Http\Controllers\Dados\CadastrosController;
 use App\Http\Controllers\Dados\DespesaController;
 use App\Http\Controllers\Dados\MesController;
@@ -8,17 +12,55 @@ use App\Http\Controllers\Dados\MoverController;
 use App\Http\Controllers\Dados\RecorrenciaController;
 use App\Http\Controllers\TelasController;
 use App\Http\Middleware\AreaLogada;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Telas novas: Blade + JavaScript puro (public/js), dados em JSON por /dados/*.
-// O login, o 2FA e as telas que ainda não mudaram são do painel do Filament,
-// em /antigo (app/Providers/Filament/AppPanelProvider.php).
+// As telas que ainda não mudaram são do painel do Filament, em /antigo
+// (app/Providers/Filament/AppPanelProvider.php), que usa este mesmo login.
 $tiposDeCadastro = array_column(TipoDeCadastro::cases(), 'value');
+
+// Acesso: login com 2FA, esqueci a senha (App\Http\Controllers\Acesso).
+Route::middleware('guest')->group(function () {
+    Route::get('entrar', [EntrarController::class, 'mostrar'])->name('login');
+    Route::post('entrar', [EntrarController::class, 'entrar']);
+    Route::get('entrar/codigo', [EntrarController::class, 'codigo'])->name('login.codigo');
+    Route::post('entrar/codigo', [EntrarController::class, 'confirmarCodigo']);
+
+    Route::get('esqueci-a-senha', [SenhaController::class, 'esqueci'])->name('password.request');
+    Route::post('esqueci-a-senha', [SenhaController::class, 'enviarLink'])->name('password.email');
+    Route::get('redefinir-senha/{token}', [SenhaController::class, 'redefinir'])->name('password.reset');
+    Route::post('redefinir-senha', [SenhaController::class, 'salvar'])->name('password.store');
+});
+
+Route::post('sair', [EntrarController::class, 'sair'])->middleware('auth:web')->name('sair');
+
+Route::middleware(AreaLogada::SEM_DOIS_FATORES)->group(function () {
+    Route::get('configurar-2fa', [DoisFatoresController::class, 'configurar'])->name('dois-fatores');
+    Route::post('configurar-2fa', [DoisFatoresController::class, 'salvar']);
+});
+
+// Endereços do login antigo (favoritos e links de e-mails já enviados).
+Route::redirect('antigo/login', '/entrar');
+Route::redirect('antigo/profile', '/minha-conta');
+Route::redirect('antigo/multi-factor-authentication/set-up', '/configurar-2fa');
+Route::redirect('antigo/password-reset/request', '/esqueci-a-senha');
+Route::get('antigo/password-reset/reset', fn (Request $request) => redirect()->route('password.reset', [
+    'token' => (string) $request->query('token'),
+    'email' => (string) $request->query('email'),
+]));
 
 Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro) {
     Route::get('/', [TelasController::class, 'despesas'])->name('inicio');
     Route::get('cadastros/{tipo?}', [TelasController::class, 'cadastros'])->whereIn('tipo', $tiposDeCadastro)->name('cadastros');
     Route::get('recorrencias', [TelasController::class, 'recorrencias'])->name('recorrencias');
+
+    Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
+    Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
+    Route::post('minha-conta/senha', [ContaController::class, 'senha'])->name('conta.senha');
+    Route::post('minha-conta/codigos-de-recuperacao', [ContaController::class, 'codigos'])->name('conta.codigos');
+    Route::post('minha-conta/trocar-aplicativo', [ContaController::class, 'trocarAplicativo'])->name('conta.aplicativo');
+    Route::get('codigos-de-recuperacao', [DoisFatoresController::class, 'codigos'])->name('dois-fatores.codigos');
 
     // API JSON da tela (sessão + CSRF, sem token separado)
     Route::prefix('dados')->name('dados.')->group(function () use ($tiposDeCadastro) {

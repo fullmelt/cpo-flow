@@ -3,27 +3,34 @@
 namespace App\Http\Middleware;
 
 use Closure;
-use Filament\Auth\MultiFactor\Http\Middleware\EnsureMultiFactorAuthenticationIsEnabled;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\AuthenticateSession;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * As telas novas (Blade + JavaScript, fora do Filament) usam o mesmo login das
- * telas antigas: mesma sessão, mesmo 2FA obrigatório e o mesmo encerramento da
- * sessão de quem foi desativado. Este middleware só monta a mesma sequência do
- * painel do Filament para as rotas de routes/web.php.
+ * Área logada das telas novas: sessão válida (que cai se a senha mudar em outro
+ * aparelho), usuário ativo (o desativado perde a sessão na hora) e 2FA configurado.
+ * É a mesma sequência do painel do Filament (/antigo), que divide a sessão com elas.
+ *
+ * Com o parâmetro "sem-2fa" (AreaLogada::class.':sem-2fa'), só a tela de configurar
+ * o aplicativo autenticador: ali a pessoa ainda não tem 2FA.
  */
 class AreaLogada
 {
-    public function handle(Request $request, Closure $next): Response
+    public const SEM_DOIS_FATORES = self::class.':sem-2fa';
+
+    public function handle(Request $request, Closure $next, ?string $modo = null): Response
     {
         Filament::setCurrentPanel(Filament::getPanel('app'));
 
-        return app(Autenticar::class)->handle($request, fn (Request $request) => app(AuthenticateSession::class)->handle(
+        $depois = $modo === 'sem-2fa'
+            ? $next
+            : fn (Request $request) => app(ExigirDoisFatores::class)->handle($request, $next);
+
+        return app(Autenticar::class)->handle(
             $request,
-            fn (Request $request) => app(EnsureMultiFactorAuthenticationIsEnabled::class)->handle($request, $next),
-        ));
+            fn (Request $request) => app(AuthenticateSession::class)->handle($request, $depois),
+        );
     }
 }

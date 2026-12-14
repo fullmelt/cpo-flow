@@ -64,7 +64,7 @@ class ManualTest extends TestCase
 
     public function test_versao_para_imprimir_exige_login(): void
     {
-        $this->get('/antigo/manual/completo')->assertRedirect('/antigo/login');
+        $this->get('/antigo/manual/completo')->assertRedirect('/entrar');
 
         $this->actingAs(User::factory()->consulta()->create())
             ->get('/antigo/manual/completo')

@@ -3,31 +3,24 @@
 namespace Tests\Feature\Telas;
 
 use App\Categorias\ClassificadorDeCategorias;
-use App\Http\Responses\DepoisDoLogin;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
 use App\Models\Despesa;
 use App\Models\Fornecedor;
 use App\Models\User;
-use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Tests\Support\ClassificadorFalso;
 use Tests\TestCase;
 
 /**
  * Tela nova das contas do mês (/), o menu das seções e os cadastros que ela usa
- * (/dados/cadastros). O login e o 2FA continuam no Filament, em /antigo.
+ * (/dados/cadastros). O login e o 2FA estão em tests/Feature/Acesso.
  */
 class AreaLogadaTest extends TestCase
 {
-    public function test_sem_login_vai_para_o_login_do_painel(): void
+    public function test_sem_login_vai_para_o_login(): void
     {
-        $this->get('/')->assertRedirect('/antigo/login');
+        $this->get('/')->assertRedirect('/entrar');
         $this->get('/dados/cadastros')->assertUnauthorized();
-    }
-
-    public function test_depois_do_login_vai_para_as_contas_do_mes(): void
-    {
-        $this->assertInstanceOf(DepoisDoLogin::class, app(LoginResponse::class));
     }
 
     public function test_tela_carrega_os_scripts_e_o_menu_pelo_perfil(): void

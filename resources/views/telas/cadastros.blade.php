@@ -3,10 +3,9 @@
 @section('titulo', $tipo->titulo().' · CPO Flow')
 
 @section('conteudo')
-@php($painel = \Filament\Facades\Filament::getPanel('app'))
 <div id="app"
   data-api="{{ url('dados') }}/"
-  data-login="{{ $painel->getLoginUrl() }}"
+  data-login="{{ route('login') }}"
   data-tipo="{{ $tipo->value }}">
   <x-topo titulo="Cadastros">
     @can('create', $tipo->model())

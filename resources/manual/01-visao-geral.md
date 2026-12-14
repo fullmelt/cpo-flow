@@ -57,7 +57,7 @@ ficam **Minha conta** e **Sair**.
 Nas telas antigas, o menu fica recolhido à esquerda, só com os ícones. Passe o mouse sobre um ícone para ver o nome da
 página; para abrir o menu inteiro, clique na seta **›** no canto superior esquerdo (no celular, no botão **☰**). Os
 títulos dos grupos recolhem e abrem com um clique. **Financeiro › Contas do mês** leva de volta à tela nova. No canto
-superior direito ficam a busca e o menu da sua conta (seu perfil, tema claro ou escuro e sair).
+superior direito ficam a busca e o menu da sua conta (Minha conta, tema claro ou escuro e sair).
 
 ![Menu das telas antigas, aberto](/ajuda/menu-aberto.jpg)
 

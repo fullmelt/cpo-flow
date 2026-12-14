@@ -4,11 +4,9 @@ namespace Tests\Feature\Auditoria;
 
 use App\Enums\EventoAcesso;
 use App\Exceptions\AuditoriaImutavel;
-use App\Filament\Pages\Auth\Login;
 use App\Models\AuditoriaAcesso;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class TrilhaDeAcessoTest extends TestCase
@@ -30,10 +28,8 @@ class TrilhaDeAcessoTest extends TestCase
     {
         User::factory()->create(['email' => 'pessoa@unicpo.test']);
 
-        Livewire::test(Login::class)
-            ->fillForm(['email' => 'pessoa@unicpo.test', 'password' => 'errada-errada'])
-            ->call('authenticate')
-            ->assertHasFormErrors(['email']);
+        $this->post('/entrar', ['email' => 'pessoa@unicpo.test', 'password' => 'errada-errada'])
+            ->assertSessionHasErrors('email');
 
         $registro = AuditoriaAcesso::sole();
         $this->assertSame(EventoAcesso::LoginFalhou, $registro->evento);
@@ -42,9 +38,7 @@ class TrilhaDeAcessoTest extends TestCase
 
     public function test_email_inexistente_registra_falha_sem_usuario(): void
     {
-        Livewire::test(Login::class)
-            ->fillForm(['email' => 'ninguem@unicpo.test', 'password' => 'qualquer-coisa'])
-            ->call('authenticate');
+        $this->post('/entrar', ['email' => 'ninguem@unicpo.test', 'password' => 'qualquer-coisa']);
 
         $this->assertDatabaseHas('auditoria_acessos', [
             'user_id' => null,
@@ -55,11 +49,8 @@ class TrilhaDeAcessoTest extends TestCase
 
     public function test_excesso_de_tentativas_registra_bloqueio(): void
     {
-        $tela = Livewire::test(Login::class)
-            ->fillForm(['email' => 'alvo@unicpo.test', 'password' => 'chute-errado']);
-
         foreach (range(1, 6) as $tentativa) {
-            $tela->call('authenticate');
+            $this->post('/entrar', ['email' => 'alvo@unicpo.test', 'password' => 'chute-errado']);
         }
 
         $this->assertDatabaseHas('auditoria_acessos', [
