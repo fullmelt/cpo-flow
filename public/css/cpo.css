@@ -456,7 +456,7 @@ dialog.folha > form { display: flex; flex-direction: column; min-height: 0; flex
 .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; border: 0; margin: 0; padding: 0; }
 .campo label, .campo legend { font-size: var(--t-s); font-weight: 700; padding: 0; }
 .opcional { font-weight: 400; color: var(--suave); font-size: var(--t-xs); }
-.campo input[type="text"], .campo input[type="date"], .campo input[type="month"], .campo input[type="number"], .campo select, .campo textarea, .entrada-moeda {
+.campo input[type="text"], .campo input[type="password"], .campo input[type="date"], .campo input[type="month"], .campo input[type="number"], .campo select, .campo textarea, .entrada-moeda {
   width: 100%; min-height: var(--toque); padding: 10px 12px;
   border: 1px solid var(--linha); border-radius: var(--raio-p); background: var(--fundo);
   font-size: 1rem; /* evita zoom automático no iOS */
@@ -844,3 +844,19 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .pagina-conta .form-linha .campo .dica, .pagina-conta .form-linha .erro { position: static; }
 .pagina-conta .form-linha { align-items: flex-start; }
 .pagina-conta .form-linha > .btn { margin-top: calc(var(--t-s) * 1.5 + 6px); }
+
+/* ---------------- Integrações ---------------- */
+.folha-texto { font-size: var(--t-s); color: var(--suave); }
+.grupo-form { border: 0; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--linha); display: flex; flex-direction: column; gap: 12px; }
+.grupo-form > legend { font-family: var(--f-titulo); font-size: var(--t-m, 1rem); font-weight: 600; padding: 0 0 2px; float: left; width: 100%; }
+.grupo-form > legend + * { clear: both; }
+.grupo-form > div { display: flex; flex-direction: column; gap: 14px; }
+.grupo-form .campo label .selo { margin-left: 6px; vertical-align: 1px; }
+.grupo-form textarea { font-family: var(--f-numero); font-size: var(--t-s); }
+.texto-pos { color: var(--pos); font-weight: 600; }
+.texto-neg { color: var(--neg); font-weight: 600; }
+.link-acao { color: var(--acento); font-size: var(--t-s); font-weight: 600; }
+.teste-conexao { border-radius: var(--raio-p); padding: 10px 12px; font-size: var(--t-s); white-space: pre-line; }
+.teste-conexao.ok { background: var(--pos-fundo); color: var(--pos); }
+.teste-conexao.falha { background: var(--neg-fundo); color: var(--neg); }
+.folha-rodape .btn:disabled { opacity: .5; cursor: not-allowed; }

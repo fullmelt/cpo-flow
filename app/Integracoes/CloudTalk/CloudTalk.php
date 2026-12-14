@@ -2,14 +2,12 @@
 
 namespace App\Integracoes\CloudTalk;
 
-use App\Filament\Campos\CampoValor;
 use App\Integracoes\Apuracao;
+use App\Integracoes\CampoDeIntegracao;
 use App\Integracoes\Conector;
 use App\Integracoes\FalhaNaIntegracao;
 use App\Models\Integracao;
 use Carbon\CarbonImmutable;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -60,12 +58,16 @@ final class CloudTalk implements Conector
     public function camposDeCredenciais(): array
     {
         return [
-            TextInput::make('api_key_id')
-                ->label('API Key ID')
-                ->helperText('No CloudTalk: Account › Settings › API Keys.'),
-            TextInput::make('api_key_secret')
-                ->label('API Key Secret')
-                ->password(),
+            new CampoDeIntegracao(
+                nome: 'api_key_id',
+                rotulo: 'API Key ID',
+                ajuda: 'No CloudTalk: Account › Settings › API Keys.',
+            ),
+            new CampoDeIntegracao(
+                nome: 'api_key_secret',
+                rotulo: 'API Key Secret',
+                tipo: CampoDeIntegracao::SENHA,
+            ),
         ];
     }
 
@@ -74,27 +76,28 @@ final class CloudTalk implements Conector
         return ['moeda' => 'USD', 'licencas_centavos' => 0, 'acrescimo_percentual' => '0'];
     }
 
-    public function camposDeConfiguracao(): array
+    public function camposDeConfiguracao(Integracao $integracao): array
     {
         return [
-            Select::make('moeda')
-                ->label('Moeda da cobrança')
-                ->options(['USD' => 'Dólar (USD)', 'EUR' => 'Euro (EUR)'])
-                ->default('USD')
-                ->required(),
-            CampoValor::make('licencas_centavos', aceitaZero: true)
-                ->label('Licenças por mês, na moeda da cobrança')
-                ->prefix(null)
-                ->helperText('Soma das licenças (agentes, números) que o CloudTalk cobra todo mês. Zero se não houver.')
-                ->required(),
-            TextInput::make('acrescimo_percentual')
-                ->label('Acréscimo sobre o valor convertido (%)')
-                ->helperText('IOF e spread do cartão, se quiser que o valor chegue perto da fatura do cartão. Zero para usar só a cotação.')
-                ->numeric()
-                ->minValue(0)
-                ->maxValue(100)
-                ->step('0.01')
-                ->default(0),
+            new CampoDeIntegracao(
+                nome: 'moeda',
+                rotulo: 'Moeda da cobrança',
+                tipo: CampoDeIntegracao::ESCOLHA,
+                opcoes: ['USD' => 'Dólar (USD)', 'EUR' => 'Euro (EUR)'],
+                obrigatorio: true,
+            ),
+            new CampoDeIntegracao(
+                nome: 'licencas_centavos',
+                rotulo: 'Licenças por mês, na moeda da cobrança',
+                tipo: CampoDeIntegracao::DINHEIRO,
+                ajuda: 'Soma das licenças (agentes, números) que o CloudTalk cobra todo mês. Zero se não houver.',
+            ),
+            new CampoDeIntegracao(
+                nome: 'acrescimo_percentual',
+                rotulo: 'Acréscimo sobre o valor convertido (%)',
+                tipo: CampoDeIntegracao::PERCENTUAL,
+                ajuda: 'IOF e spread do cartão, se quiser que o valor chegue perto da fatura do cartão. Zero para usar só a cotação.',
+            ),
         ];
     }
 

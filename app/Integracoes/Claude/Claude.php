@@ -8,10 +8,10 @@ use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\AuthenticationException;
 use Anthropic\Core\Exceptions\NotFoundException;
 use Anthropic\Core\Exceptions\PermissionDeniedException;
+use App\Integracoes\CampoDeIntegracao;
 use App\Integracoes\FalhaNaIntegracao;
 use App\Integracoes\Integravel;
 use App\Models\Integracao;
-use Filament\Forms\Components\TextInput;
 use GuzzleHttp\Client as Guzzle;
 use Psr\Http\Client\ClientInterface;
 
@@ -57,15 +57,16 @@ final class Claude implements Integravel
     public function camposDeCredenciais(): array
     {
         return [
-            TextInput::make('api_key')
-                ->label('Chave da API')
-                ->password()
-                ->helperText('Console da Anthropic (platform.claude.com) › API keys › Create key.')
-                ->columnSpanFull(),
+            new CampoDeIntegracao(
+                nome: 'api_key',
+                rotulo: 'Chave da API',
+                tipo: CampoDeIntegracao::SENHA,
+                ajuda: 'Console da Anthropic (platform.claude.com) › API keys › Create key.',
+            ),
         ];
     }
 
-    public function camposDeConfiguracao(): array
+    public function camposDeConfiguracao(Integracao $integracao): array
     {
         return [];
     }

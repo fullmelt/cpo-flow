@@ -4,13 +4,12 @@ namespace Tests\Feature\Integracoes;
 
 use App\Filament\Resources\Despesas\Pages\ViewDespesa;
 use App\Filament\Resources\Despesas\RelationManagers\ImportacoesRelationManager;
-use App\Filament\Resources\Integracoes\Pages\EditIntegracao;
-use App\Filament\Resources\Integracoes\Pages\ListIntegracoes;
 use App\Models\Despesa;
 use App\Models\Integracao;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -25,75 +24,115 @@ class TelasDeIntegracaoTest extends TestCase
         $this->actingAs(User::factory()->administrador()->create());
     }
 
-    public function test_lista_cria_uma_linha_por_conector(): void
+    public function test_tela_e_lista_com_uma_linha_por_conector_sem_credenciais(): void
     {
-        Livewire::test(ListIntegracoes::class)->assertOk();
+        $this->get('/integracoes')->assertOk()->assertSee('Integrações');
+        $this->get('/antigo/integracoes')->assertRedirect('/integracoes');
 
-        $this->assertTrue(Integracao::where('chave', 'cloudtalk')->exists());
+        $integracao = Integracao::para('cloudtalk');
+        $integracao->atualizarCredenciais(['api_key_id' => 'id-real', 'api_key_secret' => 'segredo-real']);
+        $integracao->save();
+
+        $resposta = $this->getJson('/dados/integracoes')->assertOk();
+
+        $this->assertSame(['cloudtalk', 'google_drive', 'claude'], $resposta->json('integracoes.*.chave'));
+        $this->assertStringNotContainsString('segredo-real', $resposta->getContent());
+        $this->assertStringNotContainsString('id-real', $resposta->getContent());
+        $resposta
+            ->assertJsonPath('integracoes.0.configurada', true)
+            ->assertJsonPath('integracoes.0.credenciais.1', [
+                'nome' => 'api_key_secret', 'rotulo' => 'API Key Secret', 'tipo' => 'senha', 'ajuda' => null,
+                'opcoes' => [], 'obrigatorio' => true, 'exemplo' => null, 'informada' => true,
+            ])
+            ->assertJsonPath('integracoes.0.configuracao.0.valor', 'USD')
+            ->assertJsonPath('integracoes.1.configurada', false)
+            ->assertJsonPath('integracoes.0.ultimaImportacao', null);
     }
 
-    public function test_salva_credenciais_sem_devolver_para_a_tela_e_mantem_quando_em_branco(): void
+    public function test_salva_credenciais_e_mantem_as_que_vierem_em_branco(): void
     {
+        $this->postJson('/dados/integracoes/cloudtalk', [
+            'ativa' => true,
+            'credenciais' => ['api_key_id' => 'id-real', 'api_key_secret' => 'segredo-real'],
+            'configuracao' => ['moeda' => 'USD', 'licencas_centavos' => 15000, 'acrescimo_percentual' => '3.50'],
+        ])->assertOk()->assertJsonPath('ativa', true)->assertJsonPath('configurada', true)
+            ->assertJsonMissing(['segredo-real']);
+
         $integracao = Integracao::para('cloudtalk');
-
-        Livewire::test(EditIntegracao::class, ['record' => $integracao->getRouteKey()])
-            ->fillForm([
-                'ativa' => true,
-                'credenciais_novas' => ['api_key_id' => 'id-real', 'api_key_secret' => 'segredo-real'],
-                'configuracao' => ['moeda' => 'USD', 'licencas_centavos' => '150,00', 'acrescimo_percentual' => '3.5'],
-            ])
-            ->call('save')
-            ->assertHasNoFormErrors()
-            ->assertSet('data.credenciais_novas.api_key_id', null)
-            ->assertSet('data.credenciais_novas.api_key_secret', null);
-
-        $integracao->refresh();
         $this->assertTrue($integracao->ativa);
         $this->assertSame('segredo-real', $integracao->credencial('api_key_secret'));
-        $this->assertSame(15000, (int) $integracao->config('licencas_centavos'));
+        $this->assertSame(15000, $integracao->config('licencas_centavos'));
+        $this->assertSame('3.5', $integracao->config('acrescimo_percentual'));
         $this->assertStringNotContainsString('segredo-real', $integracao->getRawOriginal('credenciais'));
 
-        Livewire::test(EditIntegracao::class, ['record' => $integracao->getRouteKey()])
-            ->assertSet('data.credenciais_novas.api_key_secret', null)
-            ->fillForm(['credenciais_novas' => ['api_key_id' => '', 'api_key_secret' => '']])
-            ->call('save')
-            ->assertHasNoFormErrors();
+        $this->postJson('/dados/integracoes/cloudtalk', [
+            'ativa' => true,
+            'credenciais' => ['api_key_id' => '', 'api_key_secret' => null],
+            'configuracao' => ['moeda' => 'EUR', 'licencas_centavos' => 0, 'acrescimo_percentual' => '0'],
+        ])->assertOk();
 
-        $this->assertSame('segredo-real', $integracao->fresh()->credencial('api_key_secret'));
+        $integracao->refresh();
+        $this->assertSame('segredo-real', $integracao->credencial('api_key_secret'));
+        $this->assertSame('EUR', $integracao->config('moeda'));
+
+        // A trilha de ações registra a configuração, nunca a chave.
+        $this->assertDatabaseHas('activity_log', ['subject_type' => Integracao::class, 'subject_id' => $integracao->id]);
+        $this->assertStringNotContainsString('segredo-real', (string) DB::table('activity_log')->pluck('properties')->implode(' '));
+    }
+
+    public function test_valida_a_configuracao(): void
+    {
+        $this->postJson('/dados/integracoes/cloudtalk', [
+            'ativa' => false,
+            'configuracao' => ['moeda' => 'BRL', 'licencas_centavos' => -1, 'acrescimo_percentual' => '101'],
+        ])->assertUnprocessable()->assertJsonValidationErrors([
+            'configuracao.moeda', 'configuracao.licencas_centavos', 'configuracao.acrescimo_percentual',
+        ]);
     }
 
     public function test_nao_ativa_sem_credenciais(): void
     {
-        $integracao = Integracao::para('cloudtalk');
+        $this->postJson('/dados/integracoes/cloudtalk', [
+            'ativa' => true,
+            'configuracao' => ['moeda' => 'USD', 'licencas_centavos' => 0, 'acrescimo_percentual' => '0'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['ativa' => 'Informe as credenciais antes de ativar.']);
 
-        Livewire::test(EditIntegracao::class, ['record' => $integracao->getRouteKey()])
-            ->fillForm(['ativa' => true])
-            ->call('save')
-            ->assertNotified('Informe as credenciais antes de ativar.');
-
-        $this->assertFalse($integracao->fresh()->ativa);
+        $this->assertFalse(Integracao::para('cloudtalk')->ativa);
     }
 
     public function test_testar_conexao(): void
     {
-        Http::fake(['my.cloudtalk.io/*' => Http::response(['responseData' => ['itemsCount' => 42, 'pageCount' => 1, 'pageNumber' => 1, 'data' => []]])]);
+        $this->postJson('/dados/integracoes/cloudtalk/teste')->assertUnprocessable()->assertJsonPath('message', 'Salve as credenciais primeiro.');
+
+        Http::fake(['my.cloudtalk.io/*' => Http::sequence()
+            ->push(['responseData' => ['itemsCount' => 42, 'pageCount' => 1, 'pageNumber' => 1, 'data' => []]])
+            ->whenEmpty(Http::response([], 401))]);
 
         $integracao = Integracao::para('cloudtalk');
         $integracao->atualizarCredenciais(['api_key_id' => 'id', 'api_key_secret' => 'segredo']);
         $integracao->save();
 
-        Livewire::test(EditIntegracao::class, ['record' => $integracao->getRouteKey()])
-            ->callAction('testarConexao')
-            ->assertNotified();
-
+        $this->postJson('/dados/integracoes/cloudtalk/teste')->assertOk()->assertJsonStructure(['mensagem']);
         Http::assertSentCount(1);
+
+        // Chave recusada: a mensagem explica, sem repetir a chave.
+        $this->postJson('/dados/integracoes/cloudtalk/teste')->assertUnprocessable()->assertJsonStructure(['message']);
     }
 
-    public function test_financeiro_nao_configura(): void
+    public function test_conector_desconhecido_nao_existe(): void
+    {
+        $this->postJson('/dados/integracoes/outra', ['ativa' => false])->assertNotFound();
+    }
+
+    public function test_financeiro_nao_ve_nem_configura(): void
     {
         $this->actingAs(User::factory()->financeiro()->create());
 
-        Livewire::test(EditIntegracao::class, ['record' => Integracao::para('cloudtalk')->getRouteKey()])->assertForbidden();
+        $this->get('/integracoes')->assertForbidden();
+        $this->getJson('/dados/integracoes')->assertForbidden();
+        $this->postJson('/dados/integracoes/cloudtalk', ['ativa' => false])->assertForbidden();
+        $this->postJson('/dados/integracoes/cloudtalk/teste')->assertForbidden();
+        $this->get('/')->assertDontSee('href="'.route('integracoes').'"', escape: false);
     }
 
     public function test_importar_valor_pela_tela_da_despesa(): void

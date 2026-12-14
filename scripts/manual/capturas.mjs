@@ -367,12 +367,12 @@ export default [
     // 11 Integrações
     ['Integrações', async ({ pagina, como, ir, foto }) => {
         await como(ANA);
-        await ir('/antigo/integracoes');
+        await ir('/integracoes');
+        await listaCarregada(pagina);
         await foto('integracoes-lista');
-        await (await linha(pagina, 'CloudTalk')).getByText('Configurar', { exact: true }).click();
-        await pagina.waitForURL(/editar/);
-        await pagina.waitForLoadState('networkidle');
-        await foto('integracao-cloudtalk', null, { fullPage: true });
+        // Só abre a configuração: nada de salvar nem testar a conexão (chama o serviço de fora).
+        await pagina.locator('[data-acao="configurar"][data-chave="cloudtalk"]').click();
+        await folha(pagina, foto, 'integracao-cloudtalk', '#dlg-integracao');
     }],
 
     // 12 Auditoria

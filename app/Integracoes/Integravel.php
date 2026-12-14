@@ -3,8 +3,6 @@
 namespace App\Integracoes;
 
 use App\Models\Integracao;
-use Filament\Forms\Components\Field;
-use Filament\Schemas\Components\Component;
 
 /**
  * Um sistema de terceiros configurável na tela de integrações: tem credenciais,
@@ -31,16 +29,17 @@ interface Integravel
     /**
      * Campos das credenciais. Ficam criptografados e nunca são mostrados de volta.
      *
-     * @return list<Component|Field>
+     * @return list<CampoDeIntegracao>
      */
     public function camposDeCredenciais(): array;
 
     /**
      * Campos da configuração (valores fixos, moeda...), guardados em "configuracao".
+     * Recebe a integração para a ajuda poder depender do que já foi salvo.
      *
-     * @return list<Component|Field>
+     * @return list<CampoDeIntegracao>
      */
-    public function camposDeConfiguracao(): array;
+    public function camposDeConfiguracao(Integracao $integracao): array;
 
     /**
      * Configuração com que a integração nasce, antes de alguém salvar a tela.

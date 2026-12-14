@@ -10,9 +10,9 @@ use App\Filament\Resources\AuditoriaAcessos\AuditoriaAcessoResource;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Filament\Resources\Despesas\Pages\ImportarDespesas;
 use App\Filament\Resources\Faturas\FaturaRecebidaResource;
-use App\Filament\Resources\Integracoes\IntegracaoResource;
 use App\Filament\Resources\Perfis\PerfilResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\Integracao;
 use App\Models\Recorrencia;
 use Filament\Pages\Page;
 use Filament\Resources\Resource;
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * As seções do sistema no menu das telas novas, só as que o perfil da pessoa
  * abre. As que ainda são do Filament levam a marca "tela antiga" e saem daqui
- * conforme forem refeitas. $atual: "inicio", "recorrencias", "cadastros.{tipo}".
+ * conforme forem refeitas. $atual: "inicio", "recorrencias", "integracoes", "cadastros.{tipo}".
  */
 final class Menu
 {
@@ -51,7 +51,7 @@ final class Menu
             'Administração' => [
                 self::recurso('Usuários', UserResource::class),
                 self::recurso('Perfis e permissões', PerfilResource::class),
-                self::recurso('Integrações', IntegracaoResource::class),
+                self::pode('Integrações', Integracao::class, route('integracoes'), $atual === 'integracoes'),
                 self::recurso('Trilha de ações', AtividadeResource::class),
                 self::recurso('Trilha de acessos', AuditoriaAcessoResource::class),
             ],
