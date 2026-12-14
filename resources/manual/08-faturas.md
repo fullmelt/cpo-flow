@@ -7,13 +7,14 @@ em hora, lê cada PDF novo com inteligência artificial (o Claude) e:
   fornecedor e do mesmo mês; o PDF vira anexo da despesa;
 - ou manda a fatura para **conferência**, explicando o motivo, quando não tem certeza.
 
-As faturas ficam em **Financeiro › Faturas recebidas**. O número em amarelo ao lado do menu é a quantidade de faturas
-esperando conferência.
+As faturas ficam em **Faturas recebidas**, no menu. A tela abre no filtro **Para conferir**, e o número ao lado dele é
+a quantidade de faturas esperando alguém.
 
 ## Como mandar uma fatura
 
 Salve o PDF **solto na pasta** combinada do Drive (subpastas não são lidas). Em até uma hora ela aparece na lista. Quem
-tem permissão pode clicar em **Buscar no Drive agora** para não esperar.
+tem permissão pode clicar em **Buscar no Drive**, no alto da tela, para não esperar: o resultado aparece logo acima da
+lista, explicando o que entrou e o que ficou de fora.
 
 Para o lançamento automático funcionar:
 
@@ -26,9 +27,10 @@ Para o lançamento automático funcionar:
 
 ![Lista de faturas recebidas](/ajuda/faturas-lista.jpg)
 
-As abas são **Para conferir** (a inicial), **Lançadas**, **Descartadas** e **Todas**. Abaixo do nome do arquivo aparece o
-que foi lido: fornecedor, valor e vencimento. A coluna **Por quê** explica por que a fatura precisa de conferência. Nas
-lançadas, a coluna **Despesa** leva à despesa e diz se o lançamento foi automático ou quem conferiu.
+Os filtros são **Para conferir** (o inicial), **Lançadas**, **Descartadas** e **Todas**; a busca procura pelo arquivo,
+fornecedor, CNPJ, número do documento ou despesa. Cada linha mostra o fornecedor (ou o nome do arquivo), o que foi lido
+(vencimento e mês de referência) e o valor. Nas que esperam conferência, o texto em amarelo explica o porquê; nas
+lançadas, aparece a despesa que recebeu o valor.
 
 ### Situações da fatura
 
@@ -42,9 +44,9 @@ lançadas, a coluna **Despesa** leva à despesa e diz se o lançamento foi autom
 
 ## Conferir uma fatura
 
-Clique em **Conferir** na linha. A página mostra **por que precisa de conferência** e **o que foi lido** do PDF:
-emissor e CNPJ, fornecedor no cadastro, valor, vencimento, mês de referência, número do documento e a linha digitável do
-boleto (com botão de copiar). Clique em **Abrir PDF** para comparar com o arquivo.
+Clique na fatura. A janela mostra **por que precisa de conferência** e **o que foi lido** do PDF: emissor e CNPJ,
+fornecedor no cadastro, valor, vencimento, mês de referência, número do documento e a linha digitável do boleto (com
+botão de copiar). Clique em **Abrir PDF** para comparar com o arquivo. As ações ficam no rodapé da janela.
 
 ![Conferência de uma fatura](/ajuda/fatura-conferir.jpg)
 
@@ -68,19 +70,20 @@ Quando não existe despesa esperando esta fatura (uma compra avulsa, um forneced
 
 1. Clique em **Criar despesa**.
 2. Confira os campos, que vêm preenchidos com a leitura, escolha a **Categoria** e o **Centro de custo**.
-3. Clique em **Criar despesa**. A despesa nova abre, com o PDF anexado.
+   Enquanto a categoria não é escolhida à mão, o sistema sugere uma pelo histórico do fornecedor.
+3. Clique em **Criar despesa**. A fatura passa a **Lançada**, com o link para a despesa nova, que leva o PDF anexado.
 
 ![Janela de criação de despesa a partir da fatura](/ajuda/fatura-criar-despesa.jpg)
 
 ### Ler de novo
 
-No menu **⋮**. Útil depois de uma falha na leitura, ou depois de cadastrar o CNPJ no fornecedor ou criar a despesa
+Clique em **Ler de novo** e confirme. Útil depois de uma falha na leitura, ou depois de cadastrar o CNPJ no fornecedor ou criar a despesa
 aguardando valor: o sistema lê o PDF outra vez e tenta lançar sozinho.
 
 ### Descartar
 
-No menu **⋮**, quando o arquivo não deve virar despesa (arquivo errado, comunicado, fatura já lançada à mão). Escreva o
-**Motivo** e clique em **Descartar**. A fatura sai da fila e fica na aba **Descartadas**.
+Quando o arquivo não deve virar despesa (arquivo errado, comunicado, fatura já lançada à mão). Escreva o **Motivo** e
+clique em **Descartar**. A fatura sai da fila e fica no filtro **Descartadas**.
 
 ![Janela de descarte](/ajuda/fatura-descartar.jpg)
 

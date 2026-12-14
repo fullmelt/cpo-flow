@@ -7,6 +7,8 @@ use App\Filament\Avatares\IniciaisLocais;
 use App\Http\Middleware\Autenticar;
 use App\Http\Middleware\ExigirDoisFatores;
 use App\Manual\Manual;
+use App\Models\FaturaRecebida;
+use App\Models\Integracao;
 use App\Models\Recorrencia;
 use App\Support\Cores;
 use Filament\Actions\Action;
@@ -78,6 +80,19 @@ class AppPanelProvider extends PanelProvider
                     ->group('Financeiro')
                     ->sort(3)
                     ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Recorrencia::class)),
+                NavigationItem::make('Faturas recebidas')
+                    ->url(fn (): string => route('faturas'))
+                    ->icon(Heroicon::OutlinedInboxArrowDown)
+                    ->group('Financeiro')
+                    ->sort(4)
+                    ->badge(fn (): ?string => ($n = FaturaRecebida::query()->pendentes()->count()) > 0 ? (string) $n : null, 'warning')
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', FaturaRecebida::class)),
+                NavigationItem::make('Integrações')
+                    ->url(fn (): string => route('integracoes'))
+                    ->icon(Heroicon::OutlinedPuzzlePiece)
+                    ->group('Administração')
+                    ->sort(3)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Integracao::class)),
                 ...array_map(fn (TipoDeCadastro $tipo): NavigationItem => NavigationItem::make($tipo->titulo())
                     ->url(fn (): string => route('cadastros', $tipo->value))
                     ->icon(match ($tipo) {

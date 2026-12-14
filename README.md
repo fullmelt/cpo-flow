@@ -23,7 +23,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas B1 | Cadastros (com exclusão de categoria e árvore) e recorrências no visual novo | Feita |
 | Telas novas B2 | Login, 2FA, esqueci a senha e minha conta no visual novo | Feita |
 | Telas novas C1 | Integrações no visual novo | Feita |
-| Telas novas C2–D | Faturas, importação, painel, usuários, auditoria e manual no visual novo; tirar o Filament | A fazer |
+| Telas novas C2 | Faturas recebidas no visual novo | Feita |
+| Telas novas C3–D | Importação, painel, usuários, auditoria e manual no visual novo; tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack

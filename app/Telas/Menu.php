@@ -9,9 +9,9 @@ use App\Filament\Resources\Atividades\AtividadeResource;
 use App\Filament\Resources\AuditoriaAcessos\AuditoriaAcessoResource;
 use App\Filament\Resources\Despesas\DespesaResource;
 use App\Filament\Resources\Despesas\Pages\ImportarDespesas;
-use App\Filament\Resources\Faturas\FaturaRecebidaResource;
 use App\Filament\Resources\Perfis\PerfilResource;
 use App\Filament\Resources\Users\UserResource;
+use App\Models\FaturaRecebida;
 use App\Models\Integracao;
 use App\Models\Recorrencia;
 use Filament\Pages\Page;
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Gate;
 /**
  * As seções do sistema no menu das telas novas, só as que o perfil da pessoa
  * abre. As que ainda são do Filament levam a marca "tela antiga" e saem daqui
- * conforme forem refeitas. $atual: "inicio", "recorrencias", "integracoes", "cadastros.{tipo}".
+ * conforme forem refeitas. $atual: "inicio", "recorrencias", "faturas", "integracoes", "cadastros.{tipo}".
  */
 final class Menu
 {
@@ -37,7 +37,7 @@ final class Menu
                 self::pagina('Painel', Painel::class),
                 self::recurso('Lista de despesas', DespesaResource::class, 'lista'),
                 self::pode('Recorrências', Recorrencia::class, route('recorrencias'), $atual === 'recorrencias'),
-                self::recurso('Faturas recebidas', FaturaRecebidaResource::class),
+                self::pode('Faturas recebidas', FaturaRecebida::class, route('faturas'), $atual === 'faturas'),
                 ImportarDespesas::canAccess() ? self::antiga('Importar planilha', DespesaResource::getUrl('importar')) : null,
             ],
             'Cadastros' => [

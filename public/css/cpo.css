@@ -860,3 +860,30 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .teste-conexao.ok { background: var(--pos-fundo); color: var(--pos); }
 .teste-conexao.falha { background: var(--neg-fundo); color: var(--neg); }
 .folha-rodape .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------------- Faturas recebidas ---------------- */
+.item-fatura .item-valor .dica { font-weight: 400; }
+.item-corpo small.nota-fatura { color: var(--aviso); font-weight: 600; }
+.fatura-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.fatura-arquivo { flex: 1 1 160px; min-width: 0; font-size: var(--t-s); color: var(--suave); overflow-wrap: anywhere; }
+.fatura-motivo { border-radius: var(--raio-p); padding: 10px 12px; font-size: var(--t-s); background: var(--aviso-fundo); color: var(--aviso); }
+.fatura-motivo.falha { background: var(--neg-fundo); color: var(--neg); }
+.fatura-motivo b { display: block; margin-bottom: 2px; }
+.ficha-t { font-family: var(--f-titulo); font-size: var(--t-m, 1rem); font-weight: 600; margin-bottom: 6px; }
+.ficha { margin: 0; display: flex; flex-direction: column; border: 1px solid var(--linha); border-radius: var(--raio-p); overflow: hidden; }
+.ficha > div { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 4px 12px; padding: 8px 12px; font-size: var(--t-s); }
+.ficha > div + div { border-top: 1px solid var(--linha); }
+.ficha dt { color: var(--suave); }
+.ficha dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ficha dd small { display: block; font-size: var(--t-xs); color: var(--suave); }
+.ficha .quebra { white-space: normal; word-break: break-all; }
+.ficha dd .btn-p { min-height: 30px; padding: 0 6px; vertical-align: baseline; }
+.ficha a { color: var(--acento); font-weight: 600; }
+.aviso-busca { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 12px; border-radius: var(--raio-p); font-size: var(--t-s); background: var(--superficie-2); white-space: pre-line; }
+.aviso-busca b { flex: 1 1 100%; }
+.aviso-busca span { flex: 1 1 auto; }
+.aviso-busca.ok { background: var(--pos-fundo); color: var(--pos); }
+.aviso-busca.atencao { background: var(--aviso-fundo); color: var(--aviso); }
+.aviso-busca.falha { background: var(--neg-fundo); color: var(--neg); }
+.aviso-busca .btn { margin-left: auto; color: inherit; }
+@media (max-width: 479px) { .so-largo { display: none; } }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Acesso\EntrarController;
 use App\Http\Controllers\Acesso\SenhaController;
 use App\Http\Controllers\Dados\CadastrosController;
 use App\Http\Controllers\Dados\DespesaController;
+use App\Http\Controllers\Dados\FaturaController;
 use App\Http\Controllers\Dados\IntegracaoController;
 use App\Http\Controllers\Dados\MesController;
 use App\Http\Controllers\Dados\MoverController;
@@ -51,6 +52,8 @@ Route::redirect('antigo/password-reset/request', '/esqueci-a-senha');
 // Seções que saíram do Filament.
 Route::redirect('antigo/integracoes', '/integracoes');
 Route::get('antigo/integracoes/{qualquer}', fn () => redirect('/integracoes'))->where('qualquer', '.*');
+Route::redirect('antigo/faturas', '/faturas');
+Route::get('antigo/faturas/{qualquer}', fn () => redirect('/faturas'))->where('qualquer', '.*');
 Route::get('antigo/password-reset/reset', fn (Request $request) => redirect()->route('password.reset', [
     'token' => (string) $request->query('token'),
     'email' => (string) $request->query('email'),
@@ -61,6 +64,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('cadastros/{tipo?}', [TelasController::class, 'cadastros'])->whereIn('tipo', $tiposDeCadastro)->name('cadastros');
     Route::get('recorrencias', [TelasController::class, 'recorrencias'])->name('recorrencias');
     Route::get('integracoes', [TelasController::class, 'integracoes'])->name('integracoes');
+    Route::get('faturas', [TelasController::class, 'faturas'])->name('faturas');
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
@@ -98,6 +102,15 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::get('recorrencias', [RecorrenciaController::class, 'index'])->name('recorrencias');
         Route::post('recorrencias', [RecorrenciaController::class, 'store'])->name('recorrencias.store');
         Route::post('recorrencias/{recorrencia}', [RecorrenciaController::class, 'update'])->name('recorrencias.update');
+
+        Route::get('faturas', [FaturaController::class, 'index'])->name('faturas');
+        Route::post('faturas/busca', [FaturaController::class, 'buscar'])->name('faturas.buscar');
+        Route::get('faturas/{fatura}/pdf', [FaturaController::class, 'pdf'])->name('faturas.pdf');
+        Route::get('faturas/{fatura}/despesas-em-aberto', [FaturaController::class, 'despesasEmAberto'])->name('faturas.despesas');
+        Route::post('faturas/{fatura}/lancamento', [FaturaController::class, 'lancar'])->name('faturas.lancar');
+        Route::post('faturas/{fatura}/despesa', [FaturaController::class, 'criarDespesa'])->name('faturas.criar-despesa');
+        Route::post('faturas/{fatura}/descarte', [FaturaController::class, 'descartar'])->name('faturas.descartar');
+        Route::post('faturas/{fatura}/leitura', [FaturaController::class, 'lerDeNovo'])->name('faturas.ler');
 
         Route::get('integracoes', [IntegracaoController::class, 'index'])->name('integracoes');
         Route::post('integracoes/{chave}', [IntegracaoController::class, 'update'])->whereIn('chave', $integracoes)->name('integracoes.update');
