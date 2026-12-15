@@ -3,16 +3,12 @@
 namespace Tests\Feature\Despesas;
 
 use App\Despesas\MudancaDeMes;
-use App\Enums\SituacaoDespesa;
 use App\Exceptions\OperacaoInvalida;
-use App\Filament\Resources\Despesas\Pages\ListDespesas;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Models\Recorrencia;
 use App\Models\User;
 use Carbon\CarbonImmutable;
-use Filament\Actions\Testing\TestAction;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class MoverDeMesTest extends TestCase
@@ -160,27 +156,5 @@ class MoverDeMesTest extends TestCase
 
         $this->postJson('/dados/mover', ['mes' => '2027-01', 'despesas' => [$internet->id]])->assertForbidden();
         $this->assertSame('2026-12-10', $internet->fresh()->vencimento->toDateString());
-    }
-
-    // Lista completa
-
-    public function test_move_em_lote_pela_lista(): void
-    {
-        $this->actingAs(User::factory()->financeiro()->create());
-        $a = $this->despesa('A', '2026-12-10');
-        $b = $this->despesa('B', '2026-12-11');
-
-        $fica = $this->despesa('Fica', '2026-12-12');
-
-        Livewire::test(ListDespesas::class)
-            ->selectTableRecords([$a, $b])
-            ->callAction(TestAction::make('moverDeMes')->table()->bulk(), data: ['mes' => '2027-03'])
-            ->assertHasNoActionErrors()
-            ->assertNotified('2 contas movidas para março 2027');
-
-        $this->assertSame('2027-03-10', $a->fresh()->vencimento->toDateString());
-        $this->assertSame('2027-03-11', $b->fresh()->vencimento->toDateString());
-        $this->assertSame('2026-12-12', $fica->fresh()->vencimento->toDateString());
-        $this->assertSame(SituacaoDespesa::APagar, $a->fresh()->situacao);
     }
 }

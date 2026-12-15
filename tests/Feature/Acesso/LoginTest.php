@@ -4,8 +4,8 @@ namespace Tests\Feature\Acesso;
 
 use App\Enums\EventoAcesso;
 use App\Models\User;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
 
@@ -112,7 +112,7 @@ class LoginTest extends TestCase
     public function test_codigo_de_recuperacao_entra_uma_vez_so(): void
     {
         $usuario = User::factory()->create(['email' => 'pessoa@unicpo.test']);
-        app(AppAuthentication::class)->saveRecoveryCodes($usuario, ['primeiro-codigo', 'segundo-codigo']);
+        $usuario->saveAppAuthenticationRecoveryCodes(array_map(Hash::make(...), ['primeiro-codigo', 'segundo-codigo']));
 
         $this->senha('pessoa@unicpo.test');
         $this->get('/entrar/codigo?recuperacao=1')->assertOk()->assertSee('Código de recuperação');
@@ -193,12 +193,6 @@ class LoginTest extends TestCase
 
         $this->assertGuest();
         $this->assertDatabaseHas('auditoria_acessos', ['user_id' => $usuario->id, 'evento' => EventoAcesso::Logout->value]);
-    }
-
-    public function test_sair_pelas_telas_antigas_volta_ao_login_novo(): void
-    {
-        $this->actingAs(User::factory()->create())->post('/antigo/logout')->assertRedirect('/entrar');
-        $this->assertGuest();
     }
 
     public function test_quem_ja_entrou_nao_ve_o_login(): void

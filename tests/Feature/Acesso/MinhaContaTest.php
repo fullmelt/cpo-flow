@@ -3,7 +3,6 @@
 namespace Tests\Feature\Acesso;
 
 use App\Models\User;
-use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Illuminate\Support\Facades\Hash;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
@@ -15,7 +14,7 @@ class MinhaContaTest extends TestCase
     public function test_mostra_dados_perfil_e_2fa_e_o_menu_leva_ate_ela(): void
     {
         $usuario = User::factory()->financeiro()->create(['name' => 'Bruna Lima']);
-        app(AppAuthentication::class)->saveRecoveryCodes($usuario, ['a-a', 'b-b', 'c-c']);
+        $usuario->saveAppAuthenticationRecoveryCodes(array_map(Hash::make(...), ['a-a', 'b-b', 'c-c']));
 
         $this->actingAs($usuario)->get('/minha-conta')
             ->assertOk()
@@ -75,7 +74,7 @@ class MinhaContaTest extends TestCase
     public function test_gera_novos_codigos_de_recuperacao_com_a_senha(): void
     {
         $usuario = User::factory()->create();
-        app(AppAuthentication::class)->saveRecoveryCodes($usuario, ['codigo-antigo']);
+        $usuario->saveAppAuthenticationRecoveryCodes(array_map(Hash::make(...), ['codigo-antigo']));
         $this->actingAs($usuario);
 
         $this->post('/minha-conta/codigos-de-recuperacao', ['senha_atual' => 'errada'])->assertSessionHasErrorsIn('codigos', 'senha_atual');
@@ -111,7 +110,7 @@ class MinhaContaTest extends TestCase
     public function test_sem_o_celular_troca_de_aplicativo_com_um_codigo_de_recuperacao(): void
     {
         $usuario = User::factory()->create();
-        app(AppAuthentication::class)->saveRecoveryCodes($usuario, ['codigo-guardado', 'outro-codigo']);
+        $usuario->saveAppAuthenticationRecoveryCodes(array_map(Hash::make(...), ['codigo-guardado', 'outro-codigo']));
         $this->actingAs($usuario);
 
         $this->post('/minha-conta/trocar-aplicativo', ['senha_atual' => self::SENHA, 'codigo' => 'codigo-errado'])

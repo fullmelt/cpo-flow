@@ -2,25 +2,15 @@
 
 namespace Tests\Feature\Cadastros;
 
-use App\Enums\TipoContaPagamento;
 use App\Exceptions\OperacaoInvalida;
-use App\Filament\Resources\Categorias\CategoriaResource;
-use App\Filament\Resources\Categorias\Pages\ManageCategorias;
-use App\Filament\Resources\CentrosCusto\Pages\ManageCentrosCusto;
-use App\Filament\Resources\ContasPagamento\Pages\ManageContasPagamento;
-use App\Filament\Resources\Fornecedores\Pages\ManageFornecedores;
 use App\Models\Categoria;
-use App\Models\CentroCusto;
-use App\Models\ContaPagamento;
-use App\Models\Fornecedor;
 use App\Models\User;
-use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Testing\TestAction;
-use Livewire\Livewire;
 use Tests\TestCase;
 
+/**
+ * Categoria em árvore: mudar de lugar leva as de dentro junto e não pode formar laço.
+ * Criar, editar e desativar cada cadastro está em Tests\Feature\Telas\CadastrosPelaTelaTest.
+ */
 class CadastrosTest extends TestCase
 {
     protected function setUp(): void
@@ -30,42 +20,24 @@ class CadastrosTest extends TestCase
         $this->actingAs(User::factory()->financeiro()->create());
     }
 
-    public function test_cria_fornecedor(): void
-    {
-        Livewire::test(ManageFornecedores::class)
-            ->callAction(CreateAction::class, data: [
-                'nome' => 'CloudTalk',
-                'documento' => '12.345.678/0001-90',
-                'email' => 'financeiro@cloudtalk.test',
-            ])
-            ->assertHasNoActionErrors();
-
-        $this->assertDatabaseHas('fornecedores', ['nome' => 'CloudTalk', 'ativo' => true]);
-    }
-
-    public function test_cria_subcategoria_e_mostra_o_caminho(): void
-    {
-        $pai = Categoria::factory()->create(['nome' => 'Tecnologia']);
-
-        Livewire::test(ManageCategorias::class)
-            ->callAction(CreateAction::class, data: ['nome' => 'Telefonia', 'categoria_pai_id' => $pai->id])
-            ->assertHasNoActionErrors()
-            ->assertSee('Tecnologia › Telefonia');
-    }
-
     public function test_poe_categoria_com_subcategorias_dentro_de_outra(): void
     {
         $setor = Categoria::factory()->create(['nome' => 'Setor de Tecnologia']);
         $software = Categoria::factory()->create(['nome' => 'Software']);
         Categoria::factory()->create(['nome' => 'Armazenamento', 'categoria_pai_id' => $software->id]);
 
-        Livewire::test(ManageCategorias::class)
-            ->callAction(TestAction::make(EditAction::class)->table($software), data: ['categoria_pai_id' => $setor->id])
-            ->assertHasNoActionErrors()
-            ->assertSee('Setor de Tecnologia › Software')
-            ->assertSee('Setor de Tecnologia › Software › Armazenamento');
+        $this->postJson("/dados/cadastros/categorias/{$software->id}", ['nome' => 'Software', 'paiId' => $setor->id, 'ativo' => true])
+            ->assertOk()
+            ->assertJsonPath('rotulo', 'Setor de Tecnologia › Software')
+            ->assertJsonPath('nivel', 1);
 
         $this->assertSame($setor->id, $software->fresh()->categoria_pai_id);
+        $itens = $this->getJson('/dados/cadastros/categorias')->assertOk()->json('itens');
+        $this->assertSame(
+            ['Setor de Tecnologia', 'Setor de Tecnologia › Software', 'Setor de Tecnologia › Software › Armazenamento'],
+            array_column($itens, 'rotulo'),
+        );
+        $this->assertSame([0, 1, 2], array_column($itens, 'nivel'));
     }
 
     public function test_categoria_nao_fica_dentro_dela_mesma_nem_de_uma_filha(): void
@@ -74,56 +46,17 @@ class CadastrosTest extends TestCase
         $nuvem = Categoria::factory()->create(['nome' => 'Nuvem', 'categoria_pai_id' => $software->id]);
         $outra = Categoria::factory()->create(['nome' => 'Outra']);
 
-        $opcoes = CategoriaResource::opcoesDePai($software);
-        $this->assertArrayNotHasKey($software->id, $opcoes);
-        $this->assertArrayNotHasKey($nuvem->id, $opcoes);
-        $this->assertArrayHasKey($outra->id, $opcoes);
+        foreach ([$software, $nuvem] as $pai) {
+            $this->postJson("/dados/cadastros/categorias/{$software->id}", ['nome' => 'Software', 'paiId' => $pai->id, 'ativo' => true])
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['paiId' => 'Uma categoria não pode ficar dentro dela mesma nem de uma subcategoria dela.']);
+        }
+        $this->assertNull($software->fresh()->categoria_pai_id);
 
-        Livewire::test(ManageCategorias::class)
-            ->callAction(TestAction::make(EditAction::class)->table($software), data: ['categoria_pai_id' => $nuvem->id])
-            ->assertHasActionErrors(['categoria_pai_id']);
+        $this->postJson("/dados/cadastros/categorias/{$software->id}", ['nome' => 'Software', 'paiId' => $outra->id, 'ativo' => true])->assertOk();
 
+        // O model recusa o laço mesmo fora da tela.
         $this->expectException(OperacaoInvalida::class);
-        $software->update(['categoria_pai_id' => $nuvem->id]);
-    }
-
-    public function test_codigo_do_centro_de_custo_e_unico(): void
-    {
-        CentroCusto::factory()->create(['codigo' => 'ADM']);
-
-        Livewire::test(ManageCentrosCusto::class)
-            ->callAction(CreateAction::class, data: ['codigo' => 'ADM', 'nome' => 'Outro'])
-            ->assertHasActionErrors(['codigo' => 'unique']);
-    }
-
-    public function test_cria_conta_de_pagamento(): void
-    {
-        Livewire::test(ManageContasPagamento::class)
-            ->callAction(CreateAction::class, data: ['nome' => 'Itaú CC', 'tipo' => TipoContaPagamento::ContaBancaria->value])
-            ->assertHasNoActionErrors();
-
-        $this->assertSame(TipoContaPagamento::ContaBancaria, ContaPagamento::firstWhere('nome', 'Itaú CC')->tipo);
-    }
-
-    public function test_cadastro_se_desativa_mas_nao_se_exclui(): void
-    {
-        $fornecedor = Fornecedor::factory()->create();
-
-        Livewire::test(ManageFornecedores::class)
-            ->assertActionDoesNotExist(TestAction::make(DeleteAction::class)->table($fornecedor))
-            ->callAction(TestAction::make(EditAction::class)->table($fornecedor), data: ['ativo' => false])
-            ->assertHasNoActionErrors();
-
-        $this->assertFalse($fornecedor->fresh()->ativo);
-    }
-
-    public function test_perfil_consulta_ve_cadastros_mas_nao_altera(): void
-    {
-        $this->actingAs(User::factory()->consulta()->create());
-        $fornecedor = Fornecedor::factory()->create();
-
-        Livewire::test(ManageFornecedores::class)
-            ->assertActionHidden(CreateAction::class)
-            ->assertActionHidden(TestAction::make(EditAction::class)->table($fornecedor));
+        $outra->update(['categoria_pai_id' => $nuvem->id]);
     }
 }

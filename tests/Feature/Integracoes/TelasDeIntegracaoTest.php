@@ -2,16 +2,10 @@
 
 namespace Tests\Feature\Integracoes;
 
-use App\Filament\Resources\Despesas\Pages\ViewDespesa;
-use App\Filament\Resources\Despesas\RelationManagers\ImportacoesRelationManager;
-use App\Models\Despesa;
 use App\Models\Integracao;
-use App\Models\Recorrencia;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class TelasDeIntegracaoTest extends TestCase
@@ -133,46 +127,5 @@ class TelasDeIntegracaoTest extends TestCase
         $this->postJson('/dados/integracoes/cloudtalk', ['ativa' => false])->assertForbidden();
         $this->postJson('/dados/integracoes/cloudtalk/teste')->assertForbidden();
         $this->get('/')->assertDontSee('href="'.route('integracoes').'"', escape: false);
-    }
-
-    public function test_importar_valor_pela_tela_da_despesa(): void
-    {
-        $this->actingAs(User::factory()->financeiro()->create());
-
-        $integracao = Integracao::para('cloudtalk');
-        $integracao->fill(['ativa' => true, 'configuracao' => ['moeda' => 'USD', 'licencas_centavos' => 10000, 'acrescimo_percentual' => '0']]);
-        $integracao->atualizarCredenciais(['api_key_id' => 'id', 'api_key_secret' => 'segredo']);
-        $integracao->save();
-
-        Http::fake([
-            'my.cloudtalk.io/*' => Http::response(['responseData' => ['itemsCount' => 1, 'pageCount' => 1, 'pageNumber' => 1, 'data' => [['BillingCall' => ['price' => '1.000000']]]]]),
-            'olinda.bcb.gov.br/*' => Http::response(['value' => [
-                ['cotacaoVenda' => 5.0, 'dataHoraCotacao' => '2026-11-30 13:05:00.000', 'tipoBoletim' => 'Fechamento PTAX'],
-            ]]),
-        ]);
-
-        $recorrencia = Recorrencia::factory()->cloudTalk()->create(['inicio' => '2026-11-01']);
-        $recorrencia->gerarDespesas(CarbonImmutable::parse('2026-11-01'));
-        $despesa = $recorrencia->despesas()->sole();
-
-        Livewire::test(ViewDespesa::class, ['record' => $despesa->getRouteKey()])
-            ->callAction('importarValor')
-            ->assertNotified('Valor importado: R$ 505,00');
-
-        $this->assertSame(50500, $despesa->fresh()->valor_centavos);
-
-        Livewire::test(ImportacoesRelationManager::class, ['ownerRecord' => $despesa, 'pageClass' => ViewDespesa::class])
-            ->assertCanSeeTableRecords($despesa->importacoes);
-    }
-
-    public function test_acao_de_importar_some_em_despesa_avulsa(): void
-    {
-        $this->actingAs(User::factory()->financeiro()->create());
-        $despesa = Despesa::factory()->create(['valor_centavos' => null]);
-
-        Livewire::test(ViewDespesa::class, ['record' => $despesa->getRouteKey()])
-            ->assertActionHidden('importarValor');
-
-        $this->assertFalse(ImportacoesRelationManager::canViewForRecord($despesa, ViewDespesa::class));
     }
 }

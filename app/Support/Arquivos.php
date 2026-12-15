@@ -33,7 +33,7 @@ final class Arquivos
 
     public static function disco(): Filesystem
     {
-        return Storage::disk(config('filament.default_filesystem_disk'));
+        return Storage::disk(config('filesystems.default'));
     }
 
     public static function link(string $caminho): string

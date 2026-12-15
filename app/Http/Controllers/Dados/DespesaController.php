@@ -63,7 +63,7 @@ class DespesaController extends Controller
             'pago_em' => $v['pagoEm'],
             'valor_centavos' => (int) $v['valor'],
             'conta_pagamento_id' => isset($v['contaPagamentoId']) ? (int) $v['contaPagamentoId'] : null,
-            'comprovante' => $arquivo->store(Arquivos::DIRETORIO_COMPROVANTES, config('filament.default_filesystem_disk')),
+            'comprovante' => $arquivo->store(Arquivos::DIRETORIO_COMPROVANTES, config('filesystems.default')),
             'nome_comprovante' => $arquivo->getClientOriginalName(),
             'observacoes' => $v['observacoes'] ?? null,
         ]);

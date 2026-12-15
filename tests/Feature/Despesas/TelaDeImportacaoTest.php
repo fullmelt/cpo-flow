@@ -2,14 +2,12 @@
 
 namespace Tests\Feature\Despesas;
 
-use App\Filament\Resources\Despesas\Pages\ListDespesas;
 use App\Models\Categoria;
 use App\Models\Despesa;
 use App\Models\PlanilhaImportada;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class TelaDeImportacaoTest extends TestCase
@@ -155,15 +153,9 @@ class TelaDeImportacaoTest extends TestCase
             'linhas_ignoradas' => 0,
         ]);
         $importada = Despesa::factory()->create(['planilha_importada_id' => $planilha->id]);
-        $lancada = Despesa::factory()->create();
+        Despesa::factory()->create();
 
-        Livewire::test(ListDespesas::class)
-            ->assertActionVisible('importar')
-            ->assertActionHasUrl('importar', route('importar-planilha'))
-            ->set('activeTab', 'todas')
-            ->filterTable('planilha_importada_id', $planilha->id)
-            ->assertCanSeeTableRecords([$importada])
-            ->assertCanNotSeeTableRecords([$lancada]);
+        $this->get('/despesas')->assertOk()->assertSee('href="'.route('importar-planilha').'"', false);
 
         $historico = $this->getJson('/dados/planilhas')->assertOk()->json('historico.0');
         $this->assertSame('historico.xlsx', $historico['nomeArquivo']);
@@ -172,10 +164,11 @@ class TelaDeImportacaoTest extends TestCase
             ->assertOk()
             ->assertJsonPath('quantidade', 1)
             ->assertJsonPath('despesas.0.id', $importada->id);
+        $this->getJson('/dados/despesas?aba=todas')->assertJsonPath('quantidade', 2);
 
         $this->actingAs(User::factory()->consulta()->create());
 
-        Livewire::test(ListDespesas::class)->assertActionHidden('importar');
+        $this->get('/despesas')->assertOk()->assertDontSee('href="'.route('importar-planilha').'"', false);
         $this->get('/importar-planilha')->assertForbidden();
         $this->post('/dados/planilhas/arquivo', ['planilha' => $this->arquivo("a;b\n1;2\n")], ['Accept' => 'application/json'])->assertForbidden();
         $this->get('/dados/planilhas/modelo')->assertForbidden();

@@ -11,25 +11,27 @@ use App\Models\Integracao;
 use App\Models\Perfil;
 use App\Models\Recorrencia;
 use App\Models\User;
-use Filament\Facades\Filament;
+use App\Telas\Menu;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Spatie\Activitylog\Models\Activity;
 
 /**
- * Telas novas (Blade + JavaScript puro, sem Filament). Os dados chegam pelo
+ * Telas (Blade + JavaScript puro). Os dados chegam pelo
  * JavaScript, nas rotas /dados/*.
  */
 class TelasController extends Controller
 {
     /**
-     * Contas do mês. Quem não vê despesas vai para as telas antigas.
+     * Contas do mês. Quem não vê despesas vai para a primeira tela que o perfil abre.
      */
     public function despesas(Request $request): View|RedirectResponse
     {
         if (! $request->user()->can('viewAny', Despesa::class)) {
-            return redirect()->to(Filament::getPanel('app')->getUrl());
+            $outra = collect(Menu::secoes())->flatten(1)->first(fn (array $item): bool => $item['url'] !== route('inicio'));
+
+            return redirect()->to($outra['url'] ?? route('conta'));
         }
 
         return view('telas.despesas');

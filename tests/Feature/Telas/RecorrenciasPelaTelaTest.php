@@ -102,8 +102,16 @@ class RecorrenciasPelaTelaTest extends TestCase
         $this->assertNull(Recorrencia::find($id)->valor_centavos);
         $this->assertSame(SituacaoDespesa::AguardandoValor, Recorrencia::find($id)->despesas()->first()->situacao);
 
-        $this->postJson('/dados/recorrencias', $this->dados(['tipoValor' => 'integracao', 'valor' => null, 'integracao' => 'cloudtalk']))
-            ->assertCreated()->assertJsonPath('recorrencia.integracaoNome', 'CloudTalk');
+        $id = $this->postJson('/dados/recorrencias', $this->dados([
+            'descricao' => 'CloudTalk', 'tipoValor' => 'integracao', 'valor' => null, 'integracao' => 'cloudtalk',
+            'diaVencimento' => 15, 'mesesAposCompetencia' => 1,
+        ]))->assertCreated()->assertJsonPath('recorrencia.integracaoNome', 'CloudTalk')->json('recorrencia.id');
+
+        // A de integração nasce aguardando o valor, vence no mês seguinte e sabe de qual conector vem.
+        $despesa = Recorrencia::find($id)->despesas()->orderBy('competencia')->first();
+        $this->assertSame(SituacaoDespesa::AguardandoValor, $despesa->situacao);
+        $this->assertSame('2027-01-15', $despesa->vencimento->toDateString());
+        $this->assertSame('cloudtalk', $despesa->integracaoDeOrigem());
     }
 
     public function test_validacoes(): void

@@ -150,7 +150,7 @@ class ListaDeDespesasTest extends TestCase
 
     public function test_detalhe_com_pagamentos_estorno_e_comprovante(): void
     {
-        Storage::fake(config('filament.default_filesystem_disk'));
+        Storage::fake('local');
         $financeiro = User::factory()->financeiro()->create(['name' => 'Bruna Financeiro']);
         $this->actingAs($financeiro);
         $recorrencia = Recorrencia::factory()->create(['descricao' => 'Internet mensal']);

@@ -86,7 +86,7 @@ class DespesaRequest extends FormRequest
         }
 
         foreach ($this->file('anexos', []) as $arquivo) {
-            $caminho = $arquivo->store(Arquivos::DIRETORIO_ANEXOS, config('filament.default_filesystem_disk'));
+            $caminho = $arquivo->store(Arquivos::DIRETORIO_ANEXOS, config('filesystems.default'));
             $anexos[] = $caminho;
             $nomes[$caminho] = $arquivo->getClientOriginalName();
         }

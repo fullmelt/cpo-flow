@@ -10,8 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * O 2FA é obrigatório para todos: quem entrou com a senha e ainda não configurou o
- * aplicativo autenticador só chega à tela de configuração. Vale para as telas novas
- * e para as do Filament (/antigo).
+ * aplicativo autenticador só chega à tela de configuração.
  */
 class ExigirDoisFatores
 {

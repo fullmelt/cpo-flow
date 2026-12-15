@@ -6,22 +6,16 @@ use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Exceptions\OperacaoInvalida;
-use App\Filament\Resources\Categorias\Pages\ManageCategorias;
 use App\Models\Categoria;
 use App\Models\Despesa;
-use App\Models\Perfil;
 use App\Models\Recorrencia;
 use App\Models\User;
-use Filament\Actions\CreateAction;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\Testing\TestAction;
-use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
 /**
  * Categoria se exclui: o que usa ela vai para outra, e as subcategorias sobem um nível.
+ * A tela pergunta o que vai acontecer em GET /dados/categorias/{id}/exclusao e exclui no POST.
  */
 class ExcluirCategoriaTest extends TestCase
 {
@@ -32,19 +26,15 @@ class ExcluirCategoriaTest extends TestCase
         $this->actingAs(User::factory()->financeiro()->create());
     }
 
-    private function excluir(Categoria $categoria): TestAction
-    {
-        return TestAction::make(DeleteAction::class)->table($categoria);
-    }
-
     public function test_exclui_categoria_sem_uso_e_registra_na_trilha(): void
     {
         $vazia = Categoria::factory()->create(['nome' => 'Lançada por engano']);
 
-        Livewire::test(ManageCategorias::class)
-            ->callAction($this->excluir($vazia))
-            ->assertHasNoActionErrors()
-            ->assertNotified('Categoria excluída');
+        $this->getJson("/dados/categorias/{$vazia->id}/exclusao")
+            ->assertOk()
+            ->assertJsonPath('precisaDestino', false)
+            ->assertJsonPath('texto', fn (string $texto): bool => str_starts_with($texto, 'Ela não tem despesas nem recorrências.'));
+        $this->postJson("/dados/categorias/{$vazia->id}/exclusao")->assertNoContent();
 
         $this->assertModelMissing($vazia);
         $this->assertTrue(Activity::query()
@@ -68,14 +58,14 @@ class ExcluirCategoriaTest extends TestCase
         $paga->forceFill(['situacao' => SituacaoDespesa::Paga, 'aprovacao' => null])->saveQuietly();
         $recorrencia = Recorrencia::factory()->create(['categoria_id' => $antiga->id]);
 
-        Livewire::test(ManageCategorias::class)
-            ->mountAction($this->excluir($antiga))
-            ->assertMountedActionModalSee('Ela tem 3 despesas e 1 recorrência')
-            ->callMountedAction()
-            ->assertHasActionErrors(['destino' => 'required'])
-            ->setActionData(['destino' => $destino->id])
-            ->callMountedAction()
-            ->assertHasNoActionErrors();
+        $this->getJson("/dados/categorias/{$antiga->id}/exclusao")
+            ->assertOk()
+            ->assertJsonPath('precisaDestino', true)
+            ->assertJsonPath('texto', fn (string $texto): bool => str_contains($texto, 'Ela tem 3 despesas e 1 recorrência'));
+        $this->postJson("/dados/categorias/{$antiga->id}/exclusao")->assertUnprocessable();
+        $this->assertModelExists($antiga);
+
+        $this->postJson("/dados/categorias/{$antiga->id}/exclusao", ['destinoId' => $destino->id])->assertNoContent();
 
         $this->assertModelMissing($antiga);
         $this->assertSame($destino->id, $aprovada->fresh()->categoria_id);
@@ -101,15 +91,12 @@ class ExcluirCategoriaTest extends TestCase
         $solta = Categoria::factory()->create(['nome' => 'Solta']);
         $filhaDaSolta = Categoria::factory()->create(['nome' => 'Filha', 'categoria_pai_id' => $solta->id]);
 
-        Livewire::test(ManageCategorias::class)
-            ->mountAction($this->excluir($software))
-            ->assertMountedActionModalSee('A subcategoria dela passa para dentro de "Setor de Tecnologia"')
-            ->callMountedAction()
-            ->assertHasNoActionErrors()
-            ->mountAction($this->excluir($solta))
-            ->assertMountedActionModalSee('A subcategoria dela vira categoria principal')
-            ->callMountedAction()
-            ->assertHasNoActionErrors();
+        $this->getJson("/dados/categorias/{$software->id}/exclusao")
+            ->assertJsonPath('texto', fn (string $texto): bool => str_contains($texto, 'A subcategoria dela passa para dentro de "Setor de Tecnologia"'));
+        $this->postJson("/dados/categorias/{$software->id}/exclusao")->assertNoContent();
+        $this->getJson("/dados/categorias/{$solta->id}/exclusao")
+            ->assertJsonPath('texto', fn (string $texto): bool => str_contains($texto, 'A subcategoria dela vira categoria principal'));
+        $this->postJson("/dados/categorias/{$solta->id}/exclusao")->assertNoContent();
 
         $this->assertSame($setor->id, $nuvem->fresh()->categoria_pai_id);
         $this->assertNull($filhaDaSolta->fresh()->categoria_pai_id);
@@ -130,33 +117,11 @@ class ExcluirCategoriaTest extends TestCase
             }
         }
 
-        // Na tela, a própria e as inativas nem aparecem como destino.
-        Livewire::test(ManageCategorias::class)
-            ->mountAction($this->excluir($antiga))
-            ->setActionData(['destino' => $inativa->id])
-            ->callMountedAction()
-            ->assertHasActionErrors(['destino']);
-    }
-
-    public function test_quem_nao_edita_despesas_so_exclui_categoria_sem_uso(): void
-    {
-        $perfil = Perfil::create(['name' => 'Cadastrador', 'guard_name' => 'web']);
-        $perfil->definirPermissoes(['despesas.ver', 'cadastros.editar']);
-        $cadastrador = User::factory()->create();
-        $cadastrador->assignRole($perfil);
-
-        $emUso = Categoria::factory()->create();
-        Despesa::factory()->create(['categoria_id' => $emUso->id]);
-        $vazia = Categoria::factory()->create();
-
-        $this->actingAs($cadastrador);
-        Livewire::test(ManageCategorias::class)
-            ->assertActionHidden($this->excluir($emUso))
-            ->assertActionVisible($this->excluir($vazia));
-
-        $this->actingAs(User::factory()->consulta()->create());
-        Livewire::test(ManageCategorias::class)
-            ->assertActionHidden($this->excluir($vazia));
+        // Pela tela também: nem a própria, nem inativa.
+        foreach ([$antiga, $inativa] as $destino) {
+            $this->postJson("/dados/categorias/{$antiga->id}/exclusao", ['destinoId' => $destino->id])->assertUnprocessable();
+        }
+        $this->assertModelExists($antiga);
     }
 
     public function test_nome_repetido_no_mesmo_lugar_e_recusado(): void
@@ -165,32 +130,18 @@ class ExcluirCategoriaTest extends TestCase
         $software = Categoria::factory()->create(['nome' => 'Software', 'categoria_pai_id' => $setor->id]);
         $outra = Categoria::factory()->create(['nome' => 'Software']);
 
-        $tela = fn () => Livewire::test(ManageCategorias::class);
+        $salvar = fn (?Categoria $categoria, array $dados) => $this->postJson(
+            '/dados/cadastros/categorias'.($categoria ? "/{$categoria->id}" : ''),
+            $dados + ['ativo' => true],
+        );
 
-        $tela()->callAction(CreateAction::class, data: ['nome' => 'SOFTWARE', 'categoria_pai_id' => $setor->id])
-            ->assertHasActionErrors(['nome']);
-        $tela()->callAction(CreateAction::class, data: ['nome' => 'Software', 'categoria_pai_id' => null])
-            ->assertHasActionErrors(['nome']);
+        $salvar(null, ['nome' => 'SOFTWARE', 'paiId' => $setor->id])->assertUnprocessable()->assertJsonValidationErrors('nome');
+        $salvar(null, ['nome' => 'Software', 'paiId' => null])->assertUnprocessable()->assertJsonValidationErrors('nome');
         // Em outro lugar pode, e a própria categoria salva com o nome dela.
-        $tela()->callAction(CreateAction::class, data: ['nome' => 'Software', 'categoria_pai_id' => $outra->id])
-            ->assertHasNoActionErrors();
-        $tela()->callAction(TestAction::make(EditAction::class)->table($software), data: ['nome' => 'Software', 'ativo' => false])
-            ->assertHasNoActionErrors();
+        $salvar(null, ['nome' => 'Software', 'paiId' => $outra->id])->assertCreated();
+        $salvar($software, ['nome' => 'Software', 'paiId' => $setor->id, 'ativo' => false])->assertOk();
         // Pôr a "Software" solta dentro do setor esbarraria na que já está lá.
-        $tela()->callAction(TestAction::make(EditAction::class)->table($outra), data: ['categoria_pai_id' => $setor->id])
-            ->assertHasActionErrors(['nome']);
-    }
-
-    public function test_busca_pelo_caminho_traz_as_de_dentro(): void
-    {
-        $setor = Categoria::factory()->create(['nome' => 'Setor de Tecnologia']);
-        $software = Categoria::factory()->create(['nome' => 'Software', 'categoria_pai_id' => $setor->id]);
-        $nuvem = Categoria::factory()->create(['nome' => 'Nuvem', 'categoria_pai_id' => $software->id]);
-        $aluguel = Categoria::factory()->create(['nome' => 'Aluguel']);
-
-        Livewire::test(ManageCategorias::class)
-            ->searchTable('tecnologia')
-            ->assertCanSeeTableRecords([$setor, $software, $nuvem])
-            ->assertCanNotSeeTableRecords([$aluguel]);
+        $salvar($outra, ['nome' => 'Software', 'paiId' => $setor->id])->assertUnprocessable()->assertJsonValidationErrors('nome');
+        $this->assertNull($outra->fresh()->categoria_pai_id);
     }
 }

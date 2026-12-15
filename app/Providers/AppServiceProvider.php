@@ -6,7 +6,6 @@ use App\Categorias\ClassificadorClaude;
 use App\Categorias\ClassificadorDeCategorias;
 use App\Faturas\LeitorClaude;
 use App\Faturas\LeitorDeFaturas;
-use App\Http\Responses\DepoisDoLogout;
 use App\Models\AuditoriaAcesso;
 use App\Models\Categoria;
 use App\Models\CentroCusto;
@@ -15,8 +14,6 @@ use App\Models\Fornecedor;
 use App\Policies\AuditoriaPolicy;
 use App\Policies\CadastroPolicy;
 use App\Policies\CategoriaPolicy;
-use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
-use Filament\Forms\Components\DatePicker;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -30,7 +27,6 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(LeitorDeFaturas::class, LeitorClaude::class);
         $this->app->bind(ClassificadorDeCategorias::class, ClassificadorClaude::class);
-        $this->app->bind(LogoutResponse::class, DepoisDoLogout::class);
     }
 
     public function boot(): void
@@ -51,13 +47,6 @@ class AppServiceProvider extends ServiceProvider
         }
 
         Gate::policy(Categoria::class, CategoriaPolicy::class);
-
-        // Uploads em andamento ficam no disco local do servidor; só o arquivo final vai para o
-        // bucket. Assim o navegador não precisa enviar direto ao bucket (o que exigiria CORS lá).
-        config(['livewire.temporary_file_upload.disk' => config('livewire.temporary_file_upload.disk') ?? 'local']);
-
-        // O seletor nativo segue o idioma do sistema operacional (mm/dd/aaaa em muitos computadores).
-        DatePicker::configureUsing(fn (DatePicker $campo) => $campo->native(false)->displayFormat('d/m/Y'));
 
         Password::defaults(function () {
             $regra = Password::min(12)->letters()->numbers();
