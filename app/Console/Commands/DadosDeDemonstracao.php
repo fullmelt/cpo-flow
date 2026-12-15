@@ -63,6 +63,7 @@ class DadosDeDemonstracao extends Command
 
         $administrador = $this->usuario('Ana Souza', 'ana@unicpo.test', Perfis::ADMINISTRADOR);
         $financeiro = $this->usuario('Bruno Lima', 'bruno@unicpo.test', Perfis::FINANCEIRO);
+        $administrador->update(['aviso_vencimento_dias' => 3]);
         $this->usuario('Carla Dias', 'carla@unicpo.test', Perfis::CONSULTA);
         $this->usuario('Diego Alves', 'diego@unicpo.test', Perfis::FINANCEIRO, comDoisFatores: false);
         $this->usuario('Elisa Rocha', 'elisa@unicpo.test', Perfis::CONSULTA)->update(['ativo' => false]);

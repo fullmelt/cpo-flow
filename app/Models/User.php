@@ -14,7 +14,7 @@ use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password', 'ativo'])]
+#[Fillable(['name', 'email', 'password', 'ativo', 'aviso_vencimento_dias'])]
 #[Hidden(['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
 class User extends Authenticatable
 {
@@ -42,6 +42,8 @@ class User extends Authenticatable
             'ultimo_acesso_em' => 'datetime',
             'password' => 'hashed',
             'ativo' => 'boolean',
+            'aviso_vencimento_dias' => 'integer',
+            'aviso_vencimento_enviado_em' => 'date',
             // 2FA (App\Acesso\DoisFatores): segredo do aplicativo e hashes dos códigos de recuperação.
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',
@@ -82,7 +84,7 @@ class User extends Authenticatable
         // pelos eventos de acesso, nunca o valor.
         return LogOptions::defaults()
             ->useLogName('usuarios')
-            ->logOnly(['name', 'email', 'ativo'])
+            ->logOnly(['name', 'email', 'ativo', 'aviso_vencimento_dias'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs();
     }

@@ -264,4 +264,17 @@ class AcessoAoPainelTest extends TestCase
         $this->postJson('/dados/cadastros/categorias', ['nome' => 'Nova'])->assertCreated();
         $this->postJson('/dados/recorrencias', $recorrenciaNova)->assertCreated();
     }
+
+    public function test_aviso_de_vencimento_so_para_quem_ve_despesas(): void
+    {
+        foreach (['consulta', 'aprovador', 'financeiro', 'administrador'] as $perfil) {
+            $this->actingAs(User::factory()->{$perfil}()->create())
+                ->post('/minha-conta/avisos', ['aviso_vencimento_dias' => '3'])
+                ->assertRedirect('/minha-conta');
+        }
+
+        $this->actingAs(User::factory()->create())
+            ->post('/minha-conta/avisos', ['aviso_vencimento_dias' => '3'])
+            ->assertForbidden();
+    }
 }
