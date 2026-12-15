@@ -40,26 +40,16 @@ administrador.
 
 ## O menu
 
-Depois de entrar, o sistema abre nas **Contas do mês** (capítulo Despesas). Ela é a primeira tela do visual novo: o
-CPO Flow está mudando de cara aos poucos, e as outras telas continuam como eram até serem refeitas.
+Depois de entrar, o sistema abre nas **Contas do mês** (capítulo Despesas). O menu abre pelo botão **☰**, no alto à
+direita, ao lado do botão de tema (☾ claro / ☀ escuro). Ele mostra só as seções que o seu perfil abre; embaixo ficam
+**Minha conta** e **Sair**.
 
-Nas telas novas, o menu abre pelo botão **☰**, no alto à direita, ao lado do botão de tema (☾ claro / ☀ escuro). Ele
-mostra só as seções que o seu perfil abre, e as que ainda estão no visual anterior levam a marca **tela antiga**. Embaixo
-ficam **Minha conta** e **Sair**.
-
-![Menu das telas novas](/ajuda/despesas-mes-menu.jpg)
+![Menu](/ajuda/despesas-mes-menu.jpg)
 
 - **Financeiro**: contas do mês, painel, lista de despesas, recorrências, faturas recebidas e importação de planilha.
 - **Cadastros**: fornecedores, categorias, centros de custo e contas de pagamento.
 - **Administração**: usuários, perfis e permissões, integrações e as trilhas de auditoria (só administradores).
-- **Ajuda**: este manual.
-
-Nas telas antigas, o menu fica recolhido à esquerda, só com os ícones. Passe o mouse sobre um ícone para ver o nome da
-página; para abrir o menu inteiro, clique na seta **›** no canto superior esquerdo (no celular, no botão **☰**). Os
-títulos dos grupos recolhem e abrem com um clique. **Financeiro › Contas do mês** leva de volta à tela nova. No canto
-superior direito ficam a busca e o menu da sua conta (Minha conta, tema claro ou escuro e sair).
-
-![Menu das telas antigas, aberto](/ajuda/menu-aberto.jpg)
+- **Ajuda**: este manual, um capítulo por vez, com o botão **Baixar PDF** para o manual inteiro.
 
 ## Regras que valem para o sistema todo
 

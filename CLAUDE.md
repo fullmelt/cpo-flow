@@ -33,14 +33,15 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   Os dados vão e vêm em JSON por `/dados/*` (controllers em `App\Http\Controllers\Dados`, nomes em camelCase, dinheiro
   em centavos); cada ação confere a policy no servidor e as regras ficam no model (`OperacaoInvalida` vira 422).
   O JavaScript não é otimista: manda, espera e recarrega. Texto no HTML sempre por `CPO.ui.esc()`. O menu das telas
-  novas vem de `App\Telas\Menu` (só o que o perfil abre; o que ainda é Filament leva "tela antiga").
+  novas vem de `App\Telas\Menu` (só o que o perfil abre).
   O que toda tela tem em comum fica em `CPO.tela.iniciar()` (`public/js/tela.js`: aviso, confirmação, erros de campo,
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
   `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`), faturas recebidas
   (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`), o painel (`/painel`), a lista e
   o detalhe de despesas (`/despesas`, `/despesas/{id}`) e usuários e perfis (`/usuarios`, `/perfis`, com as regras de
-  aprovação; `Dados\UsuarioController`, `Dados\PerfilController`) já estão aqui; os recursos antigos de cadastros, recorrências e
+  aprovação; `Dados\UsuarioController`, `Dados\PerfilController`), as trilhas de auditoria (`/auditoria/acessos`,
+  `/auditoria/acoes`, `Dados\AuditoriaController`) e o manual (`/manual/{capitulo}`) já estão aqui; os recursos antigos de cadastros, recorrências e
   despesas ficam fora do menu, mas continuam servindo o `CadastroRapido` das telas que ainda são Filament. Seletor de
   cadastro em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
   Login (`/entrar`, depois `/entrar/codigo`), esqueci a senha, configuração do 2FA (`/configurar-2fa`) e Minha conta
@@ -110,7 +111,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   desenha. Gráficos em SVG por `CPO.graficos` (`public/js/graficos.js`: `colunas()` e `barras()`, uma série na cor
   `--grafico`, dica no mouse e no teclado e "Ver em tabela"); antes de mexer em gráfico, siga a skill de visualização
   (cor validada nos dois temas, sem legenda para uma série, sem número em toda barra).
-- Manual (Ajuda › Manual): capítulos em `resources/manual/NN-nome.md`, capturas e PDF em `public/ajuda`, gerados por
+- Manual (Ajuda › Manual, `/manual/{capitulo}` no `TelasController`; o PDF sai de `/manual/completo`): capítulos em
+  `resources/manual/NN-nome.md`, capturas e PDF em `public/ajuda`, gerados por
   `scripts/manual/gerar.sh` (dados de `cpo:demonstracao`, passos em `scripts/manual/capturas.mjs`). Tela nova ou mudada
   atualiza o capítulo e as capturas no mesmo PR. As capturas nunca confirmam ação que chama serviço de fora.
 - Railway: use só `.railway/railway.ts`. `railway.json` e `railway.toml` estão descontinuados.

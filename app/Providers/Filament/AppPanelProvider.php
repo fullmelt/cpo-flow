@@ -6,7 +6,7 @@ use App\Cadastros\TipoDeCadastro;
 use App\Filament\Avatares\IniciaisLocais;
 use App\Http\Middleware\Autenticar;
 use App\Http\Middleware\ExigirDoisFatores;
-use App\Manual\Manual;
+use App\Models\AuditoriaAcesso;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Integracao;
@@ -29,8 +29,8 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Spatie\Activitylog\Models\Activity;
 
 class AppPanelProvider extends PanelProvider
 {
@@ -120,6 +120,23 @@ class AppPanelProvider extends PanelProvider
                     ->group('Administração')
                     ->sort(3)
                     ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Integracao::class)),
+                NavigationItem::make('Trilha de acessos')
+                    ->url(fn (): string => route('auditoria.acessos'))
+                    ->icon(Heroicon::OutlinedFingerPrint)
+                    ->group('Administração')
+                    ->sort(4)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', AuditoriaAcesso::class)),
+                NavigationItem::make('Trilha de ações')
+                    ->url(fn (): string => route('auditoria.acoes'))
+                    ->icon(Heroicon::OutlinedClipboardDocumentList)
+                    ->group('Administração')
+                    ->sort(5)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Activity::class)),
+                NavigationItem::make('Manual')
+                    ->url(fn (): string => route('manual'))
+                    ->icon(Heroicon::OutlinedBookOpen)
+                    ->group('Ajuda')
+                    ->sort(1),
                 ...array_map(fn (TipoDeCadastro $tipo): NavigationItem => NavigationItem::make($tipo->titulo())
                     ->url(fn (): string => route('cadastros', $tipo->value))
                     ->icon(match ($tipo) {
@@ -138,10 +155,6 @@ class AppPanelProvider extends PanelProvider
                 'Administração',
                 'Ajuda',
             ])
-            // Versão do manual para imprimir ou gerar o PDF, sem o menu do sistema.
-            ->authenticatedRoutes(fn () => Route::get('manual/completo', fn () => view('manual.completo', [
-                'capitulos' => Manual::capitulos(),
-            ]))->name('manual.completo'))
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

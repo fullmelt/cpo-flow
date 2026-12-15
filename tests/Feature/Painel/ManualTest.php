@@ -2,10 +2,8 @@
 
 namespace Tests\Feature\Painel;
 
-use App\Filament\Pages\Manual as PaginaDoManual;
 use App\Manual\Manual;
 use App\Models\User;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class ManualTest extends TestCase
@@ -47,27 +45,38 @@ class ManualTest extends TestCase
     public function test_qualquer_perfil_le_o_manual_e_navega_pelos_capitulos(): void
     {
         $this->actingAs(User::factory()->consulta()->create());
-        [$primeiro, $segundo] = Manual::capitulos()->values()->take(2)->all();
+        [$primeiro, $segundo, $terceiro] = Manual::capitulos()->values()->take(3)->all();
 
-        $this->get(PaginaDoManual::getUrl())->assertOk()->assertSee($primeiro['titulo']);
+        $this->get('/manual')
+            ->assertOk()
+            ->assertSee($primeiro['titulo'])
+            ->assertSee(route('manual', $segundo['slug']), false);
 
-        Livewire::withQueryParams(['capitulo' => $segundo['slug']])
-            ->test(PaginaDoManual::class)
-            ->assertSee($segundo['titulo'])
-            ->assertSee($primeiro['titulo']);
+        $this->get(route('manual', $segundo['slug']))
+            ->assertOk()
+            ->assertSee('aria-current="page"', false)
+            ->assertSee(route('manual', $primeiro['slug']).'" rel="prev"', false)
+            ->assertSee(route('manual', $terceiro['slug']).'" rel="next"', false);
 
         // Capítulo que não existe cai no primeiro.
-        Livewire::withQueryParams(['capitulo' => 'nao-existe'])
-            ->test(PaginaDoManual::class)
-            ->assertOk();
+        $this->get('/manual/nao-existe')->assertOk()->assertSee($primeiro['titulo']);
+    }
+
+    public function test_endereco_antigo_do_manual_redireciona(): void
+    {
+        $this->actingAs(User::factory()->consulta()->create());
+
+        $this->get('/antigo/manual?capitulo=usuarios')->assertRedirect('/manual/usuarios');
+        $this->get('/antigo/manual')->assertRedirect('/manual');
+        $this->get('/antigo/manual/completo')->assertRedirect('/manual/completo');
     }
 
     public function test_versao_para_imprimir_exige_login(): void
     {
-        $this->get('/antigo/manual/completo')->assertRedirect('/entrar');
+        $this->get('/manual/completo')->assertRedirect('/entrar');
 
         $this->actingAs(User::factory()->consulta()->create())
-            ->get('/antigo/manual/completo')
+            ->get('/manual/completo')
             ->assertOk()
             ->assertSee('Manual do CPO Flow')
             ->assertSee(Manual::capitulos()->first()['titulo']);

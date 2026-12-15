@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Cadastros\TipoDeCadastro;
+use App\Manual\Manual;
+use App\Models\AuditoriaAcesso;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Integracao;
@@ -13,6 +15,7 @@ use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * Telas novas (Blade + JavaScript puro, sem Filament). Os dados chegam pelo
@@ -128,5 +131,53 @@ class TelasController extends Controller
         abort_unless($request->user()->can('viewAny', Perfil::class), 403);
 
         return view('telas.perfis');
+    }
+
+    /**
+     * Trilha de ações: quem criou ou mudou o quê, com antes e depois. Só leitura.
+     */
+    public function trilhaDeAcoes(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', Activity::class), 403);
+
+        return view('telas.auditoria', ['trilha' => 'acoes']);
+    }
+
+    /**
+     * Trilha de acessos: logins, falhas, saídas e bloqueios. Só leitura.
+     */
+    public function trilhaDeAcessos(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', AuditoriaAcesso::class), 403);
+
+        return view('telas.auditoria', ['trilha' => 'acessos']);
+    }
+
+    /**
+     * O manual, um capítulo por vez, para qualquer pessoa com acesso. Capítulo que não existe cai no primeiro.
+     */
+    public function manual(?string $capitulo = null): View
+    {
+        $capitulos = Manual::capitulos();
+        $atual = Manual::capitulo($capitulo);
+        $lista = $capitulos->values();
+        $posicao = $atual ? $lista->search(fn (array $c): bool => $c['slug'] === $atual['slug']) : false;
+
+        return view('telas.manual', [
+            'capitulos' => $capitulos,
+            'atual' => $atual,
+            'html' => $atual ? Manual::html($atual['markdown']) : '',
+            'anterior' => $posicao !== false && $posicao > 0 ? $lista[$posicao - 1] : null,
+            'proximo' => $posicao !== false ? ($lista[$posicao + 1] ?? null) : null,
+            'pdf' => Manual::temPdf() ? asset(Manual::PDF) : null,
+        ]);
+    }
+
+    /**
+     * Todos os capítulos numa página só, para imprimir ou gerar o PDF (scripts/manual).
+     */
+    public function manualCompleto(): View
+    {
+        return view('manual.completo', ['capitulos' => Manual::capitulos()]);
     }
 }

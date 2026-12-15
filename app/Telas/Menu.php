@@ -3,24 +3,21 @@
 namespace App\Telas;
 
 use App\Cadastros\TipoDeCadastro;
-use App\Filament\Pages\Manual;
-use App\Filament\Resources\Atividades\AtividadeResource;
-use App\Filament\Resources\AuditoriaAcessos\AuditoriaAcessoResource;
+use App\Models\AuditoriaAcesso;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Integracao;
 use App\Models\Perfil;
 use App\Models\Recorrencia;
 use App\Models\User;
-use Filament\Pages\Page;
-use Filament\Resources\Resource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * As seções do sistema no menu das telas novas, só as que o perfil da pessoa
- * abre. As que ainda são do Filament levam a marca "tela antiga" e saem daqui
- * conforme forem refeitas. $atual: "inicio", "painel", "despesas", "recorrencias", "faturas", "integracoes", "usuarios", "perfis", "cadastros.{tipo}".
+ * abre. $atual: "inicio", "painel", "despesas", "recorrencias", "faturas", "integracoes", "usuarios", "perfis",
+ * "auditoria.acoes", "auditoria.acessos", "manual", "cadastros.{tipo}".
  */
 final class Menu
 {
@@ -50,11 +47,11 @@ final class Menu
                 self::pode('Usuários', User::class, route('usuarios'), $atual === 'usuarios'),
                 self::pode('Perfis e permissões', Perfil::class, route('perfis'), $atual === 'perfis'),
                 self::pode('Integrações', Integracao::class, route('integracoes'), $atual === 'integracoes'),
-                self::recurso('Trilha de ações', AtividadeResource::class),
-                self::recurso('Trilha de acessos', AuditoriaAcessoResource::class),
+                self::pode('Trilha de ações', Activity::class, route('auditoria.acoes'), $atual === 'auditoria.acoes'),
+                self::pode('Trilha de acessos', AuditoriaAcesso::class, route('auditoria.acessos'), $atual === 'auditoria.acessos'),
             ],
             'Ajuda' => [
-                self::pagina('Manual', Manual::class),
+                self::nova('Manual', route('manual'), $atual === 'manual'),
             ],
         ];
 
@@ -78,31 +75,5 @@ final class Menu
     private static function pode(string $rotulo, string $model, string $url, bool $atual): ?array
     {
         return Gate::allows('viewAny', $model) ? self::nova($rotulo, $url, $atual) : null;
-    }
-
-    /**
-     * @return array{rotulo: string, url: string, antiga: bool, atual: bool}
-     */
-    private static function antiga(string $rotulo, string $url): array
-    {
-        return ['rotulo' => $rotulo, 'url' => $url, 'antiga' => true, 'atual' => false];
-    }
-
-    /**
-     * @param  class-string<resource>  $recurso
-     * @return ?array{rotulo: string, url: string, antiga: bool, atual: bool}
-     */
-    private static function recurso(string $rotulo, string $recurso, string $pagina = 'index'): ?array
-    {
-        return $recurso::canViewAny() ? self::antiga($rotulo, $recurso::getUrl($pagina)) : null;
-    }
-
-    /**
-     * @param  class-string<Page>  $pagina
-     * @return ?array{rotulo: string, url: string, antiga: bool, atual: bool}
-     */
-    private static function pagina(string $rotulo, string $pagina): ?array
-    {
-        return $pagina::canAccess() ? self::antiga($rotulo, $pagina::getUrl()) : null;
     }
 }
