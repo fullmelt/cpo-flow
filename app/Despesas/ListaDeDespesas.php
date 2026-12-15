@@ -166,11 +166,11 @@ final class ListaDeDespesas
     }
 
     /**
-     * A página atual, na ordem escolhida (empate pelo id, para a paginação ser estável).
+     * A aba inteira na ordem escolhida (empate pelo id, para a paginação ser estável).
      *
      * @return Builder<Despesa>
      */
-    public function pagina(): Builder
+    public function ordenadas(): Builder
     {
         $coluna = match ($this->filtros['ordem']) {
             'valor' => 'valor_centavos',
@@ -180,7 +180,16 @@ final class ListaDeDespesas
         return $this->daAba()
             ->with(['fornecedor', 'centroCusto', 'recorrencia', 'pagamentoValido'])
             ->orderBy($coluna, $this->filtros['direcao'])
-            ->orderBy('id', $this->filtros['direcao'])
-            ->forPage($this->filtros['pagina'], self::POR_PAGINA);
+            ->orderBy('id', $this->filtros['direcao']);
+    }
+
+    /**
+     * A página atual.
+     *
+     * @return Builder<Despesa>
+     */
+    public function pagina(): Builder
+    {
+        return $this->ordenadas()->forPage($this->filtros['pagina'], self::POR_PAGINA);
     }
 }

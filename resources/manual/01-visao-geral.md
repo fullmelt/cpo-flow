@@ -14,6 +14,7 @@ o que mudou.
   ou vai para uma fila de conferência.
 - **Aprovar despesas**: as despesas a partir de um valor só são pagas depois que outra pessoa aprova.
 - **Acompanhar pelo painel**: quanto há a pagar, o que está atrasado, o gasto do mês e os próximos vencimentos.
+- **Tirar relatórios**: gasto ou pago mês a mês por categoria, fornecedor, centro de custo ou conta, e baixar em Excel.
 
 ## Perfis de acesso
 
@@ -21,7 +22,7 @@ Cada pessoa tem um perfil, que define o que ela pode fazer. O sistema vem com qu
 
 | O que a pessoa pode fazer | Administrador | Financeiro | Aprovador | Consulta |
 | --- | :---: | :---: | :---: | :---: |
-| Ver o painel, as despesas, as recorrências e as faturas | ✔ | ✔ | ✔ | ✔ |
+| Ver o painel, os relatórios, as despesas, as recorrências e as faturas, e exportar em planilha | ✔ | ✔ | ✔ | ✔ |
 | Lançar e editar despesas, recorrências e conferir faturas | ✔ | ✔ | | |
 | Importar despesas de planilha | ✔ | ✔ | | |
 | Aprovar ou recusar despesas (nunca as que a própria pessoa lançou) | ✔ | | ✔ | |
@@ -46,7 +47,7 @@ direita, ao lado do botão de tema (☾ claro / ☀ escuro). Ele mostra só as s
 
 ![Menu](/ajuda/despesas-mes-menu.jpg)
 
-- **Financeiro**: contas do mês, painel, lista de despesas, recorrências, faturas recebidas e importação de planilha.
+- **Financeiro**: contas do mês, painel, lista de despesas, relatórios, recorrências, faturas recebidas e importação de planilha.
 - **Cadastros**: fornecedores, categorias, centros de custo e contas de pagamento.
 - **Administração**: usuários, perfis e permissões, integrações e as trilhas de auditoria (só administradores).
 - **Ajuda**: este manual, um capítulo por vez, com o botão **Baixar PDF** para o manual inteiro.

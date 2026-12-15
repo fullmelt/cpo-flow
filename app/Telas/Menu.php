@@ -17,7 +17,7 @@ use Spatie\Activitylog\Models\Activity;
 /**
  * As seções do sistema no menu das telas novas, só as que o perfil da pessoa
  * abre. $atual: "inicio", "painel", "despesas", "recorrencias", "faturas", "integracoes", "usuarios", "perfis",
- * "auditoria.acoes", "auditoria.acessos", "manual", "cadastros.{tipo}".
+ * "relatorios", "auditoria.acoes", "auditoria.acessos", "manual", "cadastros.{tipo}".
  */
 final class Menu
 {
@@ -31,6 +31,7 @@ final class Menu
                 self::nova('Contas do mês', route('inicio'), $atual === 'inicio'),
                 self::pode('Painel', Despesa::class, route('painel'), $atual === 'painel'),
                 self::pode('Lista de despesas', Despesa::class, route('despesas'), $atual === 'despesas'),
+                self::pode('Relatórios', Despesa::class, route('relatorios'), $atual === 'relatorios'),
                 self::pode('Recorrências', Recorrencia::class, route('recorrencias'), $atual === 'recorrencias'),
                 self::pode('Faturas recebidas', FaturaRecebida::class, route('faturas'), $atual === 'faturas'),
                 Gate::allows('importar', Despesa::class) ? self::nova('Importar planilha', route('importar-planilha'), $atual === 'importar-planilha') : null,

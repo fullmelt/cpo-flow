@@ -36,7 +36,7 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
   `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`), faturas recebidas
   (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`), o painel (`/painel`), a lista e
-  o detalhe de despesas (`/despesas`, `/despesas/{id}`) e usuários e perfis (`/usuarios`, `/perfis`, com as regras de
+  o detalhe de despesas (`/despesas`, `/despesas/{id}`), os relatórios (`/relatorios`) e usuários e perfis (`/usuarios`, `/perfis`, com as regras de
   aprovação; `Dados\UsuarioController`, `Dados\PerfilController`), as trilhas de auditoria (`/auditoria/acessos`,
   `/auditoria/acoes`, `Dados\AuditoriaController`) e o manual (`/manual/{capitulo}`) seguem esse padrão. Seletor de
   cadastro (fornecedor, categoria, centro de custo, conta) tem o "+" de cadastro rápido, que checa a `CadastroPolicy`, e valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
@@ -105,6 +105,11 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   `resources/manual/NN-nome.md`, capturas e PDF em `public/ajuda`, gerados por
   `scripts/manual/gerar.sh` (dados de `cpo:demonstracao`, passos em `scripts/manual/capturas.mjs`). Tela nova ou mudada
   atualiza o capítulo e as capturas no mesmo PR. As capturas nunca confirmam ação que chama serviço de fora.
+- Relatórios (`/relatorios`, `Dados\RelatorioController`): os números saem de `App\Relatorios\Relatorio` (gasto pela
+  competência, como o painel, ou pago pela data do pagamento; até 24 meses) e a tela só desenha a tabela. Planilha para
+  baixar sempre por `App\Exportacao\Planilha::baixar()` com `App\Exportacao\Coluna` (dinheiro em centavos vira número
+  só ali; texto nunca vira fórmula) e registrada com `App\Exportacao\Exportacao::registrar()` na trilha de ações. A
+  lista de despesas exporta pelo `GET /despesas/exportar` (`App\Despesas\ExportacaoDeDespesas`, mesmos parâmetros da lista).
 - Aviso de vencimento (`App\Avisos\AvisoDeVencimento`, e-mail `App\Notifications\AvisoDeVencimentos` com a view
   `emails.aviso-de-vencimentos`): cada pessoa liga em Minha conta (`POST /minha-conta/avisos`, dias em
   `AvisoDeVencimento::DIAS`, só quem vê despesas). O `cpo:avisar-vencimentos` (dias úteis, 7h30) manda no máximo um por

@@ -58,7 +58,10 @@ class AuditoriaController extends Controller
                     'quem' => $atividade->causer?->name,
                     'evento' => $atividade->event,
                     'eventoRotulo' => DescricaoAtividade::evento($atividade->event),
-                    'registro' => DescricaoAtividade::tipo($atividade->subject_type).' #'.$atividade->subject_id,
+                    // Exportação não tem registro de origem: mostra o que foi exportado.
+                    'registro' => $atividade->subject_type
+                        ? DescricaoAtividade::tipo($atividade->subject_type).' #'.$atividade->subject_id
+                        : (string) $atividade->description,
                     'link' => $atividade->subject_type === Despesa::class && $despesas->has($atividade->subject_id)
                         ? route('despesas.detalhe', $atividade->subject_id)
                         : null,

@@ -1122,3 +1122,47 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .manual-navegacao a { display: flex; flex-direction: column; gap: 2px; color: var(--acento); text-decoration: none; font-weight: 700; }
 .manual-navegacao a span { font-size: var(--t-xs); color: var(--suave); font-weight: 400; }
 .manual-navegacao .proximo { text-align: right; margin-left: auto; }
+
+/* ==========================================================================
+   Relatórios (tabela mês a mês)
+   ========================================================================== */
+
+.pagina-relatorios { display: flex; flex-direction: column; gap: 16px; }
+.relatorio { display: flex; flex-direction: column; gap: 16px; transition: opacity .15s; }
+.relatorio.recarregando { opacity: .55; }
+.filtros-relatorio .campo-mes { flex: 0 1 140px; }
+.cartao-relatorio { padding-bottom: 8px; }
+.tabela-relatorio { overflow-x: auto; margin: 0 -16px; border-top: 1px solid var(--linha); }
+.tabela-relatorio:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.tabela-cruzada { font-variant-numeric: tabular-nums; }
+.tabela-cruzada td.num, .tabela-cruzada th.num { white-space: nowrap; }
+.tabela-cruzada tbody th, .tabela-cruzada tfoot th, .tabela-cruzada thead th:first-child {
+  position: sticky; left: 0; z-index: 1; text-align: left; min-width: 160px; max-width: 280px;
+  background: var(--superficie); box-shadow: 1px 0 0 var(--linha);
+}
+.tabela-cruzada thead th:first-child { background: var(--superficie-2); }
+.tabela-cruzada tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.tabela-cruzada tbody tr:hover th, .tabela-cruzada tbody tr:hover td { background: var(--superficie-2); }
+.tabela-cruzada .col-total { font-weight: 700; }
+.tabela-cruzada tfoot th, .tabela-cruzada tfoot td { font-weight: 700; border-top: 2px solid var(--linha); border-bottom: 0; }
+.tabela-cruzada .zero { color: var(--suave); }
+
+/* Exportar a lista (menu com Excel e CSV) */
+.exportar { position: relative; }
+.exportar > summary { list-style: none; }
+.exportar > summary::-webkit-details-marker { display: none; }
+.exportar-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 230px;
+  display: flex; flex-direction: column; padding: 6px; gap: 2px;
+  background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio-p); box-shadow: var(--sombra);
+}
+.exportar-menu a { display: block; padding: 10px 12px; border-radius: var(--raio-p); color: var(--tinta); font-weight: 600; text-decoration: none; }
+.exportar-menu a:hover, .exportar-menu a:focus-visible { background: var(--superficie-2); }
+.exportar-menu .dica { padding: 4px 12px 6px; }
+@media (max-width: 560px) { .exportar-menu { right: auto; left: 0; } }
+.cartao-relatorio .cartao-sub { margin-top: 4px; }
+@media (max-width: 560px) {
+  .filtros-relatorio { display: grid; grid-template-columns: 1fr 1fr; }
+  .filtros-relatorio .campo { max-width: none; }
+  .filtros-relatorio .campo:not(.campo-mes) { grid-column: 1 / -1; }
+}

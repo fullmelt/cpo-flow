@@ -96,6 +96,16 @@ class TelasController extends Controller
     }
 
     /**
+     * Relatórios mês a mês, com exportação em planilha.
+     */
+    public function relatorios(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', Despesa::class), 403);
+
+        return view('telas.relatorios');
+    }
+
+    /**
      * Lista de despesas com abas, busca e filtros.
      */
     public function listaDeDespesas(Request $request): View

@@ -6,7 +6,8 @@
 <div id="app"
   data-api="{{ url('dados') }}/"
   data-login="{{ route('login') }}"
-  data-detalhe="{{ url('despesas') }}/__ID__">
+  data-detalhe="{{ url('despesas') }}/__ID__"
+  data-exportar="{{ route('despesas.exportar') }}">
   <x-topo titulo="Lista de despesas">
     @can('create', \App\Models\Despesa::class)
       <button type="button" class="btn btn-pri btn-add" data-acao="nova">
@@ -21,6 +22,14 @@
       <div class="bloco-cab bloco-cab-quebra">
         <h2 id="lista-t">Todas as despesas</h2>
         <div class="bloco-cab-acoes">
+          <details class="exportar" id="exportar">
+            <summary class="btn btn-sec btn-p">Exportar</summary>
+            <div class="exportar-menu">
+              <a href="{{ route('despesas.exportar') }}" data-formato="xlsx" download>Excel (.xlsx)</a>
+              <a href="{{ route('despesas.exportar', ['formato' => 'csv']) }}" data-formato="csv" download>CSV</a>
+              <p class="dica">A aba, a busca e os filtros de agora, todas as páginas.</p>
+            </div>
+          </details>
           @can('importar', \App\Models\Despesa::class)
             <a class="btn btn-sec btn-p" href="{{ route('importar-planilha') }}">Importar planilha</a>
           @endcan
