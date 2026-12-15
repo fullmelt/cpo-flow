@@ -126,7 +126,10 @@ class CadastroRequest extends FormRequest
     private function nomeDeCategoriaUnico(?Model $categoria): Closure
     {
         return function (string $atributo, mixed $valor, Closure $falha) use ($categoria): void {
-            $pai = $this->input('paiId');
+            // Sem paiId na edição, a categoria fica onde está (dados() só muda o pai que veio).
+            $pai = $this->has('paiId') || ! $categoria instanceof Categoria
+                ? $this->input('paiId')
+                : $categoria->categoria_pai_id;
 
             if (is_string($valor) && Categoria::nomeRepetido(trim($valor), filled($pai) ? (int) $pai : null, $categoria instanceof Categoria ? $categoria : null)) {
                 $falha('Já existe uma categoria "'.trim($valor).'" nesse lugar. Edite a que existe ou use outro nome.');

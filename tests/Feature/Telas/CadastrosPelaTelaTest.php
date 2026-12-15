@@ -117,6 +117,23 @@ class CadastrosPelaTelaTest extends TestCase
         $this->postJson('/dados/cadastros/fornecedores/999999', ['nome' => 'X'])->assertNotFound();
     }
 
+    public function test_editar_categoria_sem_mandar_a_de_cima_confere_o_nome_onde_ela_esta(): void
+    {
+        $this->actingAs(User::factory()->financeiro()->create());
+        $software = Categoria::factory()->create(['nome' => 'Software']);
+        Categoria::factory()->create(['nome' => 'Backup']);
+        $backup = Categoria::factory()->create(['nome' => 'Backup', 'categoria_pai_id' => $software->id]);
+        Categoria::factory()->create(['nome' => 'Licenças', 'categoria_pai_id' => $software->id]);
+
+        // "Backup" também existe lá em cima, mas esta fica dentro de Software: não é repetida.
+        $this->postJson("/dados/cadastros/categorias/{$backup->id}", ['nome' => 'Backup', 'ativo' => false])->assertOk();
+        $this->assertSame($software->id, $backup->fresh()->categoria_pai_id);
+
+        // Já a irmã dela tem o mesmo nome.
+        $this->postJson("/dados/cadastros/categorias/{$backup->id}", ['nome' => 'Licenças'])
+            ->assertUnprocessable()->assertJsonValidationErrors('nome');
+    }
+
     public function test_exclui_categoria_passando_as_despesas_para_o_destino(): void
     {
         $this->actingAs(User::factory()->financeiro()->create());
