@@ -8,7 +8,7 @@
           <h3>{{ $secao }}</h3>
           <ul>
             @foreach ($itens as $item)
-              <li><a href="{{ $item['url'] }}" @class(['antiga' => $item['antiga']]) @if ($item['atual']) aria-current="page" @endif>{{ $item['rotulo'] }}</a></li>
+              <li><a href="{{ $item['url'] }}" @if ($item['atual']) aria-current="page" @endif>{{ $item['rotulo'] }}</a></li>
             @endforeach
           </ul>
         </div>

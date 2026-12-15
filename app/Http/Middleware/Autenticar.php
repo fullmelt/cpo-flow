@@ -5,13 +5,11 @@ namespace App\Http\Middleware;
 use App\Enums\EventoAcesso;
 use App\Models\AuditoriaAcesso;
 use App\Models\User;
-use Filament\Facades\Filament;
-use Filament\Http\Middleware\Authenticate;
+use Illuminate\Auth\Middleware\Authenticate;
 
 /**
- * O Authenticate do Filament responde 403 para quem não pode acessar o painel.
- * Aqui, quem foi desativado tem a sessão encerrada na hora, com registro na
- * trilha de acesso, e volta para o login (/entrar, a tela nova, também para o /antigo).
+ * Exige login. Quem foi desativado tem a sessão encerrada na hora, com registro
+ * na trilha de acesso, e volta para o login (/entrar).
  */
 class Autenticar extends Authenticate
 {
@@ -20,7 +18,7 @@ class Autenticar extends Authenticate
      */
     protected function authenticate($request, array $guards): void
     {
-        $guard = Filament::auth();
+        $guard = $this->auth->guard('web');
         $usuario = $guard->user();
 
         if ($usuario instanceof User && ! $usuario->ativo) {

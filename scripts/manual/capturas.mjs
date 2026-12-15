@@ -116,7 +116,6 @@ export default [
     // 04 Despesas
     ['Despesas: contas do mês', async ({ pagina, como, ir, foto }) => {
         await como(BRUNO);
-        // Tela nova (Blade + JavaScript), na raiz do site; as outras ainda são do Filament, em /antigo.
         await ir('/');
         await foto('despesas-mes', null, { fullPage: true });
         const janela = (nome, seletor) => folha(pagina, foto, nome, seletor);

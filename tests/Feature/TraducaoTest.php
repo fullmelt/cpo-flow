@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Filament\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\App;
 use Tests\TestCase;
 
@@ -48,7 +48,6 @@ class TraducaoTest extends TestCase
         App::setLocale('pt_BR');
 
         $notificacao = new ResetPassword('token-de-teste');
-        $notificacao->url = 'https://exemplo.test/redefinir';
 
         $mensagem = $notificacao->toMail(User::factory()->make());
         $html = (string) $mensagem->render();
@@ -79,16 +78,5 @@ class TraducaoTest extends TestCase
             ->assertNotFound()
             ->assertSee('Página não encontrada')
             ->assertDontSee('Not Found');
-    }
-
-    public function test_mensagens_do_filament_sobrescritas_em_portugues(): void
-    {
-        App::setLocale('pt_BR');
-
-        $this->assertSame('(obrigatório)', __('filament::components/required-mark.label'));
-        $this->assertSame(
-            'Não foi possível trocar o e-mail',
-            __('filament-panels::auth/http/controllers/email-change-verification-controller.notifications.rejected.title'),
-        );
     }
 }

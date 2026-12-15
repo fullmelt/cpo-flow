@@ -1,6 +1,6 @@
 # CPO Flow
 
-Sistema interno de controle de despesas da Unicpo. Laravel 13 + Filament 5, PHP 8.3+, interface e domínio em português.
+Sistema interno de controle de despesas da Unicpo. Laravel 13 (Blade + JavaScript puro), PHP 8.3+, interface e domínio em português.
 Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Comandos
@@ -18,22 +18,19 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 
 - Nomes de domínio em português: tabelas, colunas, models, enums, métodos e mensagens (`despesas`, `ativo`,
   `definirPerfil()`). Nomes que vêm do framework ou de pacotes ficam como estão (`users`, `name`, `password`).
-- Dinheiro em centavos, `BIGINT`, nunca `float`. Na tela, use `App\Filament\Campos\CampoValor` (digita "1.234,56",
-  grava centavos) e `->money('BRL', divideBy: 100, locale: 'pt_BR')`; conversões em `App\Support\Dinheiro`.
+- Dinheiro em centavos, `BIGINT`, nunca `float`. Na tela, o campo de dinheiro tem a máscara de `CPO.tela`
+  (digita "1.234,56", manda centavos) e a exibição usa `CPO.fmt`; no servidor, conversões em `App\Support\Dinheiro`.
   Datas exibidas como `d/m/Y`, fuso `America/Sao_Paulo`.
 - Regras de negócio ficam no model (`Despesa::registrarPagamento()`, `estornarPagamento()`, `cancelar()`), que lança
   `App\Exceptions\OperacaoInvalida`; a tela só chama e mostra a mensagem.
-- Seletor de cadastro (fornecedor, categoria, centro de custo, conta de pagamento) em formulário passa por
-  `App\Filament\Campos\CadastroRapido`, que põe o "+" com o formulário do próprio recurso e checa a `CadastroPolicy`.
 - Arquivos (anexos, comprovantes) são privados, no disco padrão; links por `App\Support\Arquivos::link()`.
-- Telas: o sistema está saindo do Filament para telas no estilo do Sobrou (Blade + JavaScript puro, sem npm/Vite),
-  uma seção por vez. Tela nova: rota em `routes/web.php` no grupo `AreaLogada` (sessão, usuário ativo e 2FA), view em
+- Telas no estilo do Sobrou (Blade + JavaScript puro, sem npm/Vite; o Filament saiu na fase D5). Tela nova: rota em `routes/web.php` no grupo `AreaLogada` (sessão, usuário ativo e 2FA), view em
   `resources/views/telas` (layout `layouts.base`, janelas `<dialog class="folha">`), CSS em `public/css/cpo.css` e script em
   `public/js` (`window.CPO`: `fmt`, `api`, `contas`, `ui` e um controlador por tela).
   Os dados vão e vêm em JSON por `/dados/*` (controllers em `App\Http\Controllers\Dados`, nomes em camelCase, dinheiro
   em centavos); cada ação confere a policy no servidor e as regras ficam no model (`OperacaoInvalida` vira 422).
-  O JavaScript não é otimista: manda, espera e recarrega. Texto no HTML sempre por `CPO.ui.esc()`. O menu das telas
-  novas vem de `App\Telas\Menu` (só o que o perfil abre).
+  O JavaScript não é otimista: manda, espera e recarrega. Texto no HTML sempre por `CPO.ui.esc()`. O menu vem de
+  `App\Telas\Menu` (só o que o perfil abre).
   O que toda tela tem em comum fica em `CPO.tela.iniciar()` (`public/js/tela.js`: aviso, confirmação, erros de campo,
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
@@ -41,18 +38,14 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`), o painel (`/painel`), a lista e
   o detalhe de despesas (`/despesas`, `/despesas/{id}`) e usuários e perfis (`/usuarios`, `/perfis`, com as regras de
   aprovação; `Dados\UsuarioController`, `Dados\PerfilController`), as trilhas de auditoria (`/auditoria/acessos`,
-  `/auditoria/acoes`, `Dados\AuditoriaController`) e o manual (`/manual/{capitulo}`) já estão aqui; os recursos antigos de cadastros, recorrências e
-  despesas ficam fora do menu, mas continuam servindo o `CadastroRapido` das telas que ainda são Filament. Seletor de
-  cadastro em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
+  `/auditoria/acoes`, `Dados\AuditoriaController`) e o manual (`/manual/{capitulo}`) seguem esse padrão. Seletor de
+  cadastro (fornecedor, categoria, centro de custo, conta) tem o "+" de cadastro rápido, que checa a `CadastroPolicy`, e valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
   Login (`/entrar`, depois `/entrar/codigo`), esqueci a senha, configuração do 2FA (`/configurar-2fa`) e Minha conta
-  (`/minha-conta`) são telas novas em `App\Http\Controllers\Acesso`; o 2FA passa por `App\Acesso\DoisFatores` (usa o
-  `AppAuthentication` do Filament, mesmas colunas no `users`) e é exigido pelo `ExigirDoisFatores`. Rota que tem de
-  abrir antes do 2FA vai no grupo `AreaLogada::SEM_DOIS_FATORES`. O painel do Filament (seções ainda não refeitas) fica
-  em `/antigo` (`app/Providers/Filament/AppPanelProvider.php`), sem login, perfil ou 2FA próprios: usa a mesma sessão,
-  o "Sair" dele volta a `/entrar` (`DepoisDoLogout`) e os endereços antigos de login e perfil redirecionam.
-  Enquanto houver tela no Filament: gere recursos com `php artisan make:filament-resource` (estrutura do Filament 5,
-  `Schemas/`, `Tables/`, `Pages/`) e ajuste `$slug` em português, `$modelLabel`/`$pluralModelLabel` em minúsculas e o
-  trait `App\Filament\Concerns\RotulosEmPortugues`.
+  (`/minha-conta`) são telas novas em `App\Http\Controllers\Acesso`; o 2FA passa por `App\Acesso\DoisFatores`
+  (`pragmarx/google2fa`; segredo e hashes dos códigos de recuperação criptografados em `users.app_authentication_*`,
+  o mesmo formato de quando era do Filament, para ninguém precisar configurar de novo) e é exigido pelo
+  `ExigirDoisFatores`. Rota que tem de abrir antes do 2FA vai no grupo `AreaLogada::SEM_DOIS_FATORES`. Os endereços do
+  sistema antigo (`/antigo/...`) só redirecionam para as telas equivalentes (`routes/web.php`).
 - Autorização por policy com as permissões de `App\Support\Perfis`. Nunca confie só em esconder botão.
 - Aprovação de despesas: regras em `App\Aprovacao\RegrasDeAprovacao` (tabela `configuracoes`); o `saving` da despesa
   põe na fila ou devolve a ela, e `registrarPagamento()` recusa o que não está aprovado. Quem lançou não aprova
@@ -87,14 +80,11 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   que vai acontecer em `GET /dados/categorias/{id}/exclusao` (`Categoria::consequenciasDaExclusao()`) e exclui no
   `POST` do mesmo endereço; nome repetido no mesmo nível é `Categoria::nomeRepetido()`.
 - Categoria sugerida (`App\Categorias`): `SugestorDeCategoria` tenta histórico e fornecedor antes de chamar o Claude,
-  que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). O Filament usa
-  `App\Filament\Campos\CampoCategoria` e a tela nova `GET /dados/sugestao-de-categoria`; a sugestão nunca troca uma
+  que fica atrás de `ClassificadorDeCategorias` (em teste, `Tests\Support\ClassificadorFalso`). A tela usa
+  `GET /dados/sugestao-de-categoria`; a sugestão nunca troca uma
   escolha feita à mão.
-- Visual: `public/css/cpo-visual.css` (carregado pelo `AppPanelProvider`) muda cartões, tabelas, etiquetas, abas,
-  indicadores e o menu lateral (recolhível em ícones, `sidebarCollapsibleOnDesktop`) do Filament no sistema todo; não
-  há tema compilado (sem Vite/npm). Valor em reais e datas de vencimento em tabela ou detalhe levam
-  `->fontFamily(FontFamily::Mono)`; etiqueta com frase longa leva a classe `cpo-etiqueta-texto`.
-- Despesas: a tela inicial (`/`, rota `inicio`) é a primeira tela nova: `resources/views/telas/despesas*` e
+- Visual: tudo em `public/css/cpo.css` (tema claro e escuro por variáveis CSS), sem tema compilado.
+- Despesas: a tela inicial (`/`, rota `inicio`) são as contas do mês: `resources/views/telas/despesas*` e
   `public/js/despesas.js`. O mês vem de `GET /dados/mes/{AAAA-MM}` (despesas por `App\Despesas\DespesaNaTela`, com o
   que a pessoa pode fazer em `pode`); resumo e cards saem no navegador (`contas.js`) com as regras de
   `App\Despesas\ContasDoMes`, que continua sendo a referência (`tests/Feature/Telas/DadosDoMesTest`). Lançar e editar
@@ -132,6 +122,5 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   e `->administrador()`, `->financeiro()`, `->consulta()` para o perfil.
 - Login, 2FA e Minha conta: `tests/Feature/Acesso` (código do aplicativo nos testes:
   `app(Google2FA::class)->getCurrentOtp('JBSWY3DPEHPK3PXP')`).
-- Telas novas: teste as rotas `/dados/*` com `getJson`/`postJson` (ou `post` com `UploadedFile` e `Accept: application/json`).
-- Telas do Filament: teste com `Livewire::test(Pagina::class)` (`fillForm`, `call`, `callAction`, `assertHasFormErrors`).
+- Telas: teste as rotas `/dados/*` com `getJson`/`postJson` (ou `post` com `UploadedFile` e `Accept: application/json`).
 - Toda regra de permissão nova ganha um caso em `tests/Feature/Painel/AcessoAoPainelTest.php`.

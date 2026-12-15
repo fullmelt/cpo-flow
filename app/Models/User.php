@@ -3,32 +3,25 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
-use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
-use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
-use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
-use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use SensitiveParameter;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
 
 #[Fillable(['name', 'email', 'password', 'ativo'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery
+#[Hidden(['password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes'])]
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory;
 
     use HasRoles;
-    use InteractsWithAppAuthentication;
-    use InteractsWithAppAuthenticationRecovery;
     use LogsActivity;
     use Notifiable;
 
@@ -49,12 +42,38 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             'ultimo_acesso_em' => 'datetime',
             'password' => 'hashed',
             'ativo' => 'boolean',
+            // 2FA (App\Acesso\DoisFatores): segredo do aplicativo e hashes dos códigos de recuperação.
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
         ];
     }
 
-    public function canAccessPanel(Panel $panel): bool
+    public function getAppAuthenticationSecret(): ?string
     {
-        return $this->ativo;
+        return $this->app_authentication_secret;
+    }
+
+    public function saveAppAuthenticationSecret(#[SensitiveParameter] ?string $segredo): void
+    {
+        $this->app_authentication_secret = $segredo;
+        $this->save();
+    }
+
+    /**
+     * @return ?array<string>
+     */
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->app_authentication_recovery_codes;
+    }
+
+    /**
+     * @param  ?array<string>  $hashes  já com hash (Hash::make), nunca os códigos em si
+     */
+    public function saveAppAuthenticationRecoveryCodes(#[SensitiveParameter] ?array $hashes): void
+    {
+        $this->app_authentication_recovery_codes = $hashes;
+        $this->save();
     }
 
     public function getActivitylogOptions(): LogOptions

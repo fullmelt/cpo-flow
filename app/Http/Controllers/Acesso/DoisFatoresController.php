@@ -42,7 +42,7 @@ class DoisFatoresController extends Controller
 
         return view('acesso.configurar-2fa', [
             'segredo' => $segredo,
-            'qrCode' => $this->doisFatores->qrCode($segredo),
+            'qrCode' => $this->doisFatores->qrCode($request->user(), $segredo),
         ]);
     }
 

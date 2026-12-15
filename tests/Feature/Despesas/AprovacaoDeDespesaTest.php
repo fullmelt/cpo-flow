@@ -6,13 +6,9 @@ use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Exceptions\OperacaoInvalida;
-use App\Filament\Resources\Despesas\Pages\EditDespesa;
-use App\Filament\Resources\Despesas\Pages\ListDespesas;
-use App\Filament\Resources\Despesas\Pages\ViewDespesa;
 use App\Models\Despesa;
 use App\Models\Recorrencia;
 use App\Models\User;
-use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
@@ -219,54 +215,28 @@ class AprovacaoDeDespesaTest extends TestCase
         $this->assertNull($grande->fresh()->aprovacao);
     }
 
-    public function test_tela_aprovador_aprova_e_recusa_pela_pagina_da_despesa(): void
+    public function test_aprovador_aprova_e_recusa_pelo_detalhe_da_despesa(): void
     {
         $this->exigirAPartirDe(0);
         $aprovar = $this->lancar(10_000);
         $recusar = $this->lancar(20_000);
         $this->actingAs($this->aprovador);
 
-        Livewire::test(ViewDespesa::class, ['record' => $aprovar->getRouteKey()])
-            ->assertActionVisible('aprovar')
-            ->assertActionHidden('registrarPagamento')
-            ->callAction('aprovar')
-            ->assertHasNoActionErrors();
+        $this->getJson("/dados/despesas/{$aprovar->id}")
+            ->assertOk()
+            ->assertJsonPath('despesa.pode.aprovar', true)
+            ->assertJsonPath('despesa.pode.pagar', false);
+        $this->postJson("/dados/despesas/{$aprovar->id}/aprovacao")->assertOk();
 
-        Livewire::test(ViewDespesa::class, ['record' => $recusar->getRouteKey()])
-            ->callAction('recusar', data: ['motivo' => ''])
-            ->assertHasActionErrors(['motivo' => 'required']);
+        $this->postJson("/dados/despesas/{$recusar->id}/recusa", ['motivo' => ''])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['motivo' => 'Informe o motivo.']);
+        $this->assertSame(SituacaoAprovacao::Pendente, $recusar->fresh()->aprovacao);
 
-        Livewire::test(ViewDespesa::class, ['record' => $recusar->getRouteKey()])
-            ->callAction('recusar', data: ['motivo' => 'Sem contrato'])
-            ->assertHasNoActionErrors();
+        $this->postJson("/dados/despesas/{$recusar->id}/recusa", ['motivo' => 'Sem contrato'])->assertOk();
 
         $this->assertSame(SituacaoAprovacao::Aprovada, $aprovar->fresh()->aprovacao);
         $this->assertSame('Sem contrato', $recusar->fresh()->motivo_recusa);
-    }
-
-    public function test_tela_quem_lancou_ve_a_espera_mas_nao_ve_aprovar_nem_pagar(): void
-    {
-        $this->exigirAPartirDe(0);
-        $despesa = $this->lancar(10_000);
-
-        Livewire::test(ViewDespesa::class, ['record' => $despesa->getRouteKey()])
-            ->assertSee('Aguardando aprovação')
-            ->assertActionHidden('aprovar')
-            ->assertActionHidden('recusar')
-            ->assertActionHidden('registrarPagamento');
-    }
-
-    public function test_tela_edicao_de_recusada_mostra_o_motivo(): void
-    {
-        $this->exigirAPartirDe(0);
-        $despesa = $this->lancar(10_000);
-        $this->actingAs($this->aprovador);
-        $despesa->recusar('Valor acima do contrato');
-        $this->actingAs($this->financeiro);
-
-        Livewire::test(EditDespesa::class, ['record' => $despesa->getRouteKey()])
-            ->assertSee('Despesa recusada')
-            ->assertSee('Valor acima do contrato');
     }
 
     public function test_aba_para_aprovar_lista_so_as_pendentes_em_aberto(): void
@@ -278,21 +248,15 @@ class AprovacaoDeDespesaTest extends TestCase
         $cancelada->cancelar('Duplicada');
         $this->actingAs($this->aprovador);
 
-        Livewire::test(ListDespesas::class)
-            ->set('activeTab', 'para_aprovar')
-            ->assertCanSeeTableRecords([$pendente])
-            ->assertCanNotSeeTableRecords([$livre, $cancelada])
-            ->callTableAction('aprovar', $pendente)
-            ->assertHasNoTableActionErrors();
+        $resposta = $this->getJson('/dados/despesas?aba=para_aprovar')->assertOk();
+        $ids = array_column($resposta->json('despesas'), 'id');
+        $this->assertContains($pendente->id, $ids);
+        $this->assertNotContains($livre->id, $ids);
+        $this->assertNotContains($cancelada->id, $ids);
+
+        $this->postJson("/dados/despesas/{$pendente->id}/aprovacao")->assertOk();
 
         $this->assertSame(SituacaoAprovacao::Aprovada, $pendente->fresh()->aprovacao);
-    }
-
-    public function test_aba_para_aprovar_some_quando_a_regra_esta_desligada_e_ninguem_espera(): void
-    {
-        $this->actingAs($this->financeiro);
-
-        Livewire::test(ListDespesas::class)
-            ->assertDontSee('Para aprovar');
+        $this->assertNotContains($pendente->id, array_column($this->getJson('/dados/despesas?aba=para_aprovar')->json('despesas'), 'id'));
     }
 }

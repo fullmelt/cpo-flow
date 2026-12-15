@@ -24,9 +24,7 @@ use App\Integracoes\Conectores;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Telas novas: Blade + JavaScript puro (public/js), dados em JSON por /dados/*.
-// As telas que ainda não mudaram são do painel do Filament, em /antigo
-// (app/Providers/Filament/AppPanelProvider.php), que usa este mesmo login.
+// Telas: Blade + JavaScript puro (public/js), dados em JSON por /dados/*.
 $tiposDeCadastro = array_column(TipoDeCadastro::cases(), 'value');
 $integracoes = array_keys(Conectores::LISTA);
 
@@ -50,31 +48,35 @@ Route::middleware(AreaLogada::SEM_DOIS_FATORES)->group(function () {
     Route::post('configurar-2fa', [DoisFatoresController::class, 'salvar']);
 });
 
-// Endereços do login antigo (favoritos e links de e-mails já enviados).
+// Endereços do sistema antigo, em /antigo (favoritos e links de e-mails já enviados).
 Route::redirect('antigo/login', '/entrar');
 Route::redirect('antigo/profile', '/minha-conta');
 Route::redirect('antigo/multi-factor-authentication/set-up', '/configurar-2fa');
 Route::redirect('antigo/password-reset/request', '/esqueci-a-senha');
-// Seções que saíram do Filament.
-Route::redirect('antigo/integracoes', '/integracoes');
-Route::get('antigo/integracoes/{qualquer}', fn () => redirect('/integracoes'))->where('qualquer', '.*');
-Route::redirect('antigo/faturas', '/faturas');
-Route::get('antigo/faturas/{qualquer}', fn () => redirect('/faturas'))->where('qualquer', '.*');
-Route::redirect('antigo/usuarios', '/usuarios');
-Route::get('antigo/usuarios/{qualquer}', fn () => redirect('/usuarios'))->where('qualquer', '.*');
-Route::redirect('antigo/perfis', '/perfis');
-Route::redirect('antigo/auditoria/acessos', '/auditoria/acessos');
-Route::redirect('antigo/auditoria/acoes', '/auditoria/acoes');
-Route::get('antigo/auditoria/acoes/{qualquer}', fn () => redirect('/auditoria/acoes'))->where('qualquer', '.*');
-Route::redirect('antigo/manual/completo', '/manual/completo');
-Route::get('antigo/manual', fn (Request $request) => redirect()->route('manual', array_filter([
-    'capitulo' => is_string($request->query('capitulo')) ? $request->query('capitulo') : null,
-])));
-Route::get('antigo/perfis/{qualquer}', fn () => redirect('/perfis'))->where('qualquer', '.*');
 Route::get('antigo/password-reset/reset', fn (Request $request) => redirect()->route('password.reset', [
     'token' => (string) $request->query('token'),
     'email' => (string) $request->query('email'),
 ]));
+Route::get('antigo/despesas/{id}/{resto?}', fn (string $id) => redirect()->route('despesas.detalhe', (int) $id))
+    ->whereNumber('id')->where('resto', '.*');
+Route::get('antigo/manual', fn (Request $request) => redirect()->route('manual', array_filter([
+    'capitulo' => is_string($request->query('capitulo')) ? $request->query('capitulo') : null,
+])));
+foreach ([
+    'despesas' => '/despesas',
+    'recorrencias' => '/recorrencias',
+    'faturas' => '/faturas',
+    'integracoes' => '/integracoes',
+    'usuarios' => '/usuarios',
+    'perfis' => '/perfis',
+    'auditoria/acessos' => '/auditoria/acessos',
+    'auditoria/acoes' => '/auditoria/acoes',
+    'manual/completo' => '/manual/completo',
+    ...array_combine($tiposDeCadastro, array_map(fn (string $tipo): string => "/cadastros/{$tipo}", $tiposDeCadastro)),
+] as $antigo => $novo) {
+    Route::get("antigo/{$antigo}/{resto?}", fn () => redirect($novo))->where('resto', '.*');
+}
+Route::get('antigo/{resto?}', fn () => redirect()->route('inicio'))->where('resto', '.*');
 
 Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $integracoes) {
     Route::get('/', [TelasController::class, 'despesas'])->name('inicio');

@@ -753,7 +753,6 @@ a.btn { text-decoration: none; }
 .menu-secoes a, .menu-secoes button { display: flex; align-items: center; min-height: var(--toque); padding: 0 12px; border-radius: var(--raio-p); color: var(--tinta); text-decoration: none; font-weight: 700; font-size: var(--t-s); border: 0; background: transparent; cursor: pointer; width: 100%; text-align: left; }
 .menu-secoes a:hover, .menu-secoes button:hover { background: var(--superficie-2); }
 .menu-secoes a[aria-current="page"] { background: var(--acento-fundo); color: var(--acento); }
-.menu-secoes .antiga::after { content: "tela antiga"; margin-left: auto; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
 .menu-usuario { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid var(--linha); }
 .menu-usuario p { font-size: var(--t-s); color: var(--suave); padding: 0 12px 6px; }
 

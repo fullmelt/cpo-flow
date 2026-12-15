@@ -22,7 +22,7 @@ use Spatie\Activitylog\Models\Activity;
 final class Menu
 {
     /**
-     * @return array<string, list<array{rotulo: string, url: string, antiga: bool, atual: bool}>>
+     * @return array<string, list<array{rotulo: string, url: string, atual: bool}>>
      */
     public static function secoes(string $atual = 'inicio'): array
     {
@@ -59,18 +59,18 @@ final class Menu
     }
 
     /**
-     * @return array{rotulo: string, url: string, antiga: bool, atual: bool}
+     * @return array{rotulo: string, url: string, atual: bool}
      */
     private static function nova(string $rotulo, string $url, bool $atual): array
     {
-        return ['rotulo' => $rotulo, 'url' => $url, 'antiga' => false, 'atual' => $atual];
+        return ['rotulo' => $rotulo, 'url' => $url, 'atual' => $atual];
     }
 
     /**
      * Tela nova de quem pode ver os registros do model (policy viewAny).
      *
      * @param  class-string<Model>  $model
-     * @return ?array{rotulo: string, url: string, antiga: bool, atual: bool}
+     * @return ?array{rotulo: string, url: string, atual: bool}
      */
     private static function pode(string $rotulo, string $model, string $url, bool $atual): ?array
     {

@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  * Login em duas etapas: e-mail e senha, depois o código do aplicativo autenticador
  * (ou um código de recuperação). A pessoa só fica logada depois do código.
  *
- * Proteções (as mesmas do login do Filament, que esta tela substitui):
+ * Proteções:
  * - 5 tentativas de senha por minuto por IP e 5 de código por minuto por usuário;
  *   o bloqueio entra na trilha de acesso;
  * - a conferência da senha leva sempre o mesmo tempo (Timebox), exista o e-mail ou não;

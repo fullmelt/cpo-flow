@@ -29,12 +29,12 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas D2 | Lista de despesas (abas, busca, filtros, ordem, páginas) e página da despesa no visual novo | Feita |
 | Telas novas D3 | Usuários, perfis e permissões e regras de aprovação no visual novo | Feita |
 | Telas novas D4 | Trilhas de auditoria e manual no visual novo | Feita |
-| Telas novas D5 | Tirar o Filament | A fazer |
+| Telas novas D5 | Sem Filament: 2FA próprio, endereços antigos (`/antigo/...`) redirecionam | Feita |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
 
-- PHP 8.3+, Laravel 13; telas novas em Blade + JavaScript puro (sem npm), as ainda não refeitas no Filament 5 (Livewire 4), em `/antigo`
+- PHP 8.3+, Laravel 13; telas em Blade + JavaScript puro (sem npm/Vite); 2FA por aplicativo com `pragmarx/google2fa`
 - `spatie/laravel-permission` para perfis e `spatie/laravel-activitylog` (v4) para a trilha de ações
 - MySQL no Railway (SQLite no desenvolvimento; os testes rodam no SQLite e, no CI, também no MySQL 8)
 - Bucket do Railway, compatível com S3, para anexos; e-mail pelo Resend

@@ -27,8 +27,9 @@ class AcessoAoPainelTest extends TestCase
             ->get('/')
             ->assertRedirect('/configurar-2fa');
 
-        // As telas antigas também exigem o 2FA.
-        $this->get('/antigo/despesas')->assertRedirect('/configurar-2fa');
+        // As outras telas e os dados delas também exigem o 2FA.
+        $this->get('/despesas')->assertRedirect('/configurar-2fa');
+        $this->getJson('/dados/despesas')->assertForbidden();
     }
 
     public function test_senha_certa_ainda_pede_o_codigo_do_2fa(): void
@@ -92,16 +93,13 @@ class AcessoAoPainelTest extends TestCase
             'dados das ações para administrador' => ['administrador', '/dados/auditoria/acoes', 200],
             'manual para consulta' => ['consulta', '/manual', 200],
             'manual para aprovador' => ['aprovador', '/manual/usuarios', 200],
-            'despesas para consulta' => ['consulta', '/antigo/despesas', 200],
-            'nova despesa para consulta' => ['consulta', '/antigo/despesas/nova', 403],
-            'nova despesa para financeiro' => ['financeiro', '/antigo/despesas/nova', 200],
-            'fornecedores para consulta' => ['consulta', '/antigo/fornecedores', 200],
-            'categorias para financeiro' => ['financeiro', '/antigo/categorias', 200],
-            'centros de custo para administrador' => ['administrador', '/antigo/centros-de-custo', 200],
-            'contas de pagamento para consulta' => ['consulta', '/antigo/contas-de-pagamento', 200],
-            'recorrências para consulta' => ['consulta', '/antigo/recorrencias', 200],
-            'nova recorrência para consulta' => ['consulta', '/antigo/recorrencias/nova', 403],
-            'nova recorrência para financeiro' => ['financeiro', '/antigo/recorrencias/nova', 200],
+            // Sugestão de categoria: só para quem lança despesa.
+            'sugestão de categoria para consulta' => ['consulta', '/dados/sugestao-de-categoria', 403],
+            'sugestão de categoria para financeiro' => ['financeiro', '/dados/sugestao-de-categoria', 200],
+            'fornecedores para consulta' => ['consulta', '/cadastros/fornecedores', 200],
+            'categorias para financeiro' => ['financeiro', '/cadastros/categorias', 200],
+            'centros de custo para administrador' => ['administrador', '/cadastros/centros-de-custo', 200],
+            'contas de pagamento para consulta' => ['consulta', '/dados/cadastros/contas-de-pagamento', 200],
             'faturas para consulta' => ['consulta', '/faturas', 200],
             'faturas para aprovador' => ['aprovador', '/faturas', 200],
             'dados das faturas para consulta' => ['consulta', '/dados/faturas', 200],
@@ -114,10 +112,8 @@ class AcessoAoPainelTest extends TestCase
             'perfis para administrador' => ['administrador', '/perfis', 200],
             'dados dos perfis para consulta' => ['consulta', '/dados/perfis', 403],
             'dados dos perfis para administrador' => ['administrador', '/dados/perfis', 200],
-            'despesas para aprovador' => ['aprovador', '/antigo/despesas', 200],
-            'nova despesa para aprovador' => ['aprovador', '/antigo/despesas/nova', 403],
-            'lista completa de despesas para consulta' => ['consulta', '/antigo/despesas/lista', 200],
-            'lista completa de despesas para aprovador' => ['aprovador', '/antigo/despesas/lista', 200],
+            'sugestão de categoria para aprovador' => ['aprovador', '/dados/sugestao-de-categoria', 403],
+            'dados da lista de despesas para aprovador' => ['aprovador', '/dados/despesas', 200],
             'importar planilha para financeiro' => ['financeiro', '/importar-planilha', 200],
             'importar planilha para consulta' => ['consulta', '/importar-planilha', 403],
             'importar planilha para aprovador' => ['aprovador', '/importar-planilha', 403],
@@ -174,18 +170,16 @@ class AcessoAoPainelTest extends TestCase
         $recorrencia = Recorrencia::factory()->create(['descricao' => 'Aluguel da sede']);
         $recorrencia->gerarDespesas();
         $despesa = $recorrencia->despesas()->firstOrFail();
-        $edicao = '/recorrencias?editar='.$recorrencia->id;
 
         $this->actingAs(User::factory()->financeiro()->create())
-            ->get('/antigo/despesas/'.$despesa->id)
+            ->getJson('/dados/despesas/'.$despesa->id)
             ->assertOk()
-            ->assertSee($edicao, escape: false);
+            ->assertJsonPath('despesa.recorrencia', ['descricao' => 'Aluguel da sede', 'url' => route('recorrencias', ['editar' => $recorrencia->id])]);
 
         $this->actingAs(User::factory()->consulta()->create())
-            ->get('/antigo/despesas/'.$despesa->id)
+            ->getJson('/dados/despesas/'.$despesa->id)
             ->assertOk()
-            ->assertSee('Aluguel da sede')
-            ->assertDontSee($edicao);
+            ->assertJsonPath('despesa.recorrencia', ['descricao' => 'Aluguel da sede', 'url' => null]);
     }
 
     public function test_aprovar_so_quem_tem_a_permissao_e_nao_lancou_a_despesa(): void
