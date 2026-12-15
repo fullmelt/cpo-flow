@@ -69,6 +69,9 @@ final class DescricaoAtividade
      */
     public const CAMPOS = [
         'name' => 'Nome',
+        'formato' => 'Formato',
+        'linhas' => 'Linhas',
+        'recorte' => 'Recorte',
         'email' => 'E-mail',
         'ativo' => 'Ativo',
         'perfil' => 'Perfil',
@@ -135,6 +138,7 @@ final class DescricaoAtividade
         'codigos_recuperacao_gerados' => 'Códigos de recuperação gerados',
         'senha_alterada' => 'Senha alterada',
         'permissoes_alteradas' => 'Troca de permissões',
+        'exportacao' => 'Exportação',
     ];
 
     public static function evento(?string $evento): string

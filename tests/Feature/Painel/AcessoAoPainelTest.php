@@ -277,4 +277,23 @@ class AcessoAoPainelTest extends TestCase
             ->post('/minha-conta/avisos', ['aviso_vencimento_dias' => '3'])
             ->assertForbidden();
     }
+
+    public function test_relatorios_e_exportacoes_so_para_quem_ve_despesas(): void
+    {
+        $rotas = ['/relatorios', '/dados/relatorios', '/relatorios/exportar?formato=csv', '/despesas/exportar?formato=csv'];
+
+        foreach (['consulta', 'aprovador', 'financeiro', 'administrador'] as $perfil) {
+            $this->actingAs(User::factory()->{$perfil}()->create());
+
+            foreach ($rotas as $rota) {
+                $this->get($rota)->assertOk();
+            }
+        }
+
+        $this->actingAs(User::factory()->create());
+
+        foreach ($rotas as $rota) {
+            $this->get($rota)->assertForbidden();
+        }
+    }
 }

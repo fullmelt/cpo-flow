@@ -114,6 +114,16 @@ as que estão dentro dela, em qualquer nível (Linhas móveis, Internet).
 > Exemplo: para saber quanto a empresa pagou de telefonia no trimestre, abra a **Lista de despesas**, clique em
 > **Pagas**, filtre a categoria **Telefonia** e o período de competência. O total aparece acima da lista.
 
+### Exportar
+
+**Exportar**, no alto da lista, baixa as despesas em **Excel (.xlsx)** ou **CSV**: a aba, a busca, os filtros e a ordem
+que estão na tela, com todas as páginas. A planilha tem uma linha por despesa, com fornecedor e CNPJ, categoria, centro
+de custo, competência, vencimento, valor, situação, aprovação, o pagamento (data, valor e conta), o número do documento,
+a recorrência e as observações. No Excel, valores e datas já vêm como número e data, prontos para somar e ordenar; o CSV
+usa ponto e vírgula, como o Excel em português espera.
+
+Cada exportação fica registrada na **Trilha de ações**, com quem exportou, o formato, quantas linhas e os filtros.
+
 ## Lançar uma despesa
 
 1. Clique em **+ Despesa**, no alto das contas do mês ou da lista de despesas (ou em **+ Conta**, no pé do cartão de

@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Dados;
 
 use App\Categorias\Arvore;
 use App\Despesas\DespesaNaTela;
+use App\Despesas\ExportacaoDeDespesas;
 use App\Despesas\ListaDeDespesas;
 use App\Enums\SituacaoAprovacao;
+use App\Exportacao\Exportacao;
+use App\Exportacao\Planilha;
 use App\Http\Controllers\Controller;
 use App\Models\CentroCusto;
 use App\Models\Despesa;
@@ -17,6 +20,7 @@ use App\Support\Arquivos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Lista de despesas (/despesas) e detalhe de uma despesa (/despesas/{id}).
@@ -57,6 +61,21 @@ class ListaDeDespesasController extends Controller
                 ->values(),
             'opcoes' => $request->boolean('opcoes') ? self::opcoes() : null,
         ]);
+    }
+
+    /**
+     * A lista como planilha: a aba, os filtros e a ordem da tela, todas as páginas.
+     */
+    public function exportar(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Despesa::class);
+
+        $exportacao = new ExportacaoDeDespesas(new ListaDeDespesas($request->query()));
+        $formato = $request->query('formato') === 'csv' ? 'csv' : 'xlsx';
+
+        Exportacao::registrar($request->user(), 'Lista de despesas', $formato, $exportacao->quantidade(), $exportacao->recorte());
+
+        return Planilha::baixar('despesas-'.today()->format('Y-m-d'), $formato, ExportacaoDeDespesas::colunas(), $exportacao->linhas());
     }
 
     /**

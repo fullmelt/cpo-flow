@@ -40,6 +40,17 @@
     const url = new URL(root.location.href);
     url.search = new URLSearchParams(tela.params).toString();
     root.history.replaceState(null, '', url);
+    atualizarExportar();
+  }
+
+  // Os links de exportar levam a aba, a busca, os filtros e a ordem de agora (sem a página).
+  function atualizarExportar() {
+    $$('#exportar [data-formato]').forEach((a) => {
+      const q = new URLSearchParams(tela.params);
+      q.delete('pagina');
+      q.set('formato', a.dataset.formato);
+      a.href = `${app.dataset.exportar}?${q}`;
+    });
   }
 
   const despesa = (id) => (tela.dados ? tela.dados.despesas.find((d) => String(d.id) === String(id)) : null);
@@ -215,6 +226,8 @@
   });
 
   doc.addEventListener('click', (e) => {
+    const exportar = $('#exportar');
+    if (exportar.open && (!exportar.contains(e.target) || e.target.closest('[data-formato]'))) exportar.open = false;
     if (e.target.closest('[data-fechar]') || e.target.tagName === 'DIALOG') return; // tela.js fecha
 
     const aba = e.target.closest('[data-aba]');
@@ -280,6 +293,7 @@
 
   // ---------------- início ----------------
 
+  atualizarExportar();
   render();
   Promise.all([carregarCadastros(), carregar()]).catch((e) => {
     $('#lista').innerHTML = `<p class="carregando">${UI.esc(e.message || 'Não foi possível carregar.')}</p>`;

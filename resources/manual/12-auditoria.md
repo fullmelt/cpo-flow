@@ -28,7 +28,8 @@ digitado ou IP**. Use para responder perguntas como:
 
 Em **Administração › Trilha de ações**: cada criação e alteração em despesas, pagamentos, recorrências, faturas,
 cadastros, usuários e integrações, com quem fez, quando e quais campos mudaram. **Sistema** no lugar de quem fez indica
-uma ação automática (a geração das recorrências, a leitura das faturas, a importação de valores).
+uma ação automática (a geração das recorrências, a leitura das faturas, a importação de valores). As **exportações**
+(lista de despesas e relatórios baixados em Excel ou CSV) também ficam aqui, com o formato, quantas linhas e o recorte.
 
 ![Trilha de ações](/ajuda/trilha-acoes.jpg)
 

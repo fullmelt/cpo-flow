@@ -111,6 +111,10 @@ export default [
         await pagina.locator('#vencimentos .item, #vencimentos .vazio').first().waitFor();
         await pagina.waitForTimeout(400);
         await foto('painel', null, { fullPage: true });
+        await ir('/relatorios');
+        await pagina.locator('.tabela-cruzada').waitFor();
+        await pagina.waitForTimeout(300);
+        await foto('relatorios', null, { fullPage: true });
     }],
 
     // 04 Despesas

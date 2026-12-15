@@ -17,6 +17,7 @@ use App\Http\Controllers\Dados\MoverController;
 use App\Http\Controllers\Dados\PainelController;
 use App\Http\Controllers\Dados\PerfilController;
 use App\Http\Controllers\Dados\RecorrenciaController;
+use App\Http\Controllers\Dados\RelatorioController;
 use App\Http\Controllers\Dados\UsuarioController;
 use App\Http\Controllers\TelasController;
 use App\Http\Middleware\AreaLogada;
@@ -87,6 +88,9 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('importar-planilha', [TelasController::class, 'importarPlanilha'])->name('importar-planilha');
     Route::get('painel', [TelasController::class, 'painel'])->name('painel');
     Route::get('despesas', [TelasController::class, 'listaDeDespesas'])->name('despesas');
+    Route::get('despesas/exportar', [ListaDeDespesasController::class, 'exportar'])->name('despesas.exportar');
+    Route::get('relatorios', [TelasController::class, 'relatorios'])->name('relatorios');
+    Route::get('relatorios/exportar', [RelatorioController::class, 'exportar'])->name('relatorios.exportar');
     Route::get('despesas/{despesa}', [TelasController::class, 'despesa'])->whereNumber('despesa')->name('despesas.detalhe');
     Route::get('usuarios', [TelasController::class, 'usuarios'])->name('usuarios');
     Route::get('perfis', [TelasController::class, 'perfis'])->name('perfis');
@@ -137,6 +141,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::post('mover', MoverController::class)->name('mover');
 
         Route::get('painel', [PainelController::class, 'index'])->name('painel');
+        Route::get('relatorios', [RelatorioController::class, 'index'])->name('relatorios');
         Route::get('planilhas', [ImportacaoDePlanilhaController::class, 'index'])->name('planilhas');
         Route::get('planilhas/modelo', [ImportacaoDePlanilhaController::class, 'modelo'])->name('planilhas.modelo');
         Route::post('planilhas/arquivo', [ImportacaoDePlanilhaController::class, 'arquivo'])->name('planilhas.arquivo');

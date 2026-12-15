@@ -51,3 +51,28 @@ valores exatos. Quando há muitas categorias ou centros de custo, as menores se 
 A lista no fim da página mostra as despesas em aberto (a pagar ou aguardando valor) que vencem nos próximos 30 dias,
 com a situação de cada uma. As atrasadas aparecem primeiro, com a data em vermelho. Aparecem as dez primeiras; o resto
 está nas contas do mês. Clique numa despesa para abrir as contas do mês do vencimento dela.
+
+## Relatórios
+
+Para ver mais de um mês lado a lado, abra o menu ☰ › Financeiro › **Relatórios**. A página mostra uma tabela com uma
+linha por grupo, uma coluna por mês e o total, do maior para o menor, e a linha de total no fim.
+
+![Relatórios: gasto por categoria mês a mês](/ajuda/relatorios.jpg)
+
+Escolha no alto:
+
+- **Somar**: **Gasto por competência** soma as despesas pelo mês de competência, como o painel (canceladas ficam de
+  fora; as que aguardam valor não somam, e o indicador **Ainda sem valor** diz quantas são). **Pago, pela data do
+  pagamento** soma os pagamentos pelo dia em que foram feitos, sem os estornados.
+- **Agrupar por**: **Categoria** (subcategorias somam na de cima), **Categoria e subcategorias** (cada uma na sua
+  linha), **Fornecedor**, **Centro de custo** ou **Conta de pagamento** (esta só no pago).
+- **De** e **Até**: o período, de 1 a 24 meses. Começa nos 12 meses até o atual.
+
+Os cartões em cima mostram o total do período e a média por mês. Num celular, a tabela rola para o lado e o nome do
+grupo fica parado à esquerda. Como no painel, o endereço guarda o que foi escolhido.
+
+**Baixar Excel** e **Baixar CSV** baixam a mesma tabela em planilha, com os valores como número. Cada download fica
+registrado na **Trilha de ações**.
+
+> Exemplo: para levar à reunião quanto cada fornecedor recebeu no semestre, escolha **Pago, pela data do pagamento**,
+> agrupe por **Fornecedor**, ponha o período e clique em **Baixar Excel**.
