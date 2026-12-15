@@ -38,8 +38,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
   `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`), faturas recebidas
-  (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`), o painel (`/painel`) e a lista e
-  o detalhe de despesas (`/despesas`, `/despesas/{id}`) já estão aqui; os recursos antigos de cadastros, recorrências e
+  (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`), o painel (`/painel`), a lista e
+  o detalhe de despesas (`/despesas`, `/despesas/{id}`) e usuários e perfis (`/usuarios`, `/perfis`, com as regras de
+  aprovação; `Dados\UsuarioController`, `Dados\PerfilController`) já estão aqui; os recursos antigos de cadastros, recorrências e
   despesas ficam fora do menu, mas continuam servindo o `CadastroRapido` das telas que ainda são Filament. Seletor de
   cadastro em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
   Login (`/entrar`, depois `/entrar/codigo`), esqueci a senha, configuração do 2FA (`/configurar-2fa`) e Minha conta

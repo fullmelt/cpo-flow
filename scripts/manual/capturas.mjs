@@ -112,7 +112,7 @@ export default [
         await pagina.locator('#vencimentos .item, #vencimentos .vazio').first().waitFor();
         await pagina.waitForTimeout(400);
         await foto('painel', null, { fullPage: true });
-        await ir('/antigo/usuarios');
+        await ir('/antigo/auditoria/acoes');
         await pagina.waitForLoadState('networkidle');
         // O menu fica recolhido nos ícones: abre pela seta no canto esquerdo do topo, fotografa e recolhe de novo.
         await pagina.locator('.fi-topbar-open-collapse-sidebar-btn').click();
@@ -240,9 +240,10 @@ export default [
         await foto('aprovacao-recusada', null, { fullPage: true });
 
         await como(ANA);
-        await ir('/antigo/perfis');
-        await botao('Aprovação de despesas');
-        await modal('aprovacao-regras');
+        await ir('/perfis');
+        await listaCarregada(pagina);
+        await pagina.locator('[data-acao="regras"]').click();
+        await folha(pagina, foto, 'aprovacao-regras', '#dlg-regras');
     }],
 
     // 07 Recorrências e integrações
@@ -339,24 +340,27 @@ export default [
         await foto('contas-de-pagamento');
     }],
 
-    // 10 Usuários
-    ['Usuários', async ({ pagina, como, ir, foto, modal, botao }) => {
+    // 10 Usuários (tela nova)
+    ['Usuários', async ({ pagina, como, ir, foto }) => {
         await como(ANA);
-        await ir('/antigo/usuarios');
+        await ir('/usuarios');
+        await listaCarregada(pagina);
         await foto('usuarios-lista');
-        await (await linha(pagina, 'Bruno Lima')).getByText('Editar', { exact: true }).click();
-        await pagina.waitForURL(/editar/);
-        await pagina.waitForLoadState('networkidle');
-        await foto('usuario-form', null, { fullPage: true });
-        await botao('Redefinir 2FA');
-        await modal('usuario-redefinir-2fa');
+        await pagina.locator('#lista .item', { hasText: 'Bruno Lima' }).locator('[data-acao="editar"]').click();
+        await folha(pagina, foto, 'usuario-form', '#dlg-usuario');
+        // Só a confirmação: o Esc responde "não" e o 2FA do Bruno continua como está.
+        await pagina.locator('#lista .item', { hasText: 'Bruno Lima' }).locator('[data-acao="editar"]').click();
+        await pagina.locator('#dlg-usuario').waitFor({ state: 'visible' });
+        await pagina.locator('#dlg-usuario [data-acao="redefinir-2fa"]').click();
+        await folha(pagina, foto, 'usuario-redefinir-2fa', '#dlg-confirmar');
+        await pagina.keyboard.press('Escape');
+        await pagina.waitForTimeout(300);
 
-        await ir('/antigo/perfis');
-        await foto('perfis-lista');
-        await (await linha(pagina, 'Financeiro')).getByText('Editar', { exact: true }).click();
-        await pagina.waitForURL(/editar/);
-        await pagina.waitForLoadState('networkidle');
-        await foto('perfil-form', null, { fullPage: true });
+        await ir('/perfis');
+        await listaCarregada(pagina);
+        await foto('perfis-lista', null, { fullPage: true });
+        await pagina.locator('#lista .item', { hasText: 'Financeiro' }).locator('[data-acao="editar"]').click();
+        await folha(pagina, foto, 'perfil-form', '#dlg-perfil');
     }],
 
     // 11 Integrações

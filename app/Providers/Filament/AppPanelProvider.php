@@ -10,7 +10,9 @@ use App\Manual\Manual;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Integracao;
+use App\Models\Perfil;
 use App\Models\Recorrencia;
+use App\Models\User;
 use App\Support\Cores;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -100,6 +102,18 @@ class AppPanelProvider extends PanelProvider
                     ->sort(4)
                     ->badge(fn (): ?string => ($n = FaturaRecebida::query()->pendentes()->count()) > 0 ? (string) $n : null, 'warning')
                     ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', FaturaRecebida::class)),
+                NavigationItem::make('Usuários')
+                    ->url(fn (): string => route('usuarios'))
+                    ->icon(Heroicon::OutlinedUsers)
+                    ->group('Administração')
+                    ->sort(1)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', User::class)),
+                NavigationItem::make('Perfis e permissões')
+                    ->url(fn (): string => route('perfis'))
+                    ->icon(Heroicon::OutlinedShieldCheck)
+                    ->group('Administração')
+                    ->sort(2)
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Perfil::class)),
                 NavigationItem::make('Integrações')
                     ->url(fn (): string => route('integracoes'))
                     ->icon(Heroicon::OutlinedPuzzlePiece)

@@ -59,7 +59,8 @@ despesa volta para **Aguardando aprovação**. Se a despesa não faz mais sentid
 
 ## Ligar e configurar
 
-*Só para administradores.* Fica em **Administração › Perfis e permissões**, no botão **Aprovação de despesas**.
+*Só para administradores.* Fica em **Administração › Perfis e permissões**: o resumo da regra aparece no alto da
+tela, e o botão **Configurar** abre a janela abaixo.
 
 ![Regras de aprovação](/ajuda/aprovacao-regras.jpg)
 

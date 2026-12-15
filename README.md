@@ -27,7 +27,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas C3 | Importação de planilha e "Importar valor" (nas contas do mês) no visual novo | Feita |
 | Telas novas D1 | Painel no visual novo | Feita |
 | Telas novas D2 | Lista de despesas (abas, busca, filtros, ordem, páginas) e página da despesa no visual novo | Feita |
-| Telas novas D3–D5 | Usuários, perfis, auditoria e manual no visual novo; tirar o Filament | A fazer |
+| Telas novas D3 | Usuários, perfis e permissões e regras de aprovação no visual novo | Feita |
+| Telas novas D4–D5 | Auditoria e manual no visual novo; tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
@@ -226,7 +227,7 @@ mudado na tela.
 
 ### Aprovação de despesas
 
-Ligada em **Perfis e permissões › Aprovação de despesas** (desligada por padrão), com valor mínimo e a opção de incluir as
+Ligada em **Perfis e permissões › Aprovação de despesas › Configurar** (desligada por padrão), com valor mínimo e a opção de incluir as
 despesas de recorrências. Despesa que exige aprovação entra como "aguardando aprovação" e só pode ser paga depois de
 aprovada por quem tem `despesas.aprovar`; quem lançou não aprova nem recusa a própria. Recusa exige motivo. Mudar valor
 ou fornecedor de uma despesa aprovada, ou corrigir uma recusada, devolve a despesa para a fila. Regras em
