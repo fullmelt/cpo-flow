@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Dados;
 
 use App\Exceptions\OperacaoInvalida;
-use App\Filament\Resources\Despesas\DespesaResource;
 use App\Http\Controllers\Controller;
 use App\Models\Categoria;
 use App\Models\Despesa;
@@ -337,10 +336,7 @@ class ImportacaoDePlanilhaController extends Controller
                 array_slice($planilha->ignoradas ?? [], 0, 50),
             ),
             'cadastros' => $planilha->resumoDosCadastros(),
-            'despesas' => DespesaResource::getUrl('lista', [
-                'tab' => 'todas',
-                'filters' => ['planilha_importada_id' => ['value' => $planilha->id]],
-            ]),
+            'despesas' => route('despesas', ['aba' => 'todas', 'planilha' => $planilha->id]),
         ];
     }
 }

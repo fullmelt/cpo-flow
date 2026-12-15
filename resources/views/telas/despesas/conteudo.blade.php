@@ -28,7 +28,7 @@
 
   <footer class="rodape">
     <p>Quer filtrar por fornecedor, centro de custo ou período? Use a
-      <a href="{{ \App\Filament\Resources\Despesas\DespesaResource::getUrl('lista') }}">lista de despesas</a>.</p>
+      <a href="{{ route('despesas') }}">lista de despesas</a>.</p>
   </footer>
 </main>
 

@@ -30,12 +30,14 @@ class AreaLogadaTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('Contas do mês')
+            ->assertSee('js/acoes-despesa.js', escape: false)
             ->assertSee('js/despesas.js', escape: false)
             ->assertSee('data-acao="nova"', escape: false)
             ->assertSee('data-acao="modo-selecao"', escape: false)
             ->assertSee('Usuários')
             ->assertSee('Trilha de ações')
-            ->assertSee('/antigo/despesas/lista', escape: false);
+            ->assertSee(route('despesas'), escape: false)
+            ->assertDontSee('/antigo/despesas', escape: false);
     }
 
     public function test_consulta_nao_ve_lancar_selecionar_nem_administracao(): void

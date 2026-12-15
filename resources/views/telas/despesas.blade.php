@@ -6,8 +6,8 @@
 <div id="app"
   data-api="{{ url('dados') }}/"
   data-login="{{ route('login') }}"
-  data-detalhe="{{ \App\Filament\Resources\Despesas\DespesaResource::getUrl('view', ['record' => '__ID__']) }}"
-  data-lista="{{ \App\Filament\Resources\Despesas\DespesaResource::getUrl('lista') }}"
+  data-detalhe="{{ url('despesas') }}/__ID__"
+  data-lista="{{ route('despesas') }}"
   data-mes-hoje="{{ now()->format('Y-m') }}">
   @include('telas.despesas.cabecalho')
   @include('telas.despesas.conteudo')
@@ -17,7 +17,7 @@
 @endsection
 
 @push('scripts')
-  @foreach (['format', 'api', 'contas', 'ui', 'tela', 'despesas'] as $js)
+  @foreach (['format', 'api', 'contas', 'ui', 'tela', 'acoes-despesa', 'despesas'] as $js)
     <script src="{{ asset("js/{$js}.js") }}?v={{ filemtime(public_path("js/{$js}.js")) }}"></script>
   @endforeach
 @endpush

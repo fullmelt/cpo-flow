@@ -80,6 +80,13 @@ class AppPanelProvider extends PanelProvider
                     ->group('Financeiro')
                     ->sort(-9)
                     ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Despesa::class)),
+                NavigationItem::make('Lista de despesas')
+                    ->url(fn (): string => route('despesas'))
+                    ->icon(Heroicon::OutlinedReceiptPercent)
+                    ->group('Financeiro')
+                    ->sort(1)
+                    ->badge(fn (): ?string => ($n = Despesa::query()->atrasadas()->count()) > 0 ? (string) $n : null, 'danger')
+                    ->visible(fn (): bool => (bool) auth()->user()?->can('viewAny', Despesa::class)),
                 NavigationItem::make('Recorrências')
                     ->url(fn (): string => route('recorrencias'))
                     ->icon(Heroicon::OutlinedArrowPath)

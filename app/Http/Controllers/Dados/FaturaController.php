@@ -6,7 +6,6 @@ use App\Enums\SituacaoDespesa;
 use App\Enums\SituacaoFatura;
 use App\Exceptions\OperacaoInvalida;
 use App\Faturas\ReceptorDeFaturas;
-use App\Filament\Resources\Despesas\DespesaResource;
 use App\Http\Controllers\Controller;
 use App\Integracoes\FalhaNaIntegracao;
 use App\Integracoes\GoogleDrive\GoogleDrive;
@@ -263,7 +262,7 @@ class FaturaController extends Controller
             'despesa' => $f->despesa ? [
                 'id' => $f->despesa->id,
                 'descricao' => $f->despesa->descricao,
-                'url' => DespesaResource::getUrl('view', ['record' => $f->despesa->id]),
+                'url' => route('despesas.detalhe', $f->despesa->id),
             ] : null,
             'pdf' => $f->caminho ? route('dados.faturas.pdf', $f) : null,
             'pode' => ['conferir' => $usuario->can('conferir', $f)],

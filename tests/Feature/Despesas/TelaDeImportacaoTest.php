@@ -167,7 +167,11 @@ class TelaDeImportacaoTest extends TestCase
 
         $historico = $this->getJson('/dados/planilhas')->assertOk()->json('historico.0');
         $this->assertSame('historico.xlsx', $historico['nomeArquivo']);
-        $this->assertStringContainsString('planilha_importada_id', urldecode($historico['despesas']));
+        $this->assertSame(route('despesas', ['aba' => 'todas', 'planilha' => $planilha->id]), $historico['despesas']);
+        $this->getJson('/dados/despesas?aba=todas&planilha='.$planilha->id)
+            ->assertOk()
+            ->assertJsonPath('quantidade', 1)
+            ->assertJsonPath('despesas.0.id', $importada->id);
 
         $this->actingAs(User::factory()->consulta()->create());
 

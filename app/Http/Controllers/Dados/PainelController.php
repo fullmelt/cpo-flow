@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Dados;
 
 use App\Despesas\ContasDoMes;
-use App\Filament\Resources\Despesas\DespesaResource;
 use App\Http\Controllers\Controller;
 use App\Models\CentroCusto;
 use App\Models\Despesa;
@@ -73,7 +72,7 @@ class PainelController extends Controller
             'porCentroDeCusto' => self::barras($resumo->porCentroDeCusto()),
             'vencimentos' => $this->vencimentos($resumo),
             'links' => [
-                'atrasadas' => $atrasadas['quantidade'] > 0 ? DespesaResource::getUrl('lista', ['tab' => 'atrasadas']) : null,
+                'atrasadas' => $atrasadas['quantidade'] > 0 ? route('despesas', ['aba' => 'atrasadas']) : null,
                 'faturas' => $podeVerFaturas ? route('faturas') : null,
             ],
         ]);

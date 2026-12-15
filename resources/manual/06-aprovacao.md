@@ -8,7 +8,7 @@ Quando a aprovação está ligada, as despesas a partir de um valor só podem se
 1. O Financeiro lança a despesa. Se o valor for igual ou maior que o mínimo configurado, ela entra como **Aguardando
    aprovação**.
 2. O aprovador confere e clica em **Aprovar** ou **Recusar**: nas contas do mês, pelos botões 👍 e 👎 da linha (o filtro
-   **Em aprovação** junta as que esperam), ou na aba **Para aprovar** da lista de despesas.
+   **Em aprovação** junta as que esperam), na lista de despesas (em **Para aprovar**) ou na página da despesa.
 3. Aprovada, a despesa segue normalmente: o botão **Registrar pagamento** aparece.
 4. Recusada, ela não pode ser paga. Quem lançou vê o motivo, corrige e salva (ela volta para **Aguardando aprovação**)
    ou cancela.
@@ -30,12 +30,13 @@ Algumas mudanças pedem nova aprovação:
 
 *Para quem tem a permissão Aprovar despesas (perfis Aprovador e Administrador, ou outro perfil que a receba).*
 
-Na lista de despesas (menu ☰ › Financeiro › **Lista de despesas**), a aba **Para aprovar** mostra o que está esperando, com o número de despesas ao lado do nome.
+Na lista de despesas (menu ☰ › Financeiro › **Lista de despesas**), **Para aprovar** mostra o que está esperando, com
+o número de despesas ao lado do nome.
 
-![Aba Para aprovar](/ajuda/aprovacao-lista.jpg)
+![Despesas para aprovar](/ajuda/aprovacao-lista.jpg)
 
-Clique na despesa para ver tudo (fornecedor, categoria, anexos) antes de decidir. No alto da página ficam os botões
-**Aprovar** e **Recusar**; na lista, o ícone de selo aprova direto, depois de confirmar.
+Clique no nome da despesa para ver tudo (fornecedor, categoria, anexos) antes de decidir. No alto da página ficam os
+botões **Aprovar** e **Recusar**; na lista, os ícones 👍 e 👎 da linha fazem o mesmo (aprovar pede confirmação).
 
 ![Despesa aguardando aprovação](/ajuda/aprovacao-despesa.jpg)
 
@@ -53,7 +54,7 @@ Quem lançou vê, na página da despesa, a seção **Aprovação** com quem recu
 
 ![Despesa recusada](/ajuda/aprovacao-recusada.jpg)
 
-Clique em **Editar**, corrija o que foi pedido (anexe a proposta, ajuste o valor) e clique em **Salvar alterações**: a
+Clique em **Editar**, corrija o que foi pedido (anexe a proposta, ajuste o valor) e clique em **Salvar**: a
 despesa volta para **Aguardando aprovação**. Se a despesa não faz mais sentido, cancele (veja o capítulo Despesas).
 
 ## Ligar e configurar

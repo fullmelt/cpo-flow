@@ -5,8 +5,8 @@ registro guarda quando foi pago, quanto, com qual conta e o comprovante.
 
 ## Registrar um pagamento
 
-O botão **Registrar pagamento** aparece nas despesas **a pagar**: na página da despesa, no círculo vazio da linha nas
-contas do mês e, na lista de despesas, como o ícone de cédulas na linha.
+O botão **Registrar pagamento** aparece nas despesas **a pagar**: na página da despesa e, nas contas do mês e na lista
+de despesas, como o círculo vazio no começo da linha.
 
 1. Clique em **Registrar pagamento** (ou no círculo da linha).
 2. Confira os campos:
@@ -20,27 +20,27 @@ contas do mês e, na lista de despesas, como o ícone de cédulas na linha.
 
 ![Janela de registro de pagamento](/ajuda/pagamento-registrar.jpg)
 
-A despesa passa para **Paga** e o pagamento aparece na aba **Pagamentos** da despesa.
+A despesa passa para **Paga** e o pagamento aparece em **Pagamentos**, na página da despesa.
 
 Despesa **aguardando valor** não pode ser paga: informe o valor antes, editando a despesa. Despesa **aguardando
 aprovação** ou **recusada** também não: o botão só aparece depois que ela for aprovada (veja o capítulo Aprovação de
 despesas).
 
-## A aba Pagamentos
+## Os pagamentos da despesa
 
-Na página da despesa, a aba **Pagamentos** mostra cada pagamento com a data, o valor, a conta, o comprovante (clique
+Na página da despesa, **Pagamentos** mostra cada pagamento com a data, o valor, a conta, o comprovante (clique
 para abrir) e quem registrou. Um pagamento estornado continua na lista, marcado como **Estornado**, com a data, quem
 estornou e o motivo.
 
-![Aba de pagamentos com um pagamento estornado](/ajuda/despesa-pagamentos.jpg)
+![Pagamentos de uma despesa, com um pagamento estornado](/ajuda/despesa-pagamentos.jpg)
 
 ## Estornar um pagamento
 
 Use quando o pagamento foi registrado errado: na despesa errada, com valor errado, ou o pagamento não foi concluído no
 banco.
 
-1. Abra a despesa paga.
-2. No menu **⋮** ao lado dos botões, clique em **Estornar pagamento**.
+1. Abra a despesa paga (ou, nas contas do mês, clique no círculo marcado da linha).
+2. Clique em **Estornar pagamento**.
 3. Escreva o **Motivo** e clique em **Estornar**.
 
 ![Janela de estorno](/ajuda/pagamento-estornar.jpg)

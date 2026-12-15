@@ -26,7 +26,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas C2 | Faturas recebidas no visual novo | Feita |
 | Telas novas C3 | Importação de planilha e "Importar valor" (nas contas do mês) no visual novo | Feita |
 | Telas novas D1 | Painel no visual novo | Feita |
-| Telas novas D2–D5 | Lista e detalhe de despesas, usuários, perfis, auditoria e manual no visual novo; tirar o Filament | A fazer |
+| Telas novas D2 | Lista de despesas (abas, busca, filtros, ordem, páginas) e página da despesa no visual novo | Feita |
+| Telas novas D3–D5 | Usuários, perfis, auditoria e manual no visual novo; tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
@@ -71,8 +72,14 @@ e repete os testes num MySQL igual ao do Railway.
 - **Contas do mês** (`/`, a tela inicial, no visual novo): as contas que vencem no mês escolhido, sem as canceladas.
   Resumo (total, pago, pendente, em aprovação, sem valor), filtros e cards por categoria, um dentro do outro. Pela
   própria tela se lança, edita (com anexos), paga (com comprovante), estorna, cancela, aprova, recusa e move de mês;
-  ela se atualiza a cada 20 s. Atrasadas de meses anteriores aparecem num aviso, fora dos totais. A **lista de
-  despesas** (`/antigo/despesas/lista`) continua com busca, filtros e todas as situações.
+  ela se atualiza a cada 20 s. Atrasadas de meses anteriores aparecem num aviso, fora dos totais.
+- **Lista de despesas** (`/despesas`): todos os meses, separados por situação (em aberto, para aprovar, atrasadas,
+  aguardando valor, pagas, canceladas, todas), com busca (descrição, fornecedor, nº do documento), filtros (fornecedor,
+  categoria com as de dentro, centro de custo, aprovação, recorrência, planilha importada, períodos de vencimento e de
+  competência), ordem, total e 50 por página. Tudo fica no endereço, para voltar ou mandar o link. Lança, paga,
+  aprova, cancela e move de mês com as mesmas janelas das contas do mês.
+- **Página da despesa** (`/despesas/{id}`): dados, anexos, aprovação (quem, quando, motivo) e pagamentos (com
+  comprovante e estornos), com os botões do que o perfil pode fazer.
 - **Situação**: *aguardando valor* (lançada sem valor, comum em contas variáveis), *a pagar*, *paga* e *cancelada*.
   *Atrasada* é uma despesa a pagar com vencimento passado; não é gravada, é calculada.
 - **Pagamento**: data, valor pago (pode diferir do valor da despesa por juros ou desconto), conta usada e comprovante
