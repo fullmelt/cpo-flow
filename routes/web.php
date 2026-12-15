@@ -14,7 +14,9 @@ use App\Http\Controllers\Dados\ListaDeDespesasController;
 use App\Http\Controllers\Dados\MesController;
 use App\Http\Controllers\Dados\MoverController;
 use App\Http\Controllers\Dados\PainelController;
+use App\Http\Controllers\Dados\PerfilController;
 use App\Http\Controllers\Dados\RecorrenciaController;
+use App\Http\Controllers\Dados\UsuarioController;
 use App\Http\Controllers\TelasController;
 use App\Http\Middleware\AreaLogada;
 use App\Integracoes\Conectores;
@@ -57,6 +59,10 @@ Route::redirect('antigo/integracoes', '/integracoes');
 Route::get('antigo/integracoes/{qualquer}', fn () => redirect('/integracoes'))->where('qualquer', '.*');
 Route::redirect('antigo/faturas', '/faturas');
 Route::get('antigo/faturas/{qualquer}', fn () => redirect('/faturas'))->where('qualquer', '.*');
+Route::redirect('antigo/usuarios', '/usuarios');
+Route::get('antigo/usuarios/{qualquer}', fn () => redirect('/usuarios'))->where('qualquer', '.*');
+Route::redirect('antigo/perfis', '/perfis');
+Route::get('antigo/perfis/{qualquer}', fn () => redirect('/perfis'))->where('qualquer', '.*');
 Route::get('antigo/password-reset/reset', fn (Request $request) => redirect()->route('password.reset', [
     'token' => (string) $request->query('token'),
     'email' => (string) $request->query('email'),
@@ -72,6 +78,8 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('painel', [TelasController::class, 'painel'])->name('painel');
     Route::get('despesas', [TelasController::class, 'listaDeDespesas'])->name('despesas');
     Route::get('despesas/{despesa}', [TelasController::class, 'despesa'])->whereNumber('despesa')->name('despesas.detalhe');
+    Route::get('usuarios', [TelasController::class, 'usuarios'])->name('usuarios');
+    Route::get('perfis', [TelasController::class, 'perfis'])->name('perfis');
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
@@ -131,6 +139,18 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::post('faturas/{fatura}/despesa', [FaturaController::class, 'criarDespesa'])->name('faturas.criar-despesa');
         Route::post('faturas/{fatura}/descarte', [FaturaController::class, 'descartar'])->name('faturas.descartar');
         Route::post('faturas/{fatura}/leitura', [FaturaController::class, 'lerDeNovo'])->name('faturas.ler');
+
+        Route::get('usuarios', [UsuarioController::class, 'index'])->name('usuarios');
+        Route::post('usuarios', [UsuarioController::class, 'store'])->name('usuarios.store');
+        Route::post('usuarios/{usuario}', [UsuarioController::class, 'update'])->whereNumber('usuario')->name('usuarios.update');
+        Route::post('usuarios/{usuario}/redefinicao-2fa', [UsuarioController::class, 'redefinirDoisFatores'])
+            ->whereNumber('usuario')->name('usuarios.redefinir-2fa');
+
+        Route::get('perfis', [PerfilController::class, 'index'])->name('perfis');
+        Route::post('perfis', [PerfilController::class, 'store'])->name('perfis.store');
+        Route::post('perfis/{perfil}', [PerfilController::class, 'update'])->whereNumber('perfil')->name('perfis.update');
+        Route::post('perfis/{perfil}/exclusao', [PerfilController::class, 'destroy'])->whereNumber('perfil')->name('perfis.excluir');
+        Route::post('regras-de-aprovacao', [PerfilController::class, 'regras'])->name('regras-de-aprovacao');
 
         Route::get('integracoes', [IntegracaoController::class, 'index'])->name('integracoes');
         Route::post('integracoes/{chave}', [IntegracaoController::class, 'update'])->whereIn('chave', $integracoes)->name('integracoes.update');

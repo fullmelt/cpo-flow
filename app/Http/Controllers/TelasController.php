@@ -6,7 +6,9 @@ use App\Cadastros\TipoDeCadastro;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
 use App\Models\Integracao;
+use App\Models\Perfil;
 use App\Models\Recorrencia;
+use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -106,5 +108,25 @@ class TelasController extends Controller
         abort_unless($request->user()->can('view', $despesa), 403);
 
         return view('telas.despesa', ['despesa' => $despesa]);
+    }
+
+    /**
+     * Usuários: criar, editar, desativar e redefinir o 2FA.
+     */
+    public function usuarios(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', User::class), 403);
+
+        return view('telas.usuarios');
+    }
+
+    /**
+     * Perfis e permissões, e as regras de aprovação de despesas.
+     */
+    public function perfis(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', Perfil::class), 403);
+
+        return view('telas.perfis');
     }
 }
