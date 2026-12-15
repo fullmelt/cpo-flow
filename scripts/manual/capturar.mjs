@@ -124,7 +124,7 @@ if (filtro) {
 
 // PDF com todos os capítulos, já com as capturas novas.
 await como('ana@unicpo.test');
-await ir('/antigo/manual/completo');
+await ir('/manual/completo');
 await pagina.emulateMedia({ media: 'print' });
 await pagina.pdf({ path: `${saida}/manual-cpo-flow.pdf`, format: 'A4', printBackground: true });
 console.log(`  ${saida}/manual-cpo-flow.pdf`);

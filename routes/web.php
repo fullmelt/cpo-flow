@@ -5,6 +5,7 @@ use App\Http\Controllers\Acesso\ContaController;
 use App\Http\Controllers\Acesso\DoisFatoresController;
 use App\Http\Controllers\Acesso\EntrarController;
 use App\Http\Controllers\Acesso\SenhaController;
+use App\Http\Controllers\Dados\AuditoriaController;
 use App\Http\Controllers\Dados\CadastrosController;
 use App\Http\Controllers\Dados\DespesaController;
 use App\Http\Controllers\Dados\FaturaController;
@@ -62,6 +63,13 @@ Route::get('antigo/faturas/{qualquer}', fn () => redirect('/faturas'))->where('q
 Route::redirect('antigo/usuarios', '/usuarios');
 Route::get('antigo/usuarios/{qualquer}', fn () => redirect('/usuarios'))->where('qualquer', '.*');
 Route::redirect('antigo/perfis', '/perfis');
+Route::redirect('antigo/auditoria/acessos', '/auditoria/acessos');
+Route::redirect('antigo/auditoria/acoes', '/auditoria/acoes');
+Route::get('antigo/auditoria/acoes/{qualquer}', fn () => redirect('/auditoria/acoes'))->where('qualquer', '.*');
+Route::redirect('antigo/manual/completo', '/manual/completo');
+Route::get('antigo/manual', fn (Request $request) => redirect()->route('manual', array_filter([
+    'capitulo' => is_string($request->query('capitulo')) ? $request->query('capitulo') : null,
+])));
 Route::get('antigo/perfis/{qualquer}', fn () => redirect('/perfis'))->where('qualquer', '.*');
 Route::get('antigo/password-reset/reset', fn (Request $request) => redirect()->route('password.reset', [
     'token' => (string) $request->query('token'),
@@ -80,6 +88,11 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('despesas/{despesa}', [TelasController::class, 'despesa'])->whereNumber('despesa')->name('despesas.detalhe');
     Route::get('usuarios', [TelasController::class, 'usuarios'])->name('usuarios');
     Route::get('perfis', [TelasController::class, 'perfis'])->name('perfis');
+    Route::get('auditoria/acoes', [TelasController::class, 'trilhaDeAcoes'])->name('auditoria.acoes');
+    Route::get('auditoria/acessos', [TelasController::class, 'trilhaDeAcessos'])->name('auditoria.acessos');
+    // Manual: a versão inteira (para imprimir e gerar o PDF) e um capítulo por vez.
+    Route::get('manual/completo', [TelasController::class, 'manualCompleto'])->name('manual.completo');
+    Route::get('manual/{capitulo?}', [TelasController::class, 'manual'])->where('capitulo', '[a-z0-9-]+')->name('manual');
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
@@ -151,6 +164,9 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::post('perfis/{perfil}', [PerfilController::class, 'update'])->whereNumber('perfil')->name('perfis.update');
         Route::post('perfis/{perfil}/exclusao', [PerfilController::class, 'destroy'])->whereNumber('perfil')->name('perfis.excluir');
         Route::post('regras-de-aprovacao', [PerfilController::class, 'regras'])->name('regras-de-aprovacao');
+
+        Route::get('auditoria/acoes', [AuditoriaController::class, 'acoes'])->name('auditoria.acoes');
+        Route::get('auditoria/acessos', [AuditoriaController::class, 'acessos'])->name('auditoria.acessos');
 
         Route::get('integracoes', [IntegracaoController::class, 'index'])->name('integracoes');
         Route::post('integracoes/{chave}', [IntegracaoController::class, 'update'])->whereIn('chave', $integracoes)->name('integracoes.update');

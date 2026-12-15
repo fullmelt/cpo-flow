@@ -28,7 +28,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas D1 | Painel no visual novo | Feita |
 | Telas novas D2 | Lista de despesas (abas, busca, filtros, ordem, páginas) e página da despesa no visual novo | Feita |
 | Telas novas D3 | Usuários, perfis e permissões e regras de aprovação no visual novo | Feita |
-| Telas novas D4–D5 | Auditoria e manual no visual novo; tirar o Filament | A fazer |
+| Telas novas D4 | Trilhas de auditoria e manual no visual novo | Feita |
+| Telas novas D5 | Tirar o Filament | A fazer |
 | 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
 
 ## Stack
@@ -192,7 +193,7 @@ PDF, tem só arquivos de outro tipo ou subpastas (que ficam de fora), ou os PDFs
 
 ## Manual de utilização
 
-Fica no sistema, em **Ajuda › Manual**, com um botão para baixar o PDF. Cada capítulo é um arquivo Markdown em
+Fica no sistema, em **Ajuda › Manual** (`/manual/{capítulo}`), com um botão para baixar o PDF. Cada capítulo é um arquivo Markdown em
 [`resources/manual`](resources/manual) (`NN-nome.md`; o número dá a ordem, a primeira linha `# ` dá o título). As capturas
 de tela e o PDF ficam em `public/ajuda` e são gerados por um script, com dados fictícios:
 
@@ -240,7 +241,8 @@ ou fornecedor de uma despesa aprovada, ou corrigir uma recusada, devolve a despe
 - **Trilha de ações** (`activity_log`): cada criação, alteração e exclusão, com quem fez e os valores antes e depois.
   Senha e segredos do 2FA nunca entram.
 
-Os registros não podem ser alterados nem apagados pela aplicação. Usuários não são excluídos, só desativados.
+As duas aparecem em **Administração** (`/auditoria/acessos` e `/auditoria/acoes`), com filtros no endereço e 50
+registros por página. Os registros não podem ser alterados nem apagados pela aplicação. Usuários não são excluídos, só desativados.
 
 ## Deploy
 

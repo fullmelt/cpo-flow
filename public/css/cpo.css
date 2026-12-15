@@ -1072,3 +1072,54 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
 .permissoes li {
   font-size: var(--t-xs); color: var(--tinta); background: var(--superficie-2); border-radius: 6px; padding: 2px 8px;
 }
+
+/* ==========================================================================
+   Auditoria (trilhas de ações e de acessos)
+   ========================================================================== */
+
+.lista-trilha.recarregando { opacity: .5; }
+.lista-trilha .item-corpo { padding-right: 14px; }
+.trilha-campos { color: var(--tinta); }
+.trilha-navegador { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tabela-alteracoes { width: 100%; border-collapse: collapse; font-size: var(--t-s); table-layout: fixed; }
+.tabela-alteracoes th, .tabela-alteracoes td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--linha); overflow-wrap: break-word; }
+.tabela-alteracoes thead th { font-size: var(--t-xs); text-transform: uppercase; letter-spacing: .05em; color: var(--suave); }
+.tabela-alteracoes tbody th { font-weight: 700; }
+.tabela-alteracoes thead th:first-child { width: 28%; }
+.tabela-alteracoes tbody tr:last-child > * { border-bottom: 0; }
+#acao-corpo { display: flex; flex-direction: column; gap: 12px; }
+
+/* ==========================================================================
+   Manual (Ajuda)
+   ========================================================================== */
+
+.pagina-manual { display: grid; gap: 20px; }
+@media (min-width: 960px) { .pagina-manual { grid-template-columns: 250px minmax(0, 1fr); align-items: start; } }
+.manual-indice details { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 6px; }
+@media (min-width: 960px) { .manual-indice { position: sticky; top: 84px; } .manual-indice summary { display: none; } }
+.manual-indice summary { cursor: pointer; font-weight: 700; padding: 8px 10px; }
+.manual-indice ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.manual-indice a { display: block; padding: 7px 10px; border-radius: var(--raio-p); color: var(--suave); text-decoration: none; font-size: var(--t-s); }
+.manual-indice a:hover { background: var(--superficie-2); color: var(--tinta); }
+.manual-indice a[aria-current="page"] { background: var(--acento-fundo); color: var(--acento); font-weight: 700; }
+.manual-corpo { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px clamp(16px, 4vw, 36px) 24px; min-width: 0; }
+.manual-texto { max-width: 52rem; line-height: 1.65; }
+.manual-texto > :first-child { margin-top: 0; }
+.manual-texto h1 { font-family: var(--f-titulo); font-size: 1.8rem; line-height: 1.2; margin: 0 0 12px; }
+.manual-texto h2 { font-family: var(--f-titulo); font-size: 1.3rem; margin: 28px 0 8px; }
+.manual-texto h3 { font-size: 1.05rem; margin: 20px 0 6px; }
+.manual-texto p, .manual-texto ul, .manual-texto ol { margin: 0 0 12px; }
+.manual-texto li + li { margin-top: 4px; }
+.manual-texto img { max-width: 100%; height: auto; border: 1px solid var(--linha); border-radius: var(--raio-p); box-shadow: 0 1px 3px rgb(0 0 0 / .08); margin: 4px 0; }
+.manual-texto blockquote { margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--acento); background: var(--acento-fundo); border-radius: var(--raio-p); }
+.manual-texto blockquote p:last-child { margin-bottom: 0; }
+.manual-texto code { font-family: var(--f-numero); font-size: .9em; background: var(--superficie-2); padding: 1px 5px; border-radius: 4px; }
+.manual-texto table { border-collapse: collapse; width: 100%; font-size: var(--t-s); margin: 0 0 12px; display: block; overflow-x: auto; }
+@media (min-width: 720px) { .manual-texto table { display: table; } }
+.manual-texto th, .manual-texto td { border: 1px solid var(--linha); padding: 6px 10px; text-align: left; vertical-align: top; }
+.manual-texto th { background: var(--superficie-2); }
+.manual-texto a { color: var(--acento); }
+.manual-navegacao { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--linha); }
+.manual-navegacao a { display: flex; flex-direction: column; gap: 2px; color: var(--acento); text-decoration: none; font-weight: 700; }
+.manual-navegacao a span { font-size: var(--t-xs); color: var(--suave); font-weight: 400; }
+.manual-navegacao .proximo { text-align: right; margin-left: auto; }

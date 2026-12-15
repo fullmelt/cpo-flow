@@ -104,7 +104,6 @@ export default [
     }],
 
     // 03 Painel
-    // Tela nova (Blade + JavaScript); o menu aberto ainda é o das telas antigas.
     ['Painel', async ({ pagina, como, ir, foto }) => {
         await como(ANA);
         await ir('/painel');
@@ -112,14 +111,6 @@ export default [
         await pagina.locator('#vencimentos .item, #vencimentos .vazio').first().waitFor();
         await pagina.waitForTimeout(400);
         await foto('painel', null, { fullPage: true });
-        await ir('/antigo/auditoria/acoes');
-        await pagina.waitForLoadState('networkidle');
-        // O menu fica recolhido nos ícones: abre pela seta no canto esquerdo do topo, fotografa e recolhe de novo.
-        await pagina.locator('.fi-topbar-open-collapse-sidebar-btn').click();
-        await pagina.waitForTimeout(600);
-        await foto('menu-aberto');
-        await pagina.evaluate(() => window.Alpine.store('sidebar').close());
-        await pagina.waitForTimeout(400);
     }],
 
     // 04 Despesas
@@ -387,13 +378,14 @@ export default [
         await pagina.locator('#dlg-despesa').waitFor({ state: 'hidden' });
         await pagina.waitForTimeout(500);
 
-        await ir('/antigo/auditoria/acessos');
+        await ir('/auditoria/acessos');
+        await pagina.locator('#lista .item, #lista .vazio').first().waitFor();
         await foto('trilha-acessos');
-        await ir('/antigo/auditoria/acoes');
+        await ir('/auditoria/acoes');
+        await pagina.locator('#lista .item, #lista .vazio').first().waitFor();
         await foto('trilha-acoes');
-        await pagina.locator('.fi-ta-row').first().getByText('Visualizar', { exact: true }).click();
-        await pagina.waitForURL(/\/auditoria\/acoes\/\d+$/);
-        await pronto();
-        await foto('trilha-acao-detalhe', null, { fullPage: true });
+        // A alteração da despesa feita acima é a mais nova: abre o detalhe dela.
+        await pagina.locator('#lista [data-acao="ver"]').first().click();
+        await folha(pagina, foto, 'trilha-acao-detalhe', '#dlg-acao');
     }],
 ];

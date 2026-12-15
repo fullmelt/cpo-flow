@@ -62,7 +62,7 @@ em vazamentos conhecidos na internet.
 
 ## Minha conta
 
-No menu, clique em **Minha conta** (nas telas antigas, no círculo com as suas iniciais, no canto superior direito).
+No menu (botão **☰**), clique em **Minha conta**.
 
 ![Minha conta](/ajuda/minha-conta.jpg)
 

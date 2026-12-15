@@ -17,6 +17,8 @@ use App\Models\Perfil;
 use App\Models\PlanilhaImportada;
 use App\Models\Recorrencia;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
 
@@ -26,6 +28,19 @@ use Spatie\Activitylog\Models\Activity;
  */
 final class DescricaoAtividade
 {
+    /**
+     * Campos que guardam o id de um cadastro: na tela aparecem pelo nome.
+     *
+     * @var array<string, class-string<Model>>
+     */
+    private const CITADOS = [
+        'categoria_pai_id' => Categoria::class,
+        'fornecedor_id' => Fornecedor::class,
+        'categoria_id' => Categoria::class,
+        'centro_custo_id' => CentroCusto::class,
+        'conta_pagamento_id' => ContaPagamento::class,
+    ];
+
     /**
      * Nomes de tela dos modelos auditados. Acrescente aqui cada modelo novo.
      *
@@ -132,9 +147,10 @@ final class DescricaoAtividade
     }
 
     /**
+     * @param  array<string, array<int|string, string>>  $nomes  de nomesCitados()
      * @return list<array{campo: string, antes: string, depois: string}>
      */
-    public static function alteracoes(Activity $atividade): array
+    public static function alteracoes(Activity $atividade, array $nomes = []): array
     {
         $propriedades = $atividade->properties;
         $antes = (array) ($propriedades['old'] ?? []);
@@ -143,20 +159,76 @@ final class DescricaoAtividade
         $linhas = [];
 
         foreach (array_unique([...array_keys($antes), ...array_keys($depois)]) as $campo) {
+            $valorAntes = $antes[$campo] ?? null;
+            $valorDepois = $depois[$campo] ?? null;
+
+            // Campo vazio antes e depois (comum na criação) não diz nada.
+            if (self::vazio($valorAntes) && self::vazio($valorDepois)) {
+                continue;
+            }
+
             $linhas[] = [
                 'campo' => self::CAMPOS[$campo] ?? (string) $campo,
-                'antes' => self::valor($campo, $antes[$campo] ?? null),
-                'depois' => self::valor($campo, $depois[$campo] ?? null),
+                'antes' => self::valor((string) $campo, $valorAntes, $nomes),
+                'depois' => self::valor((string) $campo, $valorDepois, $nomes),
             ];
         }
 
         return $linhas;
     }
 
-    private static function valor(string $campo, mixed $valor): string
+    /**
+     * Nomes dos cadastros citados por id nas atividades (fornecedor, categoria...),
+     * uma consulta por tipo, para a lista não fazer uma por linha.
+     *
+     * @param  iterable<Activity>  $atividades
+     * @return array<string, array<int|string, string>>
+     */
+    public static function nomesCitados(iterable $atividades): array
+    {
+        $ids = [];
+
+        foreach ($atividades as $atividade) {
+            foreach (['old', 'attributes'] as $lado) {
+                foreach ((array) ($atividade->properties[$lado] ?? []) as $campo => $valor) {
+                    if (isset(self::CITADOS[$campo]) && is_numeric($valor)) {
+                        $ids[self::CITADOS[$campo]][] = (int) $valor;
+                    }
+                }
+            }
+        }
+
+        $nomes = [];
+
+        foreach ($ids as $modelo => $lista) {
+            $nomes[$modelo] = $modelo::query()->whereKey(array_unique($lista))->pluck('nome', 'id')->all();
+        }
+
+        return $nomes;
+    }
+
+    private static function momento(string $valor): string
+    {
+        $data = Carbon::parse($valor)->setTimezone('America/Sao_Paulo');
+
+        return $data->format('H:i:s') === '00:00:00' ? $data->format('d/m/Y') : $data->format('d/m/Y H:i');
+    }
+
+    private static function vazio(mixed $valor): bool
+    {
+        return $valor === null || $valor === '' || $valor === [];
+    }
+
+    /**
+     * @param  array<string, array<int|string, string>>  $nomes
+     */
+    private static function valor(string $campo, mixed $valor, array $nomes = []): string
     {
         return match (true) {
             $valor === null => '—',
+            isset(self::CITADOS[$campo]) && is_numeric($valor) => $nomes[self::CITADOS[$campo]][(int) $valor] ?? '#'.$valor,
+            is_string($valor) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $valor) === 1 => Carbon::parse($valor)->format('d/m/Y'),
+            is_string($valor) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/', $valor) === 1 => self::momento($valor),
             $campo === 'situacao' && is_string($valor) => SituacaoDespesa::tryFrom($valor)?->rotulo() ?? $valor,
             $campo === 'aprovacao' && is_string($valor) => SituacaoAprovacao::tryFrom($valor)?->rotulo() ?? $valor,
             $campo === 'permissoes' && is_array($valor) => $valor === [] ? 'nenhuma' : implode('; ', $valor),
