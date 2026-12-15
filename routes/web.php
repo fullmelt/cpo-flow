@@ -98,6 +98,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
+    Route::post('minha-conta/avisos', [ContaController::class, 'avisos'])->name('conta.avisos');
     Route::post('minha-conta/senha', [ContaController::class, 'senha'])->name('conta.senha');
     Route::post('minha-conta/codigos-de-recuperacao', [ContaController::class, 'codigos'])->name('conta.codigos');
     Route::post('minha-conta/trocar-aplicativo', [ContaController::class, 'trocarAplicativo'])->name('conta.aplicativo');

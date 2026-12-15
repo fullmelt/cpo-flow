@@ -30,7 +30,8 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas D3 | Usuários, perfis e permissões e regras de aprovação no visual novo | Feita |
 | Telas novas D4 | Trilhas de auditoria e manual no visual novo | Feita |
 | Telas novas D5 | Sem Filament: 2FA próprio, endereços antigos (`/antigo/...`) redirecionam | Feita |
-| 5c–5d | Avisos de vencimento, relatórios e exportação | A fazer |
+| 5c. Avisos de vencimento | E-mail nos dias úteis com as contas atrasadas e a vencer, para quem pede em Minha conta (1 a 15 dias de antecedência) | Feita |
+| 5d | Relatórios e exportação | A fazer |
 
 ## Stack
 

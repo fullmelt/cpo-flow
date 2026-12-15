@@ -105,6 +105,11 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   `resources/manual/NN-nome.md`, capturas e PDF em `public/ajuda`, gerados por
   `scripts/manual/gerar.sh` (dados de `cpo:demonstracao`, passos em `scripts/manual/capturas.mjs`). Tela nova ou mudada
   atualiza o capítulo e as capturas no mesmo PR. As capturas nunca confirmam ação que chama serviço de fora.
+- Aviso de vencimento (`App\Avisos\AvisoDeVencimento`, e-mail `App\Notifications\AvisoDeVencimentos` com a view
+  `emails.aviso-de-vencimentos`): cada pessoa liga em Minha conta (`POST /minha-conta/avisos`, dias em
+  `AvisoDeVencimento::DIAS`, só quem vê despesas). O `cpo:avisar-vencimentos` (dias úteis, 7h30) manda no máximo um por
+  dia (`users.aviso_vencimento_enviado_em`) e só quando há conta atrasada ou a vencer. Texto do cadastro no Markdown do
+  e-mail passa por `AvisoDeVencimento::texto()`.
 - Railway: use só `.railway/railway.ts`. `railway.json` e `railway.toml` estão descontinuados.
 
 ## Auditoria (regras que não podem quebrar)

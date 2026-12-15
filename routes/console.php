@@ -26,3 +26,11 @@ Schedule::command('cpo:buscar-faturas')
     ->hourlyAt(10)
     ->withoutOverlapping()
     ->onOneServer();
+
+// Aviso de vencimento por e-mail, para quem pediu em Minha conta. Dias úteis, antes do expediente.
+Schedule::command('cpo:avisar-vencimentos')
+    ->weekdays()
+    ->dailyAt('07:30')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

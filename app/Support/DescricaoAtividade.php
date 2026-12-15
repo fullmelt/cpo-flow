@@ -82,6 +82,7 @@ final class DescricaoAtividade
         'fornecedor_id' => 'Fornecedor',
         'categoria_id' => 'Categoria',
         'centro_custo_id' => 'Centro de custo',
+        'aviso_vencimento_dias' => 'Aviso de vencimento (dias antes)',
         'valor_centavos' => 'Valor',
         'vencimento' => 'Vencimento',
         'competencia' => 'Competência',

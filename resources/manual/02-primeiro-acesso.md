@@ -67,6 +67,10 @@ No menu (botão **☰**), clique em **Minha conta**.
 ![Minha conta](/ajuda/minha-conta.jpg)
 
 - **Seus dados**: muda o seu nome e o e-mail de login. Para trocar o e-mail, o sistema pede a **Senha atual**.
+- **Aviso de vencimento**: escolha **Com 1, 3, 5, 7 ou 15 dias de antecedência** e clique em **Salvar aviso** para
+  receber um e-mail nos dias úteis, por volta das 7h30, com as contas **atrasadas** e as que **vencem** até lá, cada uma
+  com o link para a despesa. Se não houver nenhuma, o e-mail não vem. Para parar, escolha **Não receber**. Só aparece
+  para quem vê as despesas.
 - **Senha**: digite a **Senha atual**, a nova e a confirmação e clique em **Trocar senha**. Nos outros aparelhos em que
   você estava conectado, o sistema pede login de novo.
 - **Verificação em duas etapas**: mostra quantos códigos de recuperação ainda valem.

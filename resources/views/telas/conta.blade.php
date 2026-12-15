@@ -28,6 +28,29 @@
       </form>
     </section>
 
+    @if ($podeTerAviso)
+      @php($diasAtual = old('aviso_vencimento_dias', $usuario->aviso_vencimento_dias ?? null))
+      <section class="cartao" aria-labelledby="avisos-t">
+        <h2 id="avisos-t">Aviso de vencimento</h2>
+        <p class="cartao-sub">Um e-mail nos dias úteis de manhã com as contas atrasadas e as que vencem nos próximos dias. Só chega quando há alguma, e no máximo um por dia.</p>
+        <form method="POST" action="{{ route('conta.avisos') }}" class="form-linha">
+          @csrf
+          <div class="campo">
+            <label for="aviso-dias">Receber o aviso</label>
+            <select id="aviso-dias" name="aviso_vencimento_dias" @error('aviso_vencimento_dias', 'avisos') aria-invalid="true" aria-describedby="aviso-dias-erro" @enderror>
+              <option value="" @selected($diasAtual === null || $diasAtual === '')>Não receber</option>
+              @foreach ($diasDeAviso as $dias)
+                <option value="{{ $dias }}" @selected((string) $diasAtual === (string) $dias)>{{ $dias === 1 ? 'Com 1 dia de antecedência' : "Com {$dias} dias de antecedência" }}</option>
+              @endforeach
+            </select>
+            <p class="dica">Vai para {{ $usuario->email }}.</p>
+            @error('aviso_vencimento_dias', 'avisos')<p class="erro" id="aviso-dias-erro">{{ $message }}</p>@enderror
+          </div>
+          <button type="submit" class="btn btn-sec">Salvar aviso</button>
+        </form>
+      </section>
+    @endif
+
     <section class="cartao" aria-labelledby="senha-t">
       <h2 id="senha-t">Senha</h2>
       <p class="cartao-sub">Ao trocar, os outros aparelhos em que você está conectado pedem login de novo.</p>
