@@ -1,25 +1,30 @@
 # Usuários
 
-*Só para administradores.* Fica em **Administração › Usuários**.
+*Só para administradores.* Fica em **Administração › Usuários**. No alto da tela, as abas **Usuários** e **Perfis e
+permissões** levam de uma à outra.
 
 ![Lista de usuários](/ajuda/usuarios-lista.jpg)
 
-A lista mostra o **Perfil** de cada pessoa, se o acesso está **Ativo**, se o **2FA** já foi configurado (quem ainda não
-configurou faz isso no próximo acesso) e o **Último acesso**.
+Cada linha mostra o nome, o e-mail e o **perfil** da pessoa e, à direita, o **último acesso** (ou "Nunca acessou").
+A etiqueta **2FA pendente** marca quem ainda não configurou o aplicativo autenticador (faz isso no próximo acesso), e
+**Você** marca a sua própria linha.
+
+Os botões **Ativos**, **Desativados** e **Todos** escolhem quem aparece, com a contagem ao lado. Use **Buscar usuário**
+para achar por nome, e-mail ou perfil, e o seletor **Perfil** para ver só quem tem um perfil.
 
 ## Criar um usuário
 
-1. Clique em **Criar usuário**.
-2. Em **Dados de acesso**, preencha **Nome**, **E-mail** e **Senha inicial** (pelo menos 12 caracteres, com letras e
-   números).
-3. Em **Perfil e situação**, escolha o **Perfil**. Os prontos são:
+1. Clique em **+ Usuário**, no alto da tela.
+2. Preencha **Nome**, **E-mail** e **Senha inicial** (pelo menos 12 caracteres, com letras e números). O botão
+   **Mostrar** deixa ver o que foi digitado.
+3. Escolha o **Perfil**. Os prontos são:
    - **Administrador**: acesso total, inclusive usuários, perfis, integrações e auditoria.
    - **Financeiro**: lança despesas e registra pagamentos.
    - **Aprovador**: aprova ou recusa despesas.
    - **Consulta**: apenas visualiza.
 
    Os perfis criados em **Perfis e permissões** aparecem na mesma lista.
-4. Clique em **Criar**.
+4. Clique em **Salvar**.
 
 ![Formulário de usuário](/ajuda/usuario-form.jpg)
 
@@ -29,9 +34,10 @@ login. No primeiro acesso ela configura o 2FA (veja o capítulo Primeiro acesso)
 ## Mudar o perfil ou a senha
 
 Clique no usuário, mude o **Perfil** ou preencha **Nova senha** (em branco, a senha continua a mesma) e clique em
-**Salvar alterações**. A troca de perfil fica registrada na trilha de ações como **Troca de perfil**.
+**Salvar**. A troca de perfil fica registrada na trilha de ações como **Troca de perfil**.
 
-Você não consegue mudar o seu próprio perfil nem desativar o seu próprio acesso. Isso evita que um administrador tire o
+Você não consegue mudar o seu próprio perfil nem desativar o seu próprio acesso: na sua própria linha, esses campos
+aparecem travados. Isso evita que um administrador tire o
 próprio acesso por engano; peça a outro administrador.
 
 ## Perfis e permissões
@@ -40,13 +46,17 @@ Fica em **Administração › Perfis e permissões**. Cada pessoa tem um perfil,
 
 ![Lista de perfis](/ajuda/perfis-lista.jpg)
 
-A lista mostra as permissões de cada perfil e quantas pessoas o usam.
+Cada perfil aparece com a descrição, as permissões e, à direita, quantas pessoas o usam. O **Administrador** leva a
+etiqueta **Todas as permissões, sempre**, os perfis que vêm com o sistema levam **Pronto do sistema**, e o perfil que
+você usa leva **Seu perfil**. No alto da tela fica o resumo da **Aprovação de despesas**, com o botão **Configurar**
+(veja o capítulo Aprovação).
 
 ### Mudar as permissões de um perfil
 
-1. Clique em **Editar** na linha do perfil.
-2. Em **Permissões**, marque ou desmarque o que o perfil pode fazer.
-3. Clique em **Salvar alterações**.
+1. Clique no perfil.
+2. Em **Permissões**, marque ou desmarque o que o perfil pode fazer (**Marcar todas** marca ou desmarca tudo de uma
+   vez).
+3. Clique em **Salvar**.
 
 ![Edição de um perfil](/ajuda/perfil-form.jpg)
 
@@ -62,33 +72,34 @@ permissões**, com a lista de antes e a de depois.
 
 Quando ninguém dos perfis prontos serve (por exemplo, alguém do Financeiro que também aprova despesas):
 
-1. Clique em **Novo perfil**.
+1. Clique em **+ Perfil**, no alto da tela.
 2. Dê um **Nome** e uma **Descrição** curta (aparece ao escolher o perfil no cadastro de usuário).
-3. Marque as **Permissões** e clique em **Criar**.
+3. Marque as **Permissões** e clique em **Salvar**.
 
 Depois, escolha o perfil novo no cadastro da pessoa. Mesmo com as permissões de lançar e aprovar, ninguém aprova a
 despesa que lançou.
 
-Um perfil criado na tela pode ser excluído quando ninguém mais o usa (botão **Excluir** na edição). Os perfis prontos
-não se excluem.
+Um perfil criado na tela pode ser excluído quando ninguém mais o usa: clique nele, depois em **Excluir** (no canto
+esquerdo, embaixo) e confirme. Os perfis prontos não se excluem.
 
 ## Desativar um usuário
 
 Quando alguém sai da empresa ou não precisa mais do sistema:
 
 1. Clique no usuário.
-2. Desligue **Acesso ativo** e clique em **Salvar alterações**.
+2. Desmarque **Acesso ativo** e clique em **Salvar**.
 
 A sessão da pessoa é encerrada na próxima ação dela, e ela não consegue mais entrar. O histórico fica: as despesas que
 ela lançou e as ações dela nas trilhas continuam com o nome dela. Usuários nunca são excluídos. Para devolver o acesso,
-ligue **Acesso ativo** de novo.
+marque **Acesso ativo** de novo (o botão **Desativados** mostra quem está fora).
 
 ## Redefinir o 2FA
 
 Quando a pessoa perdeu o celular **e** os códigos de recuperação:
 
 1. Clique no usuário.
-2. Clique em **Redefinir 2FA**, no alto da página, e confirme em **Redefinir**.
+2. Clique em **Redefinir 2FA** (no canto esquerdo, embaixo; só aparece para quem já configurou o 2FA) e confirme em
+   **Redefinir**.
 
 ![Confirmação de redefinição do 2FA](/ajuda/usuario-redefinir-2fa.jpg)
 
