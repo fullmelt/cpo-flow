@@ -126,7 +126,26 @@ class AcessoAoPainelTest extends TestCase
             'lista de cadastros para aprovador' => ['aprovador', '/dados/cadastros/fornecedores', 200],
             'painel para aprovador' => ['aprovador', '/painel', 200],
             'números do painel para financeiro' => ['financeiro', '/dados/painel', 200],
+            'lista de despesas (tela nova) para consulta' => ['consulta', '/despesas', 200],
+            'lista de despesas (tela nova) para aprovador' => ['aprovador', '/despesas', 200],
+            'dados da lista de despesas para consulta' => ['consulta', '/dados/despesas', 200],
         ];
+    }
+
+    public function test_detalhe_da_despesa_so_para_quem_ve_despesas(): void
+    {
+        $despesa = Despesa::factory()->create();
+
+        foreach (['consulta', 'aprovador', 'financeiro'] as $perfil) {
+            $this->actingAs(User::factory()->{$perfil}()->create());
+            $this->get("/despesas/{$despesa->id}")->assertOk();
+            $this->getJson("/dados/despesas/{$despesa->id}")->assertOk();
+        }
+
+        $this->actingAs(User::factory()->create());
+        $this->get('/despesas')->assertForbidden();
+        $this->get("/despesas/{$despesa->id}")->assertForbidden();
+        $this->getJson("/dados/despesas/{$despesa->id}")->assertForbidden();
     }
 
     public function test_painel_so_para_quem_ve_despesas(): void

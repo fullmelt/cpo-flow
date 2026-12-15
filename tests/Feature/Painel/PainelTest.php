@@ -161,7 +161,7 @@ class PainelTest extends TestCase
             ->assertJsonPath('vencimentos.lista.0.situacao', 'atrasada')
             ->assertJsonPath('vencimentos.lista.0.url', route('inicio', ['mes' => '2026-12']));
         $this->assertNotContains($distante->id, array_column($resposta->json('vencimentos.lista'), 'id'));
-        $this->assertStringContainsString('tab=atrasadas', $resposta->json('links.atrasadas'));
+        $this->assertSame(route('despesas', ['aba' => 'atrasadas']), $resposta->json('links.atrasadas'));
         $this->assertCount(24, $resposta->json('meses'));
 
         $this->getJson('/dados/painel?mes=2026-11')

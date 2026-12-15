@@ -87,4 +87,24 @@ class TelasController extends Controller
 
         return view('telas.painel');
     }
+
+    /**
+     * Lista de despesas com abas, busca e filtros.
+     */
+    public function listaDeDespesas(Request $request): View
+    {
+        abort_unless($request->user()->can('viewAny', Despesa::class), 403);
+
+        return view('telas.lista-de-despesas');
+    }
+
+    /**
+     * Uma despesa: dados, aprovação, anexos, pagamentos e importações, com as ações.
+     */
+    public function despesa(Request $request, Despesa $despesa): View
+    {
+        abort_unless($request->user()->can('view', $despesa), 403);
+
+        return view('telas.despesa', ['despesa' => $despesa]);
+    }
 }

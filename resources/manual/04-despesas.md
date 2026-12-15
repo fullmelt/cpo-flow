@@ -76,7 +76,7 @@ alguma não pôde mudar, o aviso diz qual e por quê. **Cancelar** (ou a tecla E
 - Contas **pagas** e **canceladas** não mudam de mês. Para mover uma paga, estorne o pagamento antes.
 - A mudança fica na trilha de ações, como qualquer edição.
 
-Na **Lista de despesas** dá para fazer o mesmo: marque as linhas e use **Mover para outro mês** no alto da tabela.
+Na **Lista de despesas** dá para fazer o mesmo: clique em **Selecionar**, toque nas linhas e use **Mover para outro mês**.
 
 ![Contas marcadas e a janela de mover para outro mês](/ajuda/despesas-mes-mover.jpg)
 
@@ -87,30 +87,37 @@ ficam no menu **☰**.
 
 ![Lista de despesas](/ajuda/despesas-lista.jpg)
 
-A **Lista de despesas** (menu ☰ › Financeiro) mostra as despesas de todos os meses, com busca, filtros e ordenação. As abas no alto separam por
-situação: **Em aberto** (a aba inicial, com as que aguardam valor e as a pagar), **Atrasadas**, **Aguardando valor**,
-**Pagas**, **Canceladas** e **Todas**. Com a aprovação ligada, aparece também a aba **Para aprovar**.
+A **Lista de despesas** (menu ☰ › Financeiro) mostra as despesas de todos os meses, com busca, filtros e ordenação. Os
+botões no alto separam por situação, com quantas despesas há em cada um: **Em aberto** (o inicial, com as que aguardam
+valor e as a pagar), **Atrasadas**, **Aguardando valor**, **Pagas**, **Canceladas** e **Todas**. Com a aprovação
+ligada, aparece também **Para aprovar**.
 
-- **Buscar**: o campo de busca procura pela descrição e pelo número do documento.
-- **Ordenar**: clique no título de **Vencimento**, **Competência** ou **Valor**.
-- **Total**: o rodapé da coluna Valor soma as despesas que estão na tela, já com os filtros aplicados.
-- **Mais colunas**: o botão de colunas, ao lado da busca, mostra Fornecedor, Competência e Nº do documento.
-- **Abrir**: clique numa linha para ver a despesa.
+- **Buscar**: o campo de busca procura pela descrição, pelo nome do fornecedor e pelo número do documento.
+- **Ordenar**: escolha em **Ordenar por** (vencimento, valor, descrição ou competência).
+- **Total**: acima da lista aparecem quantas despesas há e a soma delas, já com a busca e os filtros.
+- **Abrir**: clique no nome da despesa para ver a página dela. O lápis abre a edição e o ✕ cancela, como nas contas do
+  mês; o círculo registra o pagamento.
+- **Páginas**: a lista mostra 50 despesas por vez; **Próxima** e **Anterior** ficam no fim.
+
+A busca, os filtros, a ordem e a página ficam no endereço da página: dá para voltar, recarregar ou mandar o link para
+alguém e a lista abre do mesmo jeito. Ao sair da página de uma despesa por **Lista de despesas**, a lista volta como estava.
 
 ### Filtros
 
-Clique no ícone de funil para filtrar por **Situação**, **Aprovação**, **Fornecedor**, **Categoria**, **Recorrência**, **Centro de
-custo**, **Planilha importada**, período de **vencimento** e período de **competência**. Escolher uma categoria (Telefonia) traz também
+Clique em **Filtros** para filtrar por **Fornecedor**, **Categoria**, **Centro de custo**, **Aprovação**,
+**Recorrência**, **Planilha importada**, período de **vencimento** e período de **competência**. O número ao lado de
+**Filtros** diz quantos estão ligados; **Limpar filtros** tira todos. Escolher uma categoria (Telefonia) traz também
 as que estão dentro dela, em qualquer nível (Linhas móveis, Internet).
 
 ![Filtros da lista de despesas](/ajuda/despesas-filtros.jpg)
 
-> Exemplo: para saber quanto a empresa pagou de telefonia no trimestre, abra a **Lista de despesas**, a aba **Pagas**, filtre a categoria
-> **Telefonia** e o período de competência. O total aparece no rodapé.
+> Exemplo: para saber quanto a empresa pagou de telefonia no trimestre, abra a **Lista de despesas**, clique em
+> **Pagas**, filtre a categoria **Telefonia** e o período de competência. O total aparece acima da lista.
 
 ## Lançar uma despesa
 
-1. Clique em **+ Despesa**, no alto das contas do mês (ou em **+ Conta**, no pé do cartão de uma categoria).
+1. Clique em **+ Despesa**, no alto das contas do mês ou da lista de despesas (ou em **+ Conta**, no pé do cartão de
+   uma categoria).
 2. Preencha:
    - **Descrição**: o que é a conta, por exemplo "Aluguel da sede (12/2026)".
    - **Fornecedor**: quem cobra. Se não está na lista, clique no **+** ao lado do campo (veja abaixo).
@@ -127,19 +134,19 @@ as que estão dentro dela, em qualquer nível (Linhas móveis, Internet).
 
 Para **editar**, clique no nome da conta ou no lápis: abre a mesma janela, com os anexos já enviados (clique para abrir;
 **Remover** tira o anexo ao salvar). Se a despesa foi recusada, o motivo aparece no alto: corrija e salve para ela voltar
-à aprovação. **Histórico** abre a página da despesa, com os pagamentos e as mudanças; **Cancelar despesa** cancela,
+à aprovação. **Detalhes** abre a página da despesa, com a aprovação e os pagamentos; **Cancelar despesa** cancela,
 pedindo o motivo.
 
-A página antiga de nova despesa continua em **Lista de despesas › Nova despesa**, com o mesmo resultado:
+Pela lista de despesas, a janela é a mesma. Aqui, com a categoria já sugerida pela descrição:
 
-![Formulário de nova despesa da lista, com a categoria sugerida](/ajuda/despesa-nova.jpg)
+![Janela de nova despesa, aberta pela lista, com a categoria sugerida](/ajuda/despesa-nova.jpg)
 
 ### Cadastrar sem sair da despesa
 
 Se o fornecedor ou o centro de custo ainda não existe, clique no **+** ao lado do campo. Abre uma janela pequena com o
 nome (e o CNPJ/CPF ou o código); ao clicar em **Cadastrar**, o novo cadastro é salvo e já fica escolhido na despesa, sem
 perder o que você já tinha preenchido. O **+** também aparece em **Conta de pagamento**, ao registrar um pagamento, nas
-recorrências e, na tela antiga, ao lançar uma fatura recebida. Categoria nova se cadastra em **Cadastros › Categorias**,
+recorrências e ao lançar uma fatura recebida. Categoria nova se cadastra em **Cadastros › Categorias**,
 onde se escolhe a categoria de cima.
 
 O **+** só aparece para quem pode criar cadastros (Administrador e Financeiro, nos perfis prontos).
@@ -216,20 +223,28 @@ pelas despesas daquela planilha), e a página volta à primeira etapa para a pr�
 
 ## Ver uma despesa
 
-A página da despesa mostra todos os dados, quem lançou e quando, e os anexos (clique para abrir; o link vale 30 minutos).
-No alto ficam os botões do que dá para fazer com ela, conforme a situação e o seu perfil.
+Clique no nome de uma despesa na lista (ou em **Detalhes**, na janela de edição) para abrir a página dela. No alto
+ficam a situação, o valor e os botões do que dá para fazer com ela, conforme a situação e o seu perfil: **Aprovar**,
+**Recusar**, **Registrar pagamento**, **Importar valor**, **Editar**, **Estornar pagamento** e **Cancelar despesa**.
 
 ![Página de uma despesa](/ajuda/despesa-ver.jpg)
 
-Abaixo dos dados ficam as abas:
+Abaixo vêm:
 
+- **Dados**: fornecedor, categoria, centro de custo, vencimento, competência, a recorrência que gerou a despesa (o nome
+  abre a recorrência, para quem pode editá-la), quem lançou e quando, observações e anexos (clique para abrir; o link
+  vale 30 minutos).
+- **Aprovação**: quando a despesa passa por aprovação, quem aprovou ou recusou, quando e o motivo da recusa.
 - **Pagamentos**: os pagamentos registrados, inclusive os estornados (veja o capítulo Pagamentos).
-- **Importações**: só nas despesas cujo valor vem de uma integração (nas contas do mês, as mesmas tentativas aparecem pelo ícone de integração; veja o capítulo Recorrências e integrações).
+
+Nas despesas cujo valor vem de uma integração, **Importar valor** (ou **Valor da integração**, para quem não importa)
+abre as tentativas de importação, como o ícone de integração das contas do mês (veja o capítulo Recorrências e
+integrações).
 
 ## Editar
 
-Clique em **Editar**, mude o que precisa e clique em **Salvar alterações**. Despesa **paga** ou **cancelada** não pode
-ser editada. Para corrigir uma despesa paga, estorne o pagamento antes.
+Clique em **Editar** (ou no lápis da linha), mude o que precisa e clique em **Salvar**. Despesa **paga** ou
+**cancelada** não pode ser editada. Para corrigir uma despesa paga, estorne o pagamento antes.
 
 Com a aprovação ligada, mudar o valor ou o fornecedor de uma despesa aprovada a devolve para aprovação.
 
@@ -237,13 +252,12 @@ Com a aprovação ligada, mudar o valor ou o fornecedor de uma despesa aprovada 
 
 Use quando a conta não vai mais ser paga (serviço cancelado, cobrança indevida, lançamento em duplicidade).
 
-1. Na lista, abra o menu **⋮** da linha; na página da despesa, abra o menu **⋮** ao lado dos botões.
-2. Clique em **Cancelar despesa**.
-3. Escreva o **Motivo** e confirme em **Cancelar despesa**. Para desistir, clique em **Voltar**.
+1. Na lista ou nas contas do mês, clique no ✕ da linha; na página da despesa, em **Cancelar despesa**.
+2. Escreva o **Motivo** e confirme em **Cancelar despesa**. Para desistir, clique em **Voltar**.
 
 ![Janela de cancelamento](/ajuda/despesa-cancelar.jpg)
 
-A despesa sai das contas em aberto, mas continua na aba **Canceladas**, com o motivo. Despesa paga não pode ser
+A despesa sai das contas em aberto, mas continua na lista, em **Canceladas**, com o motivo. Despesa paga não pode ser
 cancelada: estorne o pagamento antes.
 
 > Nada é excluído no CPO Flow. Uma despesa lançada errado é cancelada com motivo, e fica o registro de quem lançou e de

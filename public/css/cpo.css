@@ -995,3 +995,52 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
   .venc-data { grid-area: data; font-size: var(--t-xs); }
   .vencimentos .selo { grid-area: selo; justify-self: end; }
 }
+
+/* ---------- lista de despesas (/despesas) ---------- */
+
+.lista-ferramentas { display: flex; flex-direction: column; gap: 10px; }
+.bloco-cab-quebra { flex-wrap: wrap; }
+.lista-busca { display: flex; gap: 8px; align-items: stretch; }
+.lista-busca .busca { flex: 1 1 auto; max-width: 520px; }
+.lista-busca .btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.lista-busca .cont:not(:empty) { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--acento); color: var(--acento-tinta); font-size: var(--t-xs); font-family: var(--f-numero); }
+.lista-filtros {
+  display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  padding: 14px; background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio);
+}
+.lista-filtros[hidden] { display: none; }
+.lista-filtros .periodo { grid-column: span 2; }
+@media (max-width: 480px) { .lista-filtros .periodo { grid-column: auto; } }
+.lista-filtros .periodo .grade-2 { gap: 8px; }
+.lista-filtros-acoes { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.lista-resumo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: var(--t-s); color: var(--suave); }
+.lista-resumo b { color: var(--tinta); }
+.lista-ordem { display: inline-flex; align-items: center; gap: 8px; }
+.lista-ordem select { min-height: 38px; padding: 6px 10px; border: 1px solid var(--linha); border-radius: var(--raio-p); background: var(--fundo); font-size: var(--t-s); }
+.lista-despesas.recarregando { opacity: .5; }
+.cartao-lista { background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+.cartao-lista .conta-tipo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cartao-lista .conta-nome a { color: inherit; text-decoration: none; }
+.cartao-lista .conta-nome a:hover { color: var(--acento); text-decoration: underline; }
+@media (min-width: 900px) {
+  .cartao-lista .contas-cab, .cartao-lista .conta { grid-template-columns: 44px minmax(0, 2.2fr) 100px minmax(0, 1.2fr) 130px 130px 160px; }
+}
+.paginacao[hidden] { display: none; }
+.paginacao .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ---------- detalhe de uma despesa (/despesas/{id}) ---------- */
+
+.pagina-detalhe { max-width: 860px; }
+.detalhe { display: flex; flex-direction: column; gap: 16px; }
+.detalhe.recarregando { opacity: .5; }
+.detalhe-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.detalhe-titulo h2 { font-size: var(--t-xl); font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.detalhe-valor { font-family: var(--f-numero); font-size: var(--t-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+.detalhe-valor small { display: block; font-size: var(--t-xs); font-weight: 500; color: var(--suave); }
+.detalhe-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.detalhe-acoes:empty { display: none; }
+.detalhe .suave, .detalhe dd .suave { color: var(--suave); }
+.detalhe .pre { white-space: pre-line; }
+.lista-anexos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lista-anexos a, .pagamentos a { color: var(--acento); overflow-wrap: anywhere; }
+.pagamentos .estornado .item-nome > span:first-child, .pagamentos .estornado .item-valor { text-decoration: line-through; color: var(--suave); }

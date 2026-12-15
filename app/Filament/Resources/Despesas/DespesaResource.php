@@ -36,6 +36,9 @@ class DespesaResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Financeiro';
 
+    // A lista e o detalhe agora são telas novas (/despesas); estas páginas saem com o Filament.
+    protected static bool $shouldRegisterNavigation = false;
+
     protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;

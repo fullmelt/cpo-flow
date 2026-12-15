@@ -101,7 +101,12 @@
     return `<button type="button" class="marcar" aria-pressed="false" disabled title="${esc(d.motivoSemPagar)}" aria-label="${esc(d.motivoSemPagar)}"><span>${ICONES.check}</span></button>`;
   }
 
+  /**
+   * Uma conta. ctx: { selecao, urlDetalhe, nomeAbreDetalhe?, comCategoria? } — na lista de despesas
+   * o nome leva ao detalhe e a coluna "Tipo" mostra a categoria.
+   */
   function linha(d, ctx) {
+    const tipo = ctx.comCategoria ? (d.categoria || '—') : d.tipo;
     const detalhe = [d.fornecedor, d.numeroDocumento ? `Doc. ${d.numeroDocumento}` : null].filter(Boolean).join(' · ');
     const selecionada = ctx.selecao.ativo && ctx.selecao.ids.has(d.id);
     const acoes = [];
@@ -119,7 +124,7 @@
     if (d.pode.cancelar) {
       acoes.push(`<button type="button" class="acao cancelar" data-acao="cancelar" data-id="${d.id}" title="Cancelar despesa" aria-label="Cancelar ${esc(d.descricao)}">${ICONES.cancelar}</button>`);
     }
-    const nome = d.pode.editar
+    const nome = d.pode.editar && !ctx.nomeAbreDetalhe
       ? `<button type="button" data-acao="editar" data-id="${d.id}">${esc(d.descricao)}</button>`
       : `<a href="${esc(ctx.urlDetalhe(d.id))}">${esc(d.descricao)}</a>`;
     const valorPagoDif = d.situacao === 'paga' && d.valor != null && d.valorExibido !== d.valor;
@@ -128,18 +133,19 @@
         ${botaoMarcar(d, ctx)}
         <span class="conta-nome" title="${esc(d.observacoes || d.descricao)}">${nome}${detalhe ? `<small>${esc(detalhe)}</small>` : ''}</span>
         <span class="conta-venc">${esc(F.data(d.vencimento))}</span>
-        <span class="conta-tipo">${esc(d.tipo)}</span>
+        <span class="conta-tipo" title="${esc(tipo)}">${esc(tipo)}</span>
         <span class="conta-meta">
           <span class="m-venc">Vence ${esc(F.diaMes(d.vencimento))}</span>
           <span class="selo selo-${esc(d.situacao)}" title="${esc(d.motivoRecusa ? `Motivo: ${d.motivoRecusa}` : '')}">${esc(d.situacaoRotulo)}</span>
-          <span class="m-tipo">${esc(d.tipo)}</span>
+          <span class="m-tipo">${esc(tipo)}</span>
         </span>
         <span class="conta-valor num">${esc(moeda(d.valorExibido))}${valorPagoDif ? `<small>valor ${esc(F.moeda(d.valor))}</small>` : ''}</span>
         <span class="conta-acoes">${acoes.join('')}</span>
       </li>`;
   }
 
-  const CAB_CONTAS = '<div class="contas-cab" aria-hidden="true"><span></span><span>Conta</span><span>Vencimento</span><span>Tipo</span><span>Status</span><span>Valor</span><span></span></div>';
+  const cabContas = (tipo) => `<div class="contas-cab" aria-hidden="true"><span></span><span>Conta</span><span>Vencimento</span><span>${tipo || 'Tipo'}</span><span>Status</span><span>Valor</span><span></span></div>`;
+  const CAB_CONTAS = cabContas();
 
   // ---------------- Card de categoria (com os de dentro) ----------------
 
@@ -212,5 +218,5 @@
     return (vazio != null ? `<option value="">${esc(vazio)}</option>` : '') + itens;
   }
 
-  root.CPO.ui = { esc, ICONES, resumo, card, semContas, semResultado, gradeMeses, opcoes };
+  root.CPO.ui = { esc, ICONES, resumo, card, linha, cabContas, semContas, semResultado, gradeMeses, opcoes };
 })(window);

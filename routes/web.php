@@ -10,6 +10,7 @@ use App\Http\Controllers\Dados\DespesaController;
 use App\Http\Controllers\Dados\FaturaController;
 use App\Http\Controllers\Dados\ImportacaoDePlanilhaController;
 use App\Http\Controllers\Dados\IntegracaoController;
+use App\Http\Controllers\Dados\ListaDeDespesasController;
 use App\Http\Controllers\Dados\MesController;
 use App\Http\Controllers\Dados\MoverController;
 use App\Http\Controllers\Dados\PainelController;
@@ -69,6 +70,8 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('faturas', [TelasController::class, 'faturas'])->name('faturas');
     Route::get('importar-planilha', [TelasController::class, 'importarPlanilha'])->name('importar-planilha');
     Route::get('painel', [TelasController::class, 'painel'])->name('painel');
+    Route::get('despesas', [TelasController::class, 'listaDeDespesas'])->name('despesas');
+    Route::get('despesas/{despesa}', [TelasController::class, 'despesa'])->whereNumber('despesa')->name('despesas.detalhe');
 
     Route::get('minha-conta', [ContaController::class, 'mostrar'])->name('conta');
     Route::post('minha-conta', [ContaController::class, 'dados'])->name('conta.dados');
@@ -91,7 +94,11 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::post('categorias/{categoria}/exclusao', [CadastrosController::class, 'excluirCategoria'])->name('categorias.excluir');
         Route::get('sugestao-de-categoria', [CadastrosController::class, 'sugestao'])->name('sugestao');
 
+        Route::get('despesas', [ListaDeDespesasController::class, 'index'])->name('despesas.lista');
         Route::post('despesas', [DespesaController::class, 'store'])->name('despesas.store');
+        Route::get('despesas/{despesa}', [ListaDeDespesasController::class, 'show'])->name('despesas.show');
+        Route::get('despesas/{despesa}/pagamentos/{pagamento}/comprovante', [ListaDeDespesasController::class, 'comprovante'])
+            ->name('despesas.comprovante');
         Route::post('despesas/{despesa}', [DespesaController::class, 'update'])->name('despesas.update');
         Route::post('despesas/{despesa}/pagamento', [DespesaController::class, 'pagar'])->name('despesas.pagar');
         Route::post('despesas/{despesa}/estorno', [DespesaController::class, 'estornar'])->name('despesas.estornar');

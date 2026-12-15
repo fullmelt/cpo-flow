@@ -38,10 +38,10 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   máscara de dinheiro, fechar janela e o "+" de cadastro rápido) e em `telas.partes.comuns` (aviso, janelas de cadastro
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
   `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`), faturas recebidas
-  (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`) e o painel (`/painel`) já estão
-  aqui; os recursos antigos de cadastros e recorrências ficam fora do menu, mas continuam servindo o `CadastroRapido`
-  das telas que ainda são Filament. Seletor de cadastro
-  em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
+  (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`), o painel (`/painel`) e a lista e
+  o detalhe de despesas (`/despesas`, `/despesas/{id}`) já estão aqui; os recursos antigos de cadastros, recorrências e
+  despesas ficam fora do menu, mas continuam servindo o `CadastroRapido` das telas que ainda são Filament. Seletor de
+  cadastro em formulário novo valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
   Login (`/entrar`, depois `/entrar/codigo`), esqueci a senha, configuração do 2FA (`/configurar-2fa`) e Minha conta
   (`/minha-conta`) são telas novas em `App\Http\Controllers\Acesso`; o 2FA passa por `App\Acesso\DoisFatores` (usa o
   `AppAuthentication` do Filament, mesmas colunas no `users`) e é exigido pelo `ExigirDoisFatores`. Rota que tem de
@@ -96,9 +96,12 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   `public/js/despesas.js`. O mês vem de `GET /dados/mes/{AAAA-MM}` (despesas por `App\Despesas\DespesaNaTela`, com o
   que a pessoa pode fazer em `pode`); resumo e cards saem no navegador (`contas.js`) com as regras de
   `App\Despesas\ContasDoMes`, que continua sendo a referência (`tests/Feature/Telas/DadosDoMesTest`). Lançar e editar
-  por `DespesaRequest`; pagar, estornar, cancelar, aprovar e recusar chamam os métodos do model. A tabela do Filament
-  fica em `/antigo/despesas/lista`; links com abas ou filtros (`tab`, `filters`) apontam para ela. Mover de mês
-  (`Despesa::moverParaOMes()`, em lote por `App\Despesas\MudancaDeMes`, `POST /dados/mover`) muda só o vencimento: a
+  por `DespesaRequest`; pagar, estornar, cancelar, aprovar e recusar chamam os métodos do model. As ações (janelas em
+  `telas.partes.despesa-janelas`, lógica em `CPO.acoesDespesa`, `public/js/acoes-despesa.js`) são as mesmas nas contas
+  do mês, na lista e no detalhe: cada tela só diz como achar a despesa pelo id e como recarregar. A lista (`/despesas`,
+  `Dados\ListaDeDespesasController`) monta abas, busca, filtros, ordem e páginas em `App\Despesas\ListaDeDespesas`
+  (parâmetros `aba`, `busca`, `fornecedor`, `categoria`, `planilha`... no endereço); links para ela usam
+  `route('despesas', [...])` e para uma despesa `route('despesas.detalhe', $id)`. Mover de mês (`Despesa::moverParaOMes()`, em lote por `App\Despesas\MudancaDeMes`, `POST /dados/mover`) muda só o vencimento: a
   competência é a chave da recorrência e não muda. Despesa de integração leva `integracao` (nome do conector) e o ícone
   que abre as tentativas (`GET /dados/despesas/{id}/importacoes`) e importa o valor (`POST .../importacao-de-valor`,
   `ImportadorDeValor`, permissão `importarValor` da policy).
