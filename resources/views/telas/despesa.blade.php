@@ -7,7 +7,8 @@
   data-api="{{ url('dados') }}/"
   data-login="{{ route('login') }}"
   data-id="{{ $despesa->id }}"
-  data-lista="{{ route('despesas') }}">
+  data-lista="{{ route('despesas') }}"
+  data-detalhe="{{ url('despesas') }}/__ID__">
   <x-topo titulo="Despesa" />
 
   <main class="pagina pagina-detalhe" id="conteudo" tabindex="-1">

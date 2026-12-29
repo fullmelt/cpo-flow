@@ -98,6 +98,7 @@
     <div class="folha-corpo">
       <input type="hidden" name="id">
       <p class="folha-nota" id="pagar-nota"></p>
+      <div id="pagar-alertas"></div>
       <div class="grade-2">
         <div class="campo">
           <label for="pagar-data">Pago em</label>

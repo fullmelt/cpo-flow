@@ -39,6 +39,8 @@ class ListaDeDespesasController extends Controller
         $quantidade = $lista->daAba()->count();
         $contagens = $lista->contagens();
 
+        $pagina = $lista->pagina()->get();
+
         return response()->json([
             'filtros' => $filtros,
             'abas' => collect(ListaDeDespesas::abasVisiveis())
@@ -52,11 +54,11 @@ class ListaDeDespesasController extends Controller
             'total' => (int) $lista->daAba()->sum('valor_centavos'),
             'pagina' => $filtros['pagina'],
             'paginas' => max(1, (int) ceil($quantidade / ListaDeDespesas::POR_PAGINA)),
-            'despesas' => $lista->pagina()->get()
-                ->map(fn (Despesa $despesa): array => [
-                    ...DespesaNaTela::dados($despesa, $usuario),
-                    'categoria' => $arvore->existe($despesa->categoria_id) ? $arvore->nomeCompleto($despesa->categoria_id) : null,
-                    'url' => route('despesas.detalhe', $despesa),
+            'despesas' => collect(DespesaNaTela::lista($pagina, $usuario))
+                ->map(fn (array $dados): array => [
+                    ...$dados,
+                    'categoria' => $arvore->existe($dados['categoriaId']) ? $arvore->nomeCompleto($dados['categoriaId']) : null,
+                    'url' => route('despesas.detalhe', $dados['id']),
                 ])
                 ->values(),
             'opcoes' => $request->boolean('opcoes') ? self::opcoes() : null,
@@ -108,7 +110,11 @@ class ListaDeDespesasController extends Controller
                 'aprovacaoDetalhe' => $despesa->aprovacao ? [
                     'chave' => $despesa->aprovacao->value,
                     'rotulo' => $despesa->aprovacao->rotulo(),
-                    'por' => $despesa->aprovacao === SituacaoAprovacao::Pendente ? null : $despesa->responsavelAprovacao?->name,
+                    'por' => match (true) {
+                        $despesa->aprovacao === SituacaoAprovacao::Pendente => null,
+                        $despesa->aprovacao === SituacaoAprovacao::Aprovada && $despesa->aprovacao_automatica => 'Sistema (valor perto do mês anterior)',
+                        default => $despesa->responsavelAprovacao?->name,
+                    },
                     'em' => $despesa->aprovacao === SituacaoAprovacao::Pendente ? null : $despesa->aprovacao_em?->format('d/m/Y H:i'),
                     'motivoRecusa' => $despesa->motivo_recusa,
                 ] : null,

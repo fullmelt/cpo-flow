@@ -39,11 +39,7 @@ class PerfilController extends Controller
             'permissoes' => collect(Perfis::PERMISSOES)
                 ->map(fn (string $rotulo, string $nome): array => ['id' => $nome, 'nome' => $rotulo])
                 ->values(),
-            'regras' => [
-                'exigir' => $regras->exigir,
-                'aPartirDeCentavos' => $regras->aPartirDeCentavos,
-                'incluirRecorrencias' => $regras->incluirRecorrencias,
-            ],
+            'regras' => $regras->paraTela(),
             'pode' => ['criar' => $eu->can('create', Perfil::class)],
         ]);
     }
@@ -104,22 +100,35 @@ class PerfilController extends Controller
             'exigir' => ['required', 'boolean'],
             'aPartirDeCentavos' => ['nullable', 'required_if:exigir,true', 'integer', 'min:0', 'max:'.self::VALOR_MAXIMO],
             'incluirRecorrencias' => ['sometimes', 'boolean'],
+            'aprovarAutomaticamente' => ['sometimes', 'boolean'],
+            'toleranciaPercentual' => ['nullable', 'required_if_accepted:aprovarAutomaticamente', 'integer', 'min:0', 'max:'.RegrasDeAprovacao::TOLERANCIA_MAXIMA],
+            'tetoAutomaticoCentavos' => ['nullable', 'required_if_accepted:aprovarAutomaticamente', 'integer', 'min:1', 'max:'.self::VALOR_MAXIMO],
         ], [
             'aPartirDeCentavos.required_if' => 'Informe a partir de qual valor (0,00 para todas).',
+            'toleranciaPercentual.required_if_accepted' => 'Informe a diferença aceita, em %.',
+            'toleranciaPercentual.max' => 'No máximo '.RegrasDeAprovacao::TOLERANCIA_MAXIMA.'%.',
+            'tetoAutomaticoCentavos.required_if_accepted' => 'Informe até que valor o sistema aprova sozinho.',
+            'tetoAutomaticoCentavos.min' => 'Informe até que valor o sistema aprova sozinho.',
         ]);
 
+        // Desligar não apaga o que estava configurado: ligar de novo traz os mesmos valores.
+        $atuais = RegrasDeAprovacao::atuais();
         $exigir = (bool) $dados['exigir'];
-        $regras = $exigir
-            ? new RegrasDeAprovacao(true, (int) $dados['aPartirDeCentavos'], (bool) ($dados['incluirRecorrencias'] ?? false))
-            : new RegrasDeAprovacao(false, RegrasDeAprovacao::atuais()->aPartirDeCentavos, RegrasDeAprovacao::atuais()->incluirRecorrencias);
+        $recorrencias = $exigir ? (bool) ($dados['incluirRecorrencias'] ?? false) : $atuais->incluirRecorrencias;
+        $automatica = $exigir && $recorrencias ? (bool) ($dados['aprovarAutomaticamente'] ?? false) : $atuais->aprovarAutomaticamente;
+
+        $regras = new RegrasDeAprovacao(
+            exigir: $exigir,
+            aPartirDeCentavos: $exigir ? (int) $dados['aPartirDeCentavos'] : $atuais->aPartirDeCentavos,
+            incluirRecorrencias: $recorrencias,
+            aprovarAutomaticamente: $automatica,
+            toleranciaPercentual: $exigir && $recorrencias && $automatica ? (int) $dados['toleranciaPercentual'] : $atuais->toleranciaPercentual,
+            tetoAutomaticoCentavos: $exigir && $recorrencias && $automatica ? (int) $dados['tetoAutomaticoCentavos'] : $atuais->tetoAutomaticoCentavos,
+        );
 
         return response()->json([
-            'liberadas' => $regras->salvar(),
-            'regras' => [
-                'exigir' => $regras->exigir,
-                'aPartirDeCentavos' => $regras->aPartirDeCentavos,
-                'incluirRecorrencias' => $regras->incluirRecorrencias,
-            ],
+            ...$regras->salvar(),
+            'regras' => $regras->paraTela(),
         ]);
     }
 

@@ -225,7 +225,9 @@ export default [
         await foto('aprovacao-lista');
         await abrirDespesa(pagina, ir, 'aba=para_aprovar', 'Notebooks para a equipe comercial');
         await foto('aprovacao-despesa', null, { fullPage: true });
-        // Só a janela: a despesa continua esperando para as próximas capturas.
+        // Só as janelas: a despesa continua esperando para as próximas capturas.
+        await pagina.locator('.detalhe-acoes [data-acao="aprovar"]').click();
+        await folha(pagina, foto, 'aprovacao-alertas', '#dlg-confirmar');
         await pagina.locator('.detalhe-acoes [data-acao="recusar"]').click();
         await folha(pagina, foto, 'aprovacao-recusar', '#dlg-motivo');
 
@@ -237,6 +239,12 @@ export default [
         await ir('/perfis');
         await listaCarregada(pagina);
         await pagina.locator('[data-acao="regras"]').click();
+        // Mostra a aprovação automática preenchida; Esc fecha sem salvar.
+        await pagina.locator('#dlg-regras').waitFor({ state: 'visible' });
+        await pagina.check('#form-regras [name=incluirRecorrencias]');
+        await pagina.check('#form-regras [name=aprovarAutomaticamente]');
+        await pagina.fill('#regras-tolerancia', '5');
+        await pagina.fill('#regras-teto', '3.000,00');
         await folha(pagina, foto, 'aprovacao-regras', '#dlg-regras');
     }],
 

@@ -39,6 +39,7 @@
   <div class="folha-corpo confirmar">
     <h2 id="dlg-confirmar-t"></h2>
     <p id="dlg-confirmar-txt"></p>
+    <div id="dlg-confirmar-lista" hidden></div>
   </div>
   <footer class="folha-rodape">
     <span class="espaco"></span>

@@ -27,9 +27,7 @@ class MesController extends Controller
 
         return response()->json([
             'mes' => $contas->mes->format('Y-m'),
-            'despesas' => $contas->despesas()
-                ->map(fn (Despesa $despesa): array => DespesaNaTela::dados($despesa, $usuario))
-                ->values(),
+            'despesas' => DespesaNaTela::lista($contas->despesas(), $usuario),
             'categorias' => Categoria::query()
                 ->orderBy('id')
                 ->get(['id', 'nome', 'categoria_pai_id'])

@@ -14,6 +14,12 @@ quem tem o perfil Aprovador; se foi recusada, leia o motivo na página da despes
 
 É de propósito: quem lança não aprova a própria despesa. Outra pessoa com a permissão Aprovar despesas precisa aprovar.
 
+### A despesa está com o selo "Conferir". Está errada?
+
+Não necessariamente. O sistema achou algo que merece um olhar: pode estar repetida, o valor subiu muito, o boleto não
+confere. Abra a despesa e leia **Antes de aprovar ou pagar, confira**. Se estiver tudo certo, aprove ou pague
+normalmente; se for repetida, cancele uma delas. Veja a tabela de alertas no capítulo Aprovação de despesas.
+
 ### Lancei uma despesa errada. Como apago?
 
 Nada é apagado no CPO Flow. Se ainda não foi paga, edite e corrija, ou **cancele** com o motivo. Se já foi paga,

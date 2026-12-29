@@ -207,7 +207,7 @@ class AprovacaoDeDespesaTest extends TestCase
 
         $liberadas = (new RegrasDeAprovacao(exigir: true, aPartirDeCentavos: 100_000))->salvar();
 
-        $this->assertSame(1, $liberadas);
+        $this->assertSame(['liberadas' => 1, 'aprovadas' => 0], $liberadas);
         $this->assertNull($media->fresh()->aprovacao);
         $this->assertSame(SituacaoAprovacao::Pendente, $grande->fresh()->aprovacao);
 

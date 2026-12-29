@@ -13,6 +13,7 @@
   const T = root.CPO.tela.iniciar({ api, cadastros: () => tela.cadastros });
   const { $, $$, toast } = T;
   const ID = app.dataset.id;
+  const urlDetalhe = (id) => app.dataset.detalhe.replace('__ID__', encodeURIComponent(id));
 
   const tela = { d: null, cadastros: null };
 
@@ -70,6 +71,7 @@
         <p class="cartao-sub">Vence ${UI.esc(F.data(d.vencimento))}${d.pagoEm ? ` · paga em ${UI.esc(F.data(d.pagoEm))}` : ''}${d.fornecedor ? ` · ${UI.esc(d.fornecedor)}` : ''}</p>
         ${d.motivoRecusa ? `<div class="nota-recusa"><b>Recusada</b>${UI.esc(d.motivoRecusa)}</div>` : ''}
         ${d.motivoCancelamento ? `<div class="nota-recusa"><b>Cancelada</b>${UI.esc(d.motivoCancelamento)}</div>` : ''}
+        ${d.alertas && d.alertas.length ? `<div class="detalhe-alertas" role="note"><h3>Antes de aprovar ou pagar, confira</h3>${UI.alertas(d.alertas, urlDetalhe)}</div>` : ''}
         <div class="detalhe-acoes">${botoes(d)}</div>
       </section>
 
@@ -138,6 +140,7 @@
     despesa: (id) => (tela.d && String(tela.d.id) === String(id) ? tela.d : null),
     cadastros: () => tela.cadastros,
     recarregar: carregar,
+    urlOutra: urlDetalhe,
     nomeCategoria: (d) => d.categoria
   });
 

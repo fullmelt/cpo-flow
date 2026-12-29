@@ -32,6 +32,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | Telas novas D5 | Sem Filament: 2FA próprio, endereços antigos (`/antigo/...`) redirecionam | Feita |
 | 5c. Avisos de vencimento | E-mail nos dias úteis com as contas atrasadas e a vencer, para quem pede em Minha conta (1 a 15 dias de antecedência) | Feita |
 | 5d. Relatórios e exportação | Tabela mês a mês (gasto ou pago, por categoria, fornecedor, centro de custo ou conta) e lista de despesas em Excel ou CSV, com registro na trilha de ações | Feita |
+| 6a. Alertas e aprovação automática | Antes de aprovar ou pagar: despesa repetida, valor acima do anterior, fornecedor novo, boleto que não confere (dígito, valor, vencimento, CNPJ). Recorrência com valor perto do mês anterior aprovada pelo sistema, até um teto | Feita |
 
 ## Stack
 
@@ -234,6 +235,17 @@ despesas de recorrências. Despesa que exige aprovação entra como "aguardando 
 aprovada por quem tem `despesas.aprovar`; quem lançou não aprova nem recusa a própria. Recusa exige motivo. Mudar valor
 ou fornecedor de uma despesa aprovada, ou corrigir uma recusada, devolve a despesa para a fila. Regras em
 `App\Aprovacao\RegrasDeAprovacao` (guardadas em `configuracoes`) e em `Despesa::aprovar()`/`recusar()`.
+
+**Alertas** (`App\Aprovacao\Alertas`, calculados na hora, sem gravar): despesa repetida (mesmo fornecedor e valor com
+vencimento até 5 dias de diferença, mesmo nº de documento ou mesmo boleto), valor 10% ou 50% acima da despesa anterior
+(da recorrência ou, avulsa, do mesmo fornecedor e categoria), fornecedor novo e, para despesa que veio de fatura, boleto
+que não confere (`App\Support\Boleto`: dígitos verificadores, valor e vencimento pelo fator) e CNPJ da cobrança diferente
+do fornecedor. Aparecem nas linhas (selo Conferir/Atenção), na página da despesa e nas janelas de aprovar e pagar; não
+bloqueiam nada.
+
+**Aprovação automática** (opcional, com recorrências na aprovação): despesa de recorrência até um teto, com valor dentro
+da tolerância em relação à anterior da mesma recorrência já aprovada ou paga, e sem nenhum alerta, é aprovada pelo
+sistema (`aprovacao_automatica`, sem `aprovacao_por`). `aprovacao_pedida_em` guarda quando a despesa entrou na fila.
 
 ## Auditoria
 

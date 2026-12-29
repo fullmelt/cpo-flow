@@ -76,6 +76,25 @@
       </article>`;
   }
 
+  // ---------------- Alertas (o que conferir antes de aprovar ou pagar) ----------------
+
+  const NIVEL_ALERTA = { alto: 'Conferir', atencao: 'Atenção' };
+
+  /** Lista dos alertas; o nível vai escrito, não só na cor. linkOutra(id) dá o endereço da outra despesa. */
+  function alertas(lista, linkOutra) {
+    if (!lista || !lista.length) return '';
+    return `<ul class="alertas">${lista.map((a) => `
+      <li class="alerta-${esc(a.nivel)}"><strong>${esc(NIVEL_ALERTA[a.nivel] || 'Atenção')}:</strong> ${esc(a.texto)}${a.outraDespesaId && linkOutra
+        ? ` <a href="${esc(linkOutra(a.outraDespesaId))}">${a.tipo === 'aumento' ? 'Ver a anterior' : 'Ver a outra'}</a>` : ''}</li>`).join('')}</ul>`;
+  }
+
+  /** Selo na linha: "Conferir" (alto) ou "Atenção", com os textos no título. */
+  function seloAlerta(d) {
+    if (!d.alertas || !d.alertas.length) return '';
+    const textos = d.alertas.map((a) => a.texto).join(' ');
+    return `<span class="selo selo-alerta-${esc(d.risco)}" title="${esc(textos)}">${esc(NIVEL_ALERTA[d.risco] || 'Atenção')}</span>`;
+  }
+
   // ---------------- Linha de uma conta ----------------
 
   /**
@@ -137,6 +156,7 @@
         <span class="conta-meta">
           <span class="m-venc">Vence ${esc(F.diaMes(d.vencimento))}</span>
           <span class="selo selo-${esc(d.situacao)}" title="${esc(d.motivoRecusa ? `Motivo: ${d.motivoRecusa}` : '')}">${esc(d.situacaoRotulo)}</span>
+          ${seloAlerta(d)}
           <span class="m-tipo">${esc(tipo)}</span>
         </span>
         <span class="conta-valor num">${esc(moeda(d.valorExibido))}${valorPagoDif ? `<small>valor ${esc(F.moeda(d.valor))}</small>` : ''}</span>
@@ -218,5 +238,5 @@
     return (vazio != null ? `<option value="">${esc(vazio)}</option>` : '') + itens;
   }
 
-  root.CPO.ui = { esc, ICONES, resumo, card, linha, cabContas, semContas, semResultado, gradeMeses, opcoes };
+  root.CPO.ui = { esc, ICONES, alertas, seloAlerta, resumo, card, linha, cabContas, semContas, semResultado, gradeMeses, opcoes };
 })(window);

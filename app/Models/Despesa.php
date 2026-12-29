@@ -29,7 +29,9 @@ use Illuminate\Support\Facades\DB;
  * Aprovação (App\Aprovacao\RegrasDeAprovacao): despesa que exige aprovação
  * entra como "aguardando aprovação" e só pode ser paga depois de aprovada.
  * Mudar valor ou fornecedor de uma despesa aprovada, ou editar uma recusada,
- * devolve a despesa para a fila. Quem lançou não aprova nem recusa.
+ * devolve a despesa para a fila. Quem lançou não aprova nem recusa. Despesa
+ * de recorrência com valor perto do anterior pode ser aprovada pelo sistema
+ * (RegrasDeAprovacao::aprovaAutomaticamente(), aprovacao_automatica).
  *
  * @property SituacaoDespesa $situacao
  * @property ?SituacaoAprovacao $aprovacao
@@ -76,6 +78,7 @@ class Despesa extends Model
         'numero_documento',
         'situacao',
         'aprovacao',
+        'aprovacao_automatica',
         'motivo_recusa',
         'observacoes',
         'anexos',
@@ -116,6 +119,8 @@ class Despesa extends Model
             'situacao' => SituacaoDespesa::class,
             'aprovacao' => SituacaoAprovacao::class,
             'aprovacao_em' => 'datetime',
+            'aprovacao_automatica' => 'boolean',
+            'aprovacao_pedida_em' => 'datetime',
             'valor_centavos' => 'integer',
             'vencimento' => 'date',
             'competencia' => 'date',
@@ -199,8 +204,9 @@ class Despesa extends Model
     private function ajustarAprovacao(): void
     {
         $editada = $this->isDirty(self::CAMPOS_DA_DESPESA);
+        $regras = RegrasDeAprovacao::atuais();
 
-        if (! RegrasDeAprovacao::atuais()->exige($this)) {
+        if (! $regras->exige($this)) {
             // Uma aprovação dada continua registrada; o resto deixa de valer.
             if ($this->aprovacao === SituacaoAprovacao::Pendente
                 || ($this->aprovacao === SituacaoAprovacao::Recusada && $editada)) {
@@ -219,6 +225,10 @@ class Despesa extends Model
 
         if ($voltaParaAFila) {
             $this->limparAprovacao(SituacaoAprovacao::Pendente);
+
+            if ($regras->aprovaAutomaticamente($this)) {
+                $this->marcarAprovadaPeloSistema();
+            }
         }
     }
 
@@ -227,7 +237,34 @@ class Despesa extends Model
         $this->aprovacao = $situacao;
         $this->aprovacao_por = null;
         $this->aprovacao_em = null;
+        $this->aprovacao_automatica = false;
+        $this->aprovacao_pedida_em = $situacao === SituacaoAprovacao::Pendente ? now() : null;
         $this->motivo_recusa = null;
+    }
+
+    private function marcarAprovadaPeloSistema(): void
+    {
+        $this->aprovacao = SituacaoAprovacao::Aprovada;
+        $this->aprovacao_por = null;
+        $this->aprovacao_em = now();
+        $this->aprovacao_automatica = true;
+    }
+
+    /**
+     * Aprova pelo sistema uma despesa que espera aprovação, se ela se encaixa na
+     * aprovação automática (as regras mudaram e agora ela se encaixa).
+     */
+    public function aprovarAutomaticamenteSePuder(RegrasDeAprovacao $regras): bool
+    {
+        if ($this->aprovacao !== SituacaoAprovacao::Pendente || $this->situacao->encerrada()
+            || ! $regras->aprovaAutomaticamente($this)) {
+            return false;
+        }
+
+        $this->marcarAprovadaPeloSistema();
+        $this->save();
+
+        return true;
     }
 
     // Relações
@@ -490,6 +527,7 @@ class Despesa extends Model
             $despesa->aprovacao = $decisao;
             $despesa->aprovacao_por = auth()->id();
             $despesa->aprovacao_em = now();
+            $despesa->aprovacao_automatica = false;
             $despesa->motivo_recusa = $motivo;
             $despesa->save();
 
