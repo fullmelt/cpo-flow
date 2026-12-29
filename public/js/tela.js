@@ -32,11 +32,14 @@
 
     // ---------------- confirmação ----------------
 
-    function confirmar({ titulo, texto, ok, perigo }) {
+    /** lista: HTML já escapado (ex.: CPO.ui.alertas()) mostrado abaixo do texto. */
+    function confirmar({ titulo, texto, ok, perigo, lista }) {
       const dlg = $('#dlg-confirmar');
       const botaoOk = $('#dlg-confirmar-ok');
+      const extra = $('#dlg-confirmar-lista');
       $('#dlg-confirmar-t').textContent = titulo;
       $('#dlg-confirmar-txt').textContent = texto;
+      if (extra) { extra.innerHTML = lista || ''; extra.hidden = !lista; }
       botaoOk.textContent = ok || 'Confirmar';
       botaoOk.classList.toggle('btn-perigo', !!perigo);
       botaoOk.classList.toggle('btn-pri', !perigo);

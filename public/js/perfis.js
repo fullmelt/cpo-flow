@@ -34,13 +34,19 @@
     if (!r.exigir) return 'Desligada: as despesas podem ser pagas sem aprovação.';
     const valor = r.aPartirDeCentavos > 0 ? `a partir de ${F.moeda(r.aPartirDeCentavos)}` : 'de qualquer valor';
     const recorrencias = r.incluirRecorrencias ? 'inclusive as geradas por recorrências' : 'menos as geradas por recorrências';
-    return `Ligada: despesas ${valor}, ${recorrencias}, só podem ser pagas depois de aprovadas por quem tem a permissão "Aprovar despesas".`;
+    const automatica = r.incluirRecorrencias && r.aprovarAutomaticamente && r.tetoAutomaticoCentavos > 0
+      ? ` O sistema aprova sozinho a recorrência de até ${F.moeda(r.tetoAutomaticoCentavos)} com valor até ${r.toleranciaPercentual}% diferente do mês anterior e sem alertas.`
+      : '';
+    return `Ligada: despesas ${valor}, ${recorrencias}, só podem ser pagas depois de aprovadas por quem tem a permissão "Aprovar despesas".${automatica}`;
   }
 
   const formRegras = $('#form-regras');
 
   function mostrarDetalhesDasRegras() {
-    $('#regras-detalhes').hidden = !formRegras.elements.exigir.checked;
+    const f = formRegras.elements;
+    $('#regras-detalhes').hidden = !f.exigir.checked;
+    $('#regras-automatica').hidden = !f.incluirRecorrencias.checked;
+    $('#regras-automatica-detalhes').hidden = !f.aprovarAutomaticamente.checked;
   }
 
   function abrirRegras() {
@@ -52,28 +58,47 @@
     f.exigir.checked = r.exigir;
     f.aPartirDeCentavos.value = F.numero(r.aPartirDeCentavos);
     f.incluirRecorrencias.checked = r.incluirRecorrencias;
+    f.aprovarAutomaticamente.checked = r.aprovarAutomaticamente;
+    f.toleranciaPercentual.value = r.toleranciaPercentual;
+    f.tetoAutomaticoCentavos.value = r.tetoAutomaticoCentavos > 0 ? F.numero(r.tetoAutomaticoCentavos) : '';
     mostrarDetalhesDasRegras();
     $('#dlg-regras').showModal();
   }
 
-  formRegras.elements.exigir.addEventListener('change', mostrarDetalhesDasRegras);
+  ['exigir', 'incluirRecorrencias', 'aprovarAutomaticamente'].forEach((nome) => formRegras.elements[nome].addEventListener('change', mostrarDetalhesDasRegras));
 
   formRegras.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = formRegras.elements;
     limparErros(formRegras);
-    const dados = { exigir: f.exigir.checked, incluirRecorrencias: f.incluirRecorrencias.checked, aPartirDeCentavos: null };
+    const dados = {
+      exigir: f.exigir.checked,
+      incluirRecorrencias: f.incluirRecorrencias.checked,
+      aprovarAutomaticamente: f.incluirRecorrencias.checked && f.aprovarAutomaticamente.checked,
+      aPartirDeCentavos: null,
+      toleranciaPercentual: null,
+      tetoAutomaticoCentavos: null
+    };
     if (dados.exigir) {
       const valor = centavos(f.aPartirDeCentavos);
       if (valor === null || Number.isNaN(valor)) { erroCampo(formRegras, 'aPartirDeCentavos', 'Informe a partir de qual valor (0,00 para todas).'); return; }
       dados.aPartirDeCentavos = valor;
     }
+    if (dados.exigir && dados.aprovarAutomaticamente) {
+      const tolerancia = f.toleranciaPercentual.value.trim() === '' ? NaN : Number(f.toleranciaPercentual.value);
+      if (!Number.isInteger(tolerancia) || tolerancia < 0) { erroCampo(formRegras, 'toleranciaPercentual', 'Informe a diferença aceita, em %.'); return; }
+      const teto = centavos(f.tetoAutomaticoCentavos);
+      if (teto === null || Number.isNaN(teto) || teto <= 0) { erroCampo(formRegras, 'tetoAutomaticoCentavos', 'Informe até que valor o sistema aprova sozinho.'); return; }
+      dados.toleranciaPercentual = tolerancia;
+      dados.tetoAutomaticoCentavos = teto;
+    }
     enviarForm(formRegras, async () => {
       const r = await api.enviar('regras-de-aprovacao', dados);
       $('#dlg-regras').close();
-      toast(r.liberadas > 0
-        ? `Regras salvas. ${plural(r.liberadas, 'despesa que esperava aprovação foi liberada', 'despesas que esperavam aprovação foram liberadas')}.`
-        : 'Regras salvas');
+      const partes = [];
+      if (r.liberadas > 0) partes.push(plural(r.liberadas, 'despesa que esperava aprovação foi liberada', 'despesas que esperavam aprovação foram liberadas'));
+      if (r.aprovadas > 0) partes.push(plural(r.aprovadas, 'despesa foi aprovada pelo sistema', 'despesas foram aprovadas pelo sistema'));
+      toast(partes.length ? `Regras salvas. ${partes.join('; ')}.` : 'Regras salvas');
       await carregar();
     });
   });

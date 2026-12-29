@@ -49,7 +49,10 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
 - Autorização por policy com as permissões de `App\Support\Perfis`. Nunca confie só em esconder botão.
 - Aprovação de despesas: regras em `App\Aprovacao\RegrasDeAprovacao` (tabela `configuracoes`); o `saving` da despesa
   põe na fila ou devolve a ela, e `registrarPagamento()` recusa o que não está aprovado. Quem lançou não aprova
-  (`Despesa::podeSerDecididaPor()`). Despesa criada por código entra na regra também.
+  (`Despesa::podeSerDecididaPor()`). Despesa criada por código entra na regra também. A aprovação automática
+  (`RegrasDeAprovacao::aprovaAutomaticamente()`) roda no mesmo `saving` e exige `Alertas::da() === []`.
+  Alertas (`App\Aprovacao\Alertas`) são calculados na hora: para uma lista use `Alertas::para()` (poucas consultas
+  para todas) ou `DespesaNaTela::lista()`, nunca `Alertas::da()` por linha. Linha digitável só por `App\Support\Boleto`.
 - Importação de planilha (`App\Planilhas`): análise e gravação no `ImportadorDePlanilha`, que a tela só chama. Leitura
   pelo `openspout/openspout` (não use PhpSpreadsheet). Coluna nova entra no enum `Campo` (rótulo, ajuda e apelidos).
   A tela (`/importar-planilha`, `Dados\ImportacaoDePlanilhaController`) envia o arquivo uma vez (`POST

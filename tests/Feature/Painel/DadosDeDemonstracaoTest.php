@@ -44,7 +44,7 @@ class DadosDeDemonstracaoTest extends TestCase
             Importacao::orderBy('id')->pluck('situacao')->all(),
         );
         $this->assertSame(
-            ['aprovada' => 1, 'pendente' => 1, 'recusada' => 1],
+            ['aprovada' => 1, 'pendente' => 2, 'recusada' => 1],
             Despesa::whereNotNull('aprovacao')->get()->countBy(fn (Despesa $d) => $d->aprovacao->value)->sortKeys()->all(),
         );
 

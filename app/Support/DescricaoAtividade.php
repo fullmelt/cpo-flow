@@ -112,6 +112,7 @@ final class DescricaoAtividade
         'motivo' => 'Motivo',
         'aprovacao' => 'Aprovação',
         'motivo_recusa' => 'Motivo da recusa',
+        'aprovacao_automatica' => 'Aprovada pelo sistema',
         'permissoes' => 'Permissões',
         'chave' => 'Configuração',
         'valor' => 'Valor',

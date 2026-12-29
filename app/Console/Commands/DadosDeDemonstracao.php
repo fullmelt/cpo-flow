@@ -169,7 +169,7 @@ class DadosDeDemonstracao extends Command
 
     /**
      * Liga a aprovação a partir de R$ 5.000,00 e deixa uma despesa de cada jeito:
-     * esperando, aprovada e recusada. Lançadas pelo Financeiro, decididas pela Aprovadora.
+     * esperando (duas, que parecem repetidas), aprovada e recusada. Lançadas pelo Financeiro, decididas pela Aprovadora.
      *
      * @param  array<string, Fornecedor>  $fornecedores
      * @param  array<string, Categoria>  $categorias
@@ -191,6 +191,8 @@ class DadosDeDemonstracao extends Command
         ]);
 
         $lancar('Notebooks para a equipe comercial', 'software', 'Software', 'COM', 1_890_000, 10);
+        // Lançada duas vezes por engano: as duas aparecem com o alerta de repetida.
+        $lancar('Notebooks comerciais', 'software', 'Software', 'COM', 1_890_000, 12);
         $aprovada = $lancar('Treinamento da equipe de vendas', 'agencia', 'Serviços', 'COM', 620_000, 6);
         $recusada = $lancar('Consultoria de segurança da informação', 'nuvem', 'Serviços', 'TEC', 750_000, 14);
 

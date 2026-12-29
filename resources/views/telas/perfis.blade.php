@@ -87,6 +87,21 @@
             <label class="caixa"><input type="checkbox" name="incluirRecorrencias" value="1"> Incluir as despesas geradas por recorrências</label>
             <p class="dica">Desligado, as contas recorrentes (aluguel, assinaturas) seguem sem aprovação a cada mês.</p>
           </div>
+          <div id="regras-automatica">
+            <div class="campo">
+              <label class="caixa"><input type="checkbox" name="aprovarAutomaticamente" value="1"> Aprovar sozinho a recorrência com valor perto do mês anterior</label>
+              <p class="dica">Vale quando a conta anterior da mesma recorrência já foi aprovada ou paga e não há nenhum alerta (repetida, boleto que não confere, fornecedor novo). Fica registrado como aprovada pelo sistema.</p>
+            </div>
+            <div class="grade-2" id="regras-automatica-detalhes">
+              <div class="campo">
+                <label for="regras-tolerancia">Diferença aceita (%)</label>
+                <input id="regras-tolerancia" name="toleranciaPercentual" type="number" inputmode="numeric" min="0" max="{{ \App\Aprovacao\RegrasDeAprovacao::TOLERANCIA_MAXIMA }}" step="1">
+                <p class="dica">Para mais ou para menos. 0 exige o mesmo valor.</p>
+                <p class="erro" data-erro="toleranciaPercentual"></p>
+              </div>
+              <x-campo-moeda id="regras-teto" nome="tetoAutomaticoCentavos" rotulo="Até o valor de" />
+            </div>
+          </div>
         </div>
       </div>
       <footer class="folha-rodape">

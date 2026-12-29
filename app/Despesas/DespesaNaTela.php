@@ -2,6 +2,8 @@
 
 namespace App\Despesas;
 
+use App\Aprovacao\Alerta;
+use App\Aprovacao\Alertas;
 use App\Enums\SituacaoAprovacao;
 use App\Enums\SituacaoDespesa;
 use App\Integracoes\Conectores;
@@ -16,10 +18,29 @@ use App\Models\User;
 final class DespesaNaTela
 {
     /**
+     * Para uma lista: os alertas saem de uma vez (Alertas::para()) e cada linha recebe os seus.
+     *
+     * @param  iterable<Despesa>  $despesas
+     * @return list<array<string, mixed>>
+     */
+    public static function lista(iterable $despesas, User $usuario): array
+    {
+        $lista = collect($despesas)->values();
+        $alertas = Alertas::para($lista);
+
+        return $lista
+            ->map(fn (Despesa $despesa): array => self::dados($despesa, $usuario, $alertas[$despesa->id] ?? []))
+            ->all();
+    }
+
+    /**
+     * @param  list<Alerta>|null  $alertas  null calcula aqui (uma despesa só)
      * @return array<string, mixed>
      */
-    public static function dados(Despesa $despesa, User $usuario): array
+    public static function dados(Despesa $despesa, User $usuario, ?array $alertas = null): array
     {
+        $alertas ??= Alertas::da($despesa);
+
         $situacao = ContasDoMes::situacao($despesa);
         $pagamento = $despesa->situacao === SituacaoDespesa::Paga ? $despesa->pagamentoValido : null;
 
@@ -43,6 +64,9 @@ final class DespesaNaTela
             'pagoEm' => $pagamento?->pago_em?->toDateString(),
             'aprovacao' => $despesa->aprovacao?->value,
             'motivoRecusa' => $despesa->aprovacao === SituacaoAprovacao::Recusada ? $despesa->motivo_recusa : null,
+            'aprovacaoAutomatica' => $despesa->aprovacao === SituacaoAprovacao::Aprovada && (bool) $despesa->aprovacao_automatica,
+            'alertas' => array_map(fn (Alerta $alerta): array => $alerta->paraTela(), $alertas),
+            'risco' => Alertas::risco($alertas),
             'anexos' => collect($despesa->anexos ?? [])
                 ->values()
                 ->map(fn (string $caminho, int $indice): array => [

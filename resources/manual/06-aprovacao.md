@@ -45,6 +45,28 @@ corrigido: quem lançou vai ler isso.
 
 ![Janela de recusa](/ajuda/aprovacao-recusar.jpg)
 
+## Alertas: o que conferir antes de aprovar
+
+O sistema confere cada despesa em aberto e avisa o que pode estar errado. Na linha da despesa aparece o selo
+**Conferir** (provável erro) ou **Atenção** (pode estar certo, mas merece um olhar); passe o mouse sobre ele para ler.
+Na página da despesa, os alertas ficam em **Antes de aprovar ou pagar, confira**, e a janela de aprovar mostra os
+mesmos alertas, com o botão **Aprovar mesmo assim**. A janela de registrar pagamento também os mostra.
+
+![Janela de aprovar com alertas](/ajuda/aprovacao-alertas.jpg)
+
+| Alerta | Nível | Quando aparece |
+| --- | --- | --- |
+| Pode estar repetida | Conferir | Outra despesa do mesmo fornecedor tem o mesmo valor e vence até 5 dias antes ou depois, ou tem o mesmo nº de documento, ou usa o mesmo boleto. |
+| Valor maior que o anterior | Atenção (a partir de 10%) ou Conferir (a partir de 50%) | Comparado com a conta anterior da mesma recorrência ou, para despesa avulsa, com a anterior avulsa do mesmo fornecedor e categoria. |
+| Primeira despesa deste fornecedor | Atenção | O fornecedor nunca teve outra despesa: confira os dados de pagamento. |
+| Boleto não confere | Conferir | A linha digitável da fatura tem dígito verificador errado (leitura errada ou boleto adulterado). |
+| Boleto de outro valor | Conferir | O valor do boleto é diferente do valor da despesa. |
+| Boleto com outro vencimento | Atenção | A data do boleto é diferente do vencimento da despesa. |
+| CNPJ diferente | Conferir | Quem emitiu a cobrança não é o fornecedor cadastrado na despesa. |
+
+Os alertas de boleto e CNPJ valem para despesas que vieram de uma fatura recebida. Nenhum alerta impede a aprovação
+ou o pagamento: eles só mostram onde olhar. O link **Ver a outra** (ou **Ver a anterior**) abre a despesa citada.
+
 Os botões não aparecem nas despesas que você mesmo lançou. Despesas criadas pelo sistema (faturas lançadas sozinhas,
 por exemplo) podem ser aprovadas por qualquer aprovador.
 
@@ -68,9 +90,15 @@ tela, e o botão **Configurar** abre a janela abaixo.
 - **Para despesas a partir de**: o valor mínimo. Use `0,00` para exigir aprovação de todas.
 - **Incluir as despesas geradas por recorrências**: desligado, as contas que se repetem todo mês (aluguel, assinaturas)
   seguem sem aprovação. Ligado, cada mês precisa ser aprovado.
+- **Aprovar sozinho a recorrência com valor perto do mês anterior** (aparece com as recorrências incluídas): o sistema
+  aprova a conta do mês quando a anterior da mesma recorrência já foi aprovada ou paga, o valor ficou dentro da
+  **Diferença aceita** (em %, para mais ou para menos), não passa do valor em **Até o valor de** e não há nenhum alerta.
+  Fora disso, a conta vai para a fila como sempre. Na página da despesa, a seção **Aprovação** mostra
+  "Sistema (valor perto do mês anterior)" no lugar de quem aprovou. Despesa avulsa nunca é aprovada sozinha.
 
 A regra vale para as despesas lançadas ou editadas depois de salvar. Se você desligar a regra ou subir o valor mínimo,
-as despesas que esperavam aprovação e deixaram de precisar dela são liberadas na hora. Cada mudança na regra, cada
+as despesas que esperavam aprovação e deixaram de precisar dela são liberadas na hora; se ligar a aprovação
+automática, as recorrências que esperavam e se encaixam nela são aprovadas na hora. Cada mudança na regra, cada
 aprovação e cada recusa ficam na trilha de ações.
 
 Para escolher quem aprova, dê a permissão **Aprovar despesas** a um perfil (veja **Perfis e permissões** no capítulo

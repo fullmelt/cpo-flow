@@ -716,6 +716,21 @@ a.btn { text-decoration: none; }
 .selo-atrasada, .selo-recusada { background: var(--neg-fundo); color: var(--neg); }
 .selo-aprovacao { background: var(--acento-fundo); color: var(--acento); }
 .selo-sem-valor { background: var(--superficie-2); color: var(--suave); }
+.selo-alerta-alto { background: var(--neg-fundo); color: var(--neg); }
+.selo-alerta-atencao { background: var(--aviso-fundo); color: var(--aviso); }
+
+/* Alertas: o que conferir antes de aprovar ou pagar (o nível vai escrito em cada item). */
+.alertas { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: var(--t-s); text-align: left; }
+.alertas li { padding: 8px 10px 8px 12px; border-radius: var(--raio-p); border-left: 4px solid; line-height: 1.4; }
+.alertas .alerta-alto { background: var(--neg-fundo); border-color: var(--neg); }
+.alertas .alerta-atencao { background: var(--aviso-fundo); border-color: var(--aviso); }
+.alertas .alerta-alto strong { color: var(--neg); }
+.alertas .alerta-atencao strong { color: var(--aviso); }
+.alertas a { color: var(--acento); font-weight: 600; white-space: nowrap; }
+.detalhe-alertas { margin-top: 12px; }
+.detalhe-alertas h3 { font-size: var(--t-s); font-weight: 700; margin: 0; }
+#pagar-alertas:empty { display: none; }
+#pagar-alertas .alertas { margin: 0 0 12px; }
 
 .acao.aprovar:hover { background: var(--pos-fundo); color: var(--pos); }
 .acao.recusar:hover, .acao.cancelar:hover { background: var(--neg-fundo); color: var(--neg); }

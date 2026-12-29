@@ -24,6 +24,7 @@
    * @param {Function} [o.mesBase]    () => AAAA-MM onde uma despesa nova vence por padrão
    * @param {Function} [o.nomeCategoria] (despesa) => nome da categoria (para a desativada)
    * @param {Function} [o.urlDetalhe] (id) => endereço do detalhe; sem ele o link não aparece
+   * @param {Function} [o.urlOutra] (id) => endereço de outra despesa citada num alerta (padrão: urlDetalhe)
    * @param {Function} [o.aoSalvar]   (despesa salva, eraNova) => depois de lançar ou editar
    */
   function iniciar(o) {
@@ -190,10 +191,12 @@
     async function aprovar(id) {
       const d = despesa(id);
       if (!d) return;
+      const temAlerta = d.alertas && d.alertas.length;
       const ok = await confirmar({
-        titulo: 'Aprovar despesa?',
+        titulo: temAlerta ? 'Confira antes de aprovar' : 'Aprovar despesa?',
         texto: `${d.descricao} · ${d.valor != null ? F.moeda(d.valor) : 'sem valor'} · vence ${F.data(d.vencimento)}. Depois de aprovada, ela pode ser paga.`,
-        ok: 'Aprovar'
+        lista: UI.alertas(d.alertas, o.urlOutra || o.urlDetalhe),
+        ok: temAlerta ? 'Aprovar mesmo assim' : 'Aprovar'
       });
       if (!ok) return;
       try { await executar(() => api.enviar(`despesas/${d.id}/aprovacao`), 'Despesa aprovada'); } catch (e) { /* toast */ }
@@ -348,6 +351,7 @@
       formPagar.elements.id.value = d.id;
       $('#dlg-pagar-t').textContent = 'Registrar pagamento';
       $('#pagar-nota').textContent = `${d.descricao} · vence ${F.data(d.vencimento)} · ${d.valor != null ? F.moeda(d.valor) : 'sem valor'}`;
+      $('#pagar-alertas').innerHTML = UI.alertas(d.alertas, o.urlOutra || o.urlDetalhe);
       formPagar.elements.pagoEm.value = F.isoHoje();
       formPagar.elements.pagoEm.max = F.isoHoje();
       formPagar.elements.valor.value = d.valor != null ? F.numero(d.valor) : '';
