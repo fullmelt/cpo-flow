@@ -220,6 +220,10 @@ export default [
     // 06 Aprovação de despesas
     ['Aprovação', async ({ pagina, como, ir, foto, modal, botao }) => {
         await como(FERNANDA);
+        await ir('/aprovacoes');
+        await pagina.locator('#fila .fila-item').first().waitFor({ timeout: 15000 });
+        await pagina.waitForTimeout(300);
+        await foto('aprovacao-fila', null, { fullPage: true });
         await ir('/despesas?aba=para_aprovar');
         await despesasCarregadas(pagina);
         await foto('aprovacao-lista');

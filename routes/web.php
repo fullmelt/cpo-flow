@@ -5,6 +5,7 @@ use App\Http\Controllers\Acesso\ContaController;
 use App\Http\Controllers\Acesso\DoisFatoresController;
 use App\Http\Controllers\Acesso\EntrarController;
 use App\Http\Controllers\Acesso\SenhaController;
+use App\Http\Controllers\Dados\AprovacaoController;
 use App\Http\Controllers\Dados\AuditoriaController;
 use App\Http\Controllers\Dados\CadastrosController;
 use App\Http\Controllers\Dados\DespesaController;
@@ -88,6 +89,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
     Route::get('importar-planilha', [TelasController::class, 'importarPlanilha'])->name('importar-planilha');
     Route::get('painel', [TelasController::class, 'painel'])->name('painel');
     Route::get('despesas', [TelasController::class, 'listaDeDespesas'])->name('despesas');
+    Route::get('aprovacoes', [TelasController::class, 'aprovacoes'])->name('aprovacoes');
     Route::get('despesas/exportar', [ListaDeDespesasController::class, 'exportar'])->name('despesas.exportar');
     Route::get('relatorios', [TelasController::class, 'relatorios'])->name('relatorios');
     Route::get('relatorios/exportar', [RelatorioController::class, 'exportar'])->name('relatorios.exportar');
@@ -123,6 +125,8 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::get('sugestao-de-categoria', [CadastrosController::class, 'sugestao'])->name('sugestao');
 
         Route::get('despesas', [ListaDeDespesasController::class, 'index'])->name('despesas.lista');
+        Route::get('aprovacoes', [AprovacaoController::class, 'index'])->name('aprovacoes');
+        Route::post('aprovacoes/lote', [AprovacaoController::class, 'lote'])->name('aprovacoes.lote');
         Route::post('despesas', [DespesaController::class, 'store'])->name('despesas.store');
         Route::get('despesas/{despesa}', [ListaDeDespesasController::class, 'show'])->name('despesas.show');
         Route::get('despesas/{despesa}/pagamentos/{pagamento}/comprovante', [ListaDeDespesasController::class, 'comprovante'])

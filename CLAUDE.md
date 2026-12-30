@@ -36,7 +36,7 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   e de confirmação, menu); o topo é o componente `x-topo`. Cadastros (`/cadastros/{tipo}`, `App\Cadastros\TipoDeCadastro`,
   `CadastroRequest`), recorrências (`/recorrencias`, `RecorrenciaRequest`), integrações (`/integracoes`), faturas recebidas
   (`/faturas`, `Dados\FaturaController`), a importação de planilha (`/importar-planilha`), o painel (`/painel`), a lista e
-  o detalhe de despesas (`/despesas`, `/despesas/{id}`), os relatórios (`/relatorios`) e usuários e perfis (`/usuarios`, `/perfis`, com as regras de
+  o detalhe de despesas (`/despesas`, `/despesas/{id}`), a fila de aprovações (`/aprovacoes`), os relatórios (`/relatorios`) e usuários e perfis (`/usuarios`, `/perfis`, com as regras de
   aprovação; `Dados\UsuarioController`, `Dados\PerfilController`), as trilhas de auditoria (`/auditoria/acessos`,
   `/auditoria/acoes`, `Dados\AuditoriaController`) e o manual (`/manual/{capitulo}`) seguem esse padrão. Seletor de
   cadastro (fornecedor, categoria, centro de custo, conta) tem o "+" de cadastro rápido, que checa a `CadastroPolicy`, e valida com a regra `App\Rules\CadastroAtivo` (ativo, ou o que já estava escolhido).
@@ -53,6 +53,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   (`RegrasDeAprovacao::aprovaAutomaticamente()`) roda no mesmo `saving` e exige `Alertas::da() === []`.
   Alertas (`App\Aprovacao\Alertas`) são calculados na hora: para uma lista use `Alertas::para()` (poucas consultas
   para todas) ou `DespesaNaTela::lista()`, nunca `Alertas::da()` por linha. Linha digitável só por `App\Support\Boleto`.
+  A fila (`/aprovacoes`, `App\Aprovacao\FilaDeAprovacoes`, `Dados\AprovacaoController`) decide uma despesa pelas
+  mesmas rotas da despesa (`CPO.acoesDespesa`); o lote passa por `aprovarEmLote()`, que confere a policy de cada uma.
 - Importação de planilha (`App\Planilhas`): análise e gravação no `ImportadorDePlanilha`, que a tela só chama. Leitura
   pelo `openspout/openspout` (não use PhpSpreadsheet). Coluna nova entra no enum `Campo` (rótulo, ajuda e apelidos).
   A tela (`/importar-planilha`, `Dados\ImportacaoDePlanilhaController`) envia o arquivo uma vez (`POST

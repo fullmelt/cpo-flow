@@ -33,6 +33,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 5c. Avisos de vencimento | E-mail nos dias úteis com as contas atrasadas e a vencer, para quem pede em Minha conta (1 a 15 dias de antecedência) | Feita |
 | 5d. Relatórios e exportação | Tabela mês a mês (gasto ou pago, por categoria, fornecedor, centro de custo ou conta) e lista de despesas em Excel ou CSV, com registro na trilha de ações | Feita |
 | 6a. Alertas e aprovação automática | Antes de aprovar ou pagar: despesa repetida, valor acima do anterior, fornecedor novo, boleto que não confere (dígito, valor, vencimento, CNPJ). Recorrência com valor perto do mês anterior aprovada pelo sistema, até um teto | Feita |
+| 6b. Fila de aprovações | Tela Aprovações: o que espera aprovação, do alerta "Conferir" ao sem alerta, com atalhos de teclado (J/K, A, R, X, O) e aprovação de várias de uma vez | Feita |
 
 ## Stack
 
@@ -242,6 +243,11 @@ vencimento até 5 dias de diferença, mesmo nº de documento ou mesmo boleto), v
 que não confere (`App\Support\Boleto`: dígitos verificadores, valor e vencimento pelo fator) e CNPJ da cobrança diferente
 do fornecedor. Aparecem nas linhas (selo Conferir/Atenção), na página da despesa e nas janelas de aprovar e pagar; não
 bloqueiam nada.
+
+**Fila de aprovações** (`/aprovacoes`, só com `despesas.aprovar`; `App\Aprovacao\FilaDeAprovacoes` e
+`Dados\AprovacaoController`): as pendentes que a pessoa pode decidir, por risco e vencimento, e as que ela lançou no fim.
+O menu mostra quantas esperam. `POST /dados/aprovacoes/lote` aprova até 100 de uma vez, uma a uma (`Despesa::aprovar()`),
+e devolve as que ficaram de fora com o motivo.
 
 **Aprovação automática** (opcional, com recorrências na aprovação): despesa de recorrência até um teto, com valor dentro
 da tolerância em relação à anterior da mesma recorrência já aprovada ou paga, e sem nenhum alerta, é aprovada pelo

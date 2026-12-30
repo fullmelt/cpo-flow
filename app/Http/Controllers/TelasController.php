@@ -116,6 +116,16 @@ class TelasController extends Controller
     }
 
     /**
+     * Fila de aprovações: o que espera aprovação, do mais arriscado ao sem alerta.
+     */
+    public function aprovacoes(Request $request): View
+    {
+        abort_unless($request->user()->can('despesas.aprovar'), 403);
+
+        return view('telas.aprovacoes');
+    }
+
+    /**
      * Uma despesa: dados, aprovação, anexos, pagamentos e importações, com as ações.
      */
     public function despesa(Request $request, Despesa $despesa): View

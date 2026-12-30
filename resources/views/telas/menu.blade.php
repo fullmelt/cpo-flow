@@ -8,7 +8,7 @@
           <h3>{{ $secao }}</h3>
           <ul>
             @foreach ($itens as $item)
-              <li><a href="{{ $item['url'] }}" @if ($item['atual']) aria-current="page" @endif>{{ $item['rotulo'] }}</a></li>
+              <li><a href="{{ $item['url'] }}" @if ($item['atual']) aria-current="page" @endif>{{ $item['rotulo'] }}@isset($item['contagem'])<span class="cont" title="{{ $item['contagem'] }} esperando a sua aprovação"><span class="sr">, esperando: </span>{{ $item['contagem'] }}</span>@endisset</a></li>
             @endforeach
           </ul>
         </div>
