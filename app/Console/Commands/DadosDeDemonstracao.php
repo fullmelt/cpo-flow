@@ -110,7 +110,10 @@ class DadosDeDemonstracao extends Command
                 ]);
 
                 if ($vencimento->lt($hoje->subDays(2)) && ! ($meses === 0 && $descricao === 'Energia elétrica')) {
-                    $this->pagar($despesa, $contas[mt_rand(0, 1)], $vencimento);
+                    // Algumas contas de consumo pagas com atraso, com multa de 2% e juros: o painel mostra o acréscimo.
+                    $atrasada = in_array($descricao, ['Energia elétrica', 'Internet da sede'], true) && in_array($meses, [2, 5, 9], true);
+                    $this->pagar($despesa, $contas[mt_rand(0, 1)], $atrasada ? $vencimento->addDays(4) : $vencimento,
+                        $atrasada ? (int) round($despesa->valor_centavos * 1.0213) : null);
                 }
             }
         }
@@ -193,17 +196,22 @@ class DadosDeDemonstracao extends Command
             'vencimento' => $hoje->addDays($dias),
         ]);
 
-        $lancar('Notebooks para a equipe comercial', 'software', 'Software', 'COM', 1_890_000, 10);
+        $notebooks = $lancar('Notebooks para a equipe comercial', 'software', 'Software', 'COM', 1_890_000, 10);
         // Lançada duas vezes por engano: as duas aparecem com o alerta de repetida.
-        $lancar('Notebooks comerciais', 'software', 'Software', 'COM', 1_890_000, 12);
+        $repetida = $lancar('Notebooks comerciais', 'software', 'Software', 'COM', 1_890_000, 12);
         // Uma sem alerta e uma 12% acima da anterior do fornecedor, para a fila de aprovações.
         $lancar('Brindes para clientes', 'agencia', 'Marketing', 'COM', 680_000, 9);
         $lancar('Servidor de cópia de segurança', 'nuvem', 'Software', 'TEC', 540_000, 15);
         $aprovada = $lancar('Treinamento da equipe de vendas', 'agencia', 'Serviços', 'COM', 620_000, 6);
         $recusada = $lancar('Consultoria de segurança da informação', 'nuvem', 'Serviços', 'TEC', 750_000, 14);
 
+        // Esperas para o painel (tempo até aprovar, paradas) e para os lembretes.
+        foreach ([[$notebooks, 30], [$repetida, 28], [$aprovada, 26]] as [$despesa, $horas]) {
+            $despesa->forceFill(['aprovacao_pedida_em' => now()->subHours($horas)])->saveQuietly();
+        }
+
         Auth::login($aprovador);
-        $aprovada->aprovar();
+        $aprovada->refresh()->aprovar();
         $recusada->recusar('Falta a proposta assinada. Anexe a proposta e salve de novo.');
     }
 
@@ -264,14 +272,14 @@ class DadosDeDemonstracao extends Command
         return $fornecedores;
     }
 
-    private function pagar(Despesa $despesa, ContaPagamento $conta, CarbonImmutable $data): void
+    private function pagar(Despesa $despesa, ContaPagamento $conta, CarbonImmutable $data, ?int $valor = null): void
     {
         $caminho = 'comprovantes/demonstracao/'.$despesa->id.'.pdf';
         Arquivos::disco()->put($caminho, self::pdf('Comprovante de pagamento - demonstração'));
 
         $despesa->registrarPagamento([
             'pago_em' => $data,
-            'valor_centavos' => $despesa->valor_centavos,
+            'valor_centavos' => $valor ?? $despesa->valor_centavos,
             'conta_pagamento_id' => $conta->id,
             'comprovante' => $caminho,
             'nome_comprovante' => 'comprovante.pdf',

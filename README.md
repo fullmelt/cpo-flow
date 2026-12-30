@@ -35,6 +35,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 6a. Alertas e aprovação automática | Antes de aprovar ou pagar: despesa repetida, valor acima do anterior, fornecedor novo, boleto que não confere (dígito, valor, vencimento, CNPJ). Recorrência com valor perto do mês anterior aprovada pelo sistema, até um teto | Feita |
 | 6b. Fila de aprovações | Tela Aprovações: o que espera aprovação, do alerta "Conferir" ao sem alerta, com atalhos de teclado (J/K, A, R, X, O) e aprovação de várias de uma vez | Feita |
 | 6c. Lembretes e aprovar pelo e-mail | Lembrete diário a quem aprova, aviso aos administradores das despesas paradas e, opcional, aprovar ou recusar pelo link assinado do lembrete (até um valor, sem alerta "Conferir") | Feita |
+| 6d. Indicadores de desempenho | Tempo até aprovar, paradas na aprovação, % automáticas, % pagas no prazo, acréscimos por atraso, faturas sem conferência e despesas lançadas pelo sistema, no painel | Feita |
 
 ## Stack
 
@@ -131,6 +132,10 @@ Em `/painel` (menu ☰ › Financeiro), para quem vê despesas (todos os perfis)
 - **Pago no mês**: pagamentos pela data em que foram feitos, sem os estornados (vale o valor pago, com juros ou desconto).
 - **Gráficos**: gasto por competência nos 12 meses até o mês escolhido; gasto do mês por categoria (subcategorias
   somam na categoria de cima) e por centro de custo. Acima de 8 barras, as menores se juntam em "Outras".
+- **Desempenho do processo** (`App\Painel\Desempenho`): mediana do tempo até aprovar (só as manuais), despesas paradas na
+  aprovação há mais de 24 h, % aprovadas automaticamente, % pagas no prazo, acréscimos por atraso (pago menos o valor
+  da despesa, quando positivo, nos pagamentos depois do vencimento; gráfico de 12 meses), % de faturas lançadas sem
+  conferência e % de despesas criadas pelo sistema (`criado_por` nulo).
 - **Próximos vencimentos**: as dez primeiras despesas em aberto que vencem nos próximos 30 dias, com as atrasadas no
   topo. Clicar abre as contas do mês do vencimento.
 

@@ -105,8 +105,8 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   competência é a chave da recorrência e não muda. Despesa de integração leva `integracao` (nome do conector) e o ícone
   que abre as tentativas (`GET /dados/despesas/{id}/importacoes`) e importa o valor (`POST .../importacao-de-valor`,
   `ImportadorDeValor`, permissão `importarValor` da policy).
-- Painel (`/painel`, `Dados\PainelController`): os números saem de `App\Painel\Resumo` (testável sem tela) e a tela só
-  desenha. Gráficos em SVG por `CPO.graficos` (`public/js/graficos.js`: `colunas()` e `barras()`, uma série na cor
+- Painel (`/painel`, `Dados\PainelController`): os números saem de `App\Painel\Resumo` e, os de desempenho do processo,
+  de `App\Painel\Desempenho` (testáveis sem tela); a tela só desenha e calcula as porcentagens. Gráficos em SVG por `CPO.graficos` (`public/js/graficos.js`: `colunas()` e `barras()`, uma série na cor
   `--grafico`, dica no mouse e no teclado e "Ver em tabela"); antes de mexer em gráfico, siga a skill de visualização
   (cor validada nos dois temas, sem legenda para uma série, sem número em toda barra).
 - Manual (Ajuda › Manual, `/manual/{capitulo}` no `TelasController`; o PDF sai de `/manual/completo`): capítulos em

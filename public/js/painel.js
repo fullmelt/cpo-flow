@@ -74,6 +74,72 @@
     G.barras($('#g-cc'), d.porCentroDeCusto.map((b) => ({ rotulo: b.nome, valor: b.total })), { cabecalho: 'Centro de custo', vazio: 'Nenhum gasto com valor neste mês.' });
 
     renderVencimentos(d.vencimentos);
+    renderDesempenho(d);
+  }
+
+  // ---- desempenho do processo ------------------------------------------------
+
+  const porcento = (parte, total) => (total > 0 ? `${Math.round((parte / total) * 100)}%` : '—');
+
+  function duracao(horas) {
+    if (horas < 1) return 'menos de 1 hora';
+    if (horas < 48) { const h = Math.round(horas); return h === 1 ? '1 hora' : `${h} horas`; }
+    const dias = Math.round(horas / 24);
+    return `${dias} dias`;
+  }
+
+  function renderDesempenho(d) {
+    const ds = d.desempenho;
+    const a = ds.aprovacao;
+    const p = ds.pagamentos;
+    const l = ds.lancamentos;
+    const manuais = a.aprovadas - a.automaticas;
+    $('#desemp-sub').textContent = `Em ${d.nomeDoMes}: aprovação pela data da decisão, pagamento pela data do pagamento, fatura pela data do lançamento e despesa pela competência.`;
+
+    const cartoes = [
+      indicador({
+        rotulo: 'Tempo até aprovar', valor: a.medianaHoras == null ? '—' : duracao(a.medianaHoras),
+        texto: a.medianaHoras == null ? 'Nenhuma aprovação manual no mês' : (manuais === 1 ? 'Uma despesa aprovada à mão no mês' : `Mediana de ${manuais} despesas aprovadas à mão`),
+      }),
+      indicador({
+        rotulo: `Paradas há mais de ${a.horasParada} horas`, valor: String(a.paradas),
+        texto: a.paradas > 0 ? 'Esperando aprovação agora' : 'Nenhuma despesa parada na aprovação',
+        url: a.paradas > 0 ? ds.links.aprovacoes : null, alerta: a.paradas > 0,
+      }),
+      indicador({
+        rotulo: 'Aprovadas automaticamente', valor: porcento(a.automaticas, a.aprovadas),
+        texto: a.aprovadas > 0 ? `${a.automaticas} de ${a.aprovadas === 1 ? '1 aprovação' : `${a.aprovadas} aprovações`} no mês` : 'Nenhuma aprovação no mês',
+      }),
+      indicador({
+        rotulo: 'Pagas no prazo', valor: porcento(p.noPrazo, p.pagos),
+        texto: p.pagos > 0 ? `${p.noPrazo} de ${p.pagos === 1 ? '1 pagamento' : `${p.pagos} pagamentos`} até o vencimento` : 'Nenhum pagamento no mês',
+      }),
+      indicador({
+        rotulo: 'Acréscimos por atraso', valor: F.moeda(p.acrescimos),
+        texto: p.atrasados > 0 ? `${p.atrasados === 1 ? '1 pagamento' : `${p.atrasados} pagamentos`} depois do vencimento` : 'Nenhum pagamento atrasado',
+      }),
+    ];
+    if (ds.faturas) {
+      cartoes.push(indicador({
+        rotulo: 'Faturas sem conferência', valor: porcento(ds.faturas.semConferencia, ds.faturas.lancadas),
+        texto: ds.faturas.lancadas > 0 ? `${ds.faturas.semConferencia} de ${ds.faturas.lancadas === 1 ? '1 fatura lançada' : `${ds.faturas.lancadas} faturas lançadas`} sem ninguém conferir` : 'Nenhuma fatura lançada no mês',
+      }));
+    }
+    cartoes.push(indicador({
+      rotulo: 'Lançadas pelo sistema', valor: porcento(l.peloSistema, l.despesas),
+      texto: l.despesas > 0 ? `${l.peloSistema} de ${despesas(l.despesas)} da competência, por recorrência, fatura ou integração` : 'Nenhuma despesa na competência',
+    }));
+    $('#desempenho').innerHTML = cartoes.join('');
+
+    const alvo = $('#g-acr');
+    if (ds.acrescimosPorMes.every((m) => m.total === 0)) {
+      alvo.innerHTML = '<p class="vazio">Nenhum acréscimo por atraso nos 12 meses até o mês escolhido.</p>';
+    } else {
+      const destaque = ds.acrescimosPorMes.findIndex((m) => m.mes === d.mes);
+      G.colunas(alvo, ds.acrescimosPorMes.map((m) => ({ rotulo: m.rotulo, valor: m.total })), {
+        destaque, cabecalho: 'Mês do pagamento', titulo: `Acréscimos por atraso, 12 meses até ${d.nomeDoMes}`,
+      });
+    }
   }
 
   function indicador({ rotulo, valor, texto, url, alerta }) {
