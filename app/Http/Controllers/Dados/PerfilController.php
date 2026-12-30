@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dados;
 
+use App\Aprovacao\Lembretes;
 use App\Aprovacao\RegrasDeAprovacao;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PerfilRequest;
@@ -10,6 +11,7 @@ use App\Models\User;
 use App\Support\Perfis;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -40,6 +42,7 @@ class PerfilController extends Controller
                 ->map(fn (string $rotulo, string $nome): array => ['id' => $nome, 'nome' => $rotulo])
                 ->values(),
             'regras' => $regras->paraTela(),
+            'lembretes' => Lembretes::atuais()->paraTela(),
             'pode' => ['criar' => $eu->can('create', Perfil::class)],
         ]);
     }
@@ -130,6 +133,44 @@ class PerfilController extends Controller
             ...$regras->salvar(),
             'regras' => $regras->paraTela(),
         ]);
+    }
+
+    /**
+     * Lembretes de aprovação, aviso aos administradores e aprovação pelo link do e-mail.
+     */
+    public function lembretes(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->can('usuarios.gerenciar'), 403);
+
+        $dados = $request->validate([
+            'lembrarDepoisDeHoras' => ['required', 'integer', Rule::in(Lembretes::HORAS)],
+            'avisarAdministradoresDepoisDeHoras' => ['required', 'integer', Rule::in(Lembretes::HORAS_ESCALAR)],
+            'aprovarPeloEmail' => ['sometimes', 'boolean'],
+            'tetoDoEmailCentavos' => ['nullable', 'integer', 'min:1', 'max:'.self::VALOR_MAXIMO],
+        ], [
+            'lembrarDepoisDeHoras.in' => 'Escolha uma das opções.',
+            'avisarAdministradoresDepoisDeHoras.in' => 'Escolha uma das opções.',
+            'tetoDoEmailCentavos.min' => 'Informe até que valor dá para decidir pelo e-mail.',
+        ]);
+
+        $atuais = Lembretes::atuais();
+        $horas = (int) $dados['lembrarDepoisDeHoras'];
+        // O link vai no lembrete: sem lembrete, a opção fica como estava.
+        $peloEmail = $horas > 0 ? (bool) ($dados['aprovarPeloEmail'] ?? false) : $atuais->aprovarPeloEmail;
+
+        if ($horas > 0 && $peloEmail && empty($dados['tetoDoEmailCentavos'])) {
+            throw ValidationException::withMessages(['tetoDoEmailCentavos' => 'Informe até que valor dá para decidir pelo e-mail.']);
+        }
+
+        $lembretes = new Lembretes(
+            lembrarDepoisDeHoras: $horas,
+            avisarAdministradoresDepoisDeHoras: (int) $dados['avisarAdministradoresDepoisDeHoras'],
+            aprovarPeloEmail: $peloEmail,
+            tetoDoEmailCentavos: $horas > 0 && $peloEmail ? (int) $dados['tetoDoEmailCentavos'] : $atuais->tetoDoEmailCentavos,
+        );
+        $lembretes->salvar();
+
+        return response()->json(['lembretes' => $lembretes->paraTela()]);
     }
 
     private function recarregar(Perfil $perfil): Perfil

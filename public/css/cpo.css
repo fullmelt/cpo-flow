@@ -1224,3 +1224,12 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px soli
   .fila-acoes .btn { flex: 1; }
   .fila-valor { margin-left: 0; flex-basis: 100%; }
 }
+
+/* ---------------- Aprovar pelo link do e-mail ---------------- */
+.resumo-email { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: var(--t-s); }
+.resumo-email dt { color: var(--suave); }
+.resumo-email dd { margin: 0; }
+.resumo-email .pre { white-space: pre-line; }
+.recusar-email summary { cursor: pointer; font-weight: 700; color: var(--acento); padding: 6px 0; }
+.recusar-email[open] summary { margin-bottom: 10px; }
+.recusar-email textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--linha); border-radius: var(--raio-p); background: var(--superficie); color: var(--tinta); font: inherit; }

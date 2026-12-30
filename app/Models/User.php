@@ -44,6 +44,7 @@ class User extends Authenticatable
             'ativo' => 'boolean',
             'aviso_vencimento_dias' => 'integer',
             'aviso_vencimento_enviado_em' => 'date',
+            'lembrete_aprovacao_enviado_em' => 'date',
             // 2FA (App\Acesso\DoisFatores): segredo do aplicativo e hashes dos códigos de recuperação.
             'app_authentication_secret' => 'encrypted',
             'app_authentication_recovery_codes' => 'encrypted:array',

@@ -15,7 +15,7 @@
   const T = root.CPO.tela.iniciar({ api });
   const { $, $$, toast, confirmar, limparErros, erroCampo, centavos, enviarForm } = T;
 
-  const tela = { perfis: [], permissoes: [], regras: null, carregado: false };
+  const tela = { perfis: [], permissoes: [], regras: null, lembretes: null, carregado: false };
   const perfil = (id) => tela.perfis.find((p) => String(p.id) === String(id));
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
@@ -24,6 +24,7 @@
     tela.perfis = dados.perfis;
     tela.permissoes = dados.permissoes;
     tela.regras = dados.regras;
+    tela.lembretes = dados.lembretes;
     tela.carregado = true;
     render();
   }
@@ -103,6 +104,72 @@
     });
   });
 
+  // ---------------- lembretes de aprovação ----------------
+
+  function resumoDosLembretes(l) {
+    const partes = [];
+    if (l.lembrarDepoisDeHoras > 0) {
+      partes.push(`Quem aprova recebe um lembrete por e-mail quando uma despesa espera há mais de ${l.lembrarDepoisDeHoras} horas.`);
+      if (l.aprovarPeloEmail && l.tetoDoEmailCentavos > 0) {
+        partes.push(`Despesas sem alerta "Conferir" de até ${F.moeda(l.tetoDoEmailCentavos)} podem ser aprovadas ou recusadas pelo link do lembrete.`);
+      }
+    }
+    if (l.avisarAdministradoresDepoisDeHoras > 0) {
+      partes.push(`Os administradores são avisados das despesas paradas há mais de ${l.avisarAdministradoresDepoisDeHoras} horas.`);
+    }
+    let texto = partes.length ? partes.join(' ') : 'Desligados: ninguém recebe lembrete de aprovação.';
+    if (partes.length && tela.regras && !tela.regras.exigir) texto += ' (A aprovação está desligada: nada é enviado.)';
+    return texto;
+  }
+
+  const formLembretes = $('#form-lembretes');
+
+  function mostrarDetalhesDosLembretes() {
+    const f = formLembretes.elements;
+    $('#lembretes-email').hidden = Number(f.lembrarDepoisDeHoras.value) === 0;
+    $('#lembretes-teto-campo').hidden = !f.aprovarPeloEmail.checked;
+  }
+
+  function abrirLembretes() {
+    const l = tela.lembretes;
+    if (!l) return;
+    formLembretes.reset();
+    limparErros(formLembretes);
+    const f = formLembretes.elements;
+    f.lembrarDepoisDeHoras.value = String(l.lembrarDepoisDeHoras);
+    f.avisarAdministradoresDepoisDeHoras.value = String(l.avisarAdministradoresDepoisDeHoras);
+    f.aprovarPeloEmail.checked = l.aprovarPeloEmail;
+    f.tetoDoEmailCentavos.value = l.tetoDoEmailCentavos > 0 ? F.numero(l.tetoDoEmailCentavos) : '';
+    mostrarDetalhesDosLembretes();
+    $('#dlg-lembretes').showModal();
+  }
+
+  ['lembrarDepoisDeHoras', 'aprovarPeloEmail'].forEach((nome) => formLembretes.elements[nome].addEventListener('change', mostrarDetalhesDosLembretes));
+
+  formLembretes.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = formLembretes.elements;
+    limparErros(formLembretes);
+    const horas = Number(f.lembrarDepoisDeHoras.value);
+    const dados = {
+      lembrarDepoisDeHoras: horas,
+      avisarAdministradoresDepoisDeHoras: Number(f.avisarAdministradoresDepoisDeHoras.value),
+      aprovarPeloEmail: horas > 0 && f.aprovarPeloEmail.checked,
+      tetoDoEmailCentavos: null
+    };
+    if (dados.aprovarPeloEmail) {
+      const teto = centavos(f.tetoDoEmailCentavos);
+      if (teto === null || Number.isNaN(teto) || teto <= 0) { erroCampo(formLembretes, 'tetoDoEmailCentavos', 'Informe até que valor dá para decidir pelo e-mail.'); return; }
+      dados.tetoDoEmailCentavos = teto;
+    }
+    enviarForm(formLembretes, async () => {
+      await api.enviar('lembretes-de-aprovacao', dados);
+      $('#dlg-lembretes').close();
+      toast('Lembretes salvos');
+      await carregar();
+    });
+  });
+
   // ---------------- lista ----------------
 
   function linha(p) {
@@ -132,6 +199,7 @@
   function render() {
     if (!tela.carregado) return;
     $('#regras-resumo').textContent = resumoDasRegras(tela.regras);
+    $('#lembretes-resumo').textContent = resumoDosLembretes(tela.lembretes);
     $('#lista').innerHTML = tela.perfis.length
       ? tela.perfis.map(linha).join('')
       : '<li class="vazio">Nenhum perfil.</li>';
@@ -220,6 +288,7 @@
       case 'editar': abrir(btn.dataset.id); break;
       case 'excluir': excluir(); break;
       case 'regras': abrirRegras(); break;
+      case 'lembretes': abrirLembretes(); break;
       case 'marcar-todas': {
         const caixas = $$('input[name="permissoes"]', form);
         const todas = caixas.every((c) => c.checked);
@@ -239,5 +308,6 @@
   carregar().catch((e) => {
     $('#lista').innerHTML = `<li class="vazio">${UI.esc(e.message || 'Não foi possível carregar.')}</li>`;
     $('#regras-resumo').textContent = '';
+    $('#lembretes-resumo').textContent = '';
   });
 })(window);

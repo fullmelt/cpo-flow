@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Aprovacao\Lembretes;
 use App\Aprovacao\RegrasDeAprovacao;
 use App\Enums\TipoContaPagamento;
 use App\Enums\TipoValorRecorrencia;
@@ -179,6 +180,7 @@ class DadosDeDemonstracao extends Command
     private function aprovacoes(CarbonImmutable $hoje, User $financeiro, User $aprovador, array $fornecedores, array $categorias, Collection $centros): void
     {
         (new RegrasDeAprovacao(exigir: true, aPartirDeCentavos: 500_000))->salvar();
+        (new Lembretes(lembrarDepoisDeHoras: 24, avisarAdministradoresDepoisDeHoras: 48, aprovarPeloEmail: true, tetoDoEmailCentavos: 1_000_000))->salvar();
 
         Auth::login($financeiro);
 
@@ -195,7 +197,7 @@ class DadosDeDemonstracao extends Command
         // Lançada duas vezes por engano: as duas aparecem com o alerta de repetida.
         $lancar('Notebooks comerciais', 'software', 'Software', 'COM', 1_890_000, 12);
         // Uma sem alerta e uma 12% acima da anterior do fornecedor, para a fila de aprovações.
-        $lancar('Evento de lançamento', 'agencia', 'Marketing', 'COM', 680_000, 9);
+        $lancar('Brindes para clientes', 'agencia', 'Marketing', 'COM', 680_000, 9);
         $lancar('Servidor de cópia de segurança', 'nuvem', 'Software', 'TEC', 540_000, 15);
         $aprovada = $lancar('Treinamento da equipe de vendas', 'agencia', 'Serviços', 'COM', 620_000, 6);
         $recusada = $lancar('Consultoria de segurança da informação', 'nuvem', 'Serviços', 'TEC', 750_000, 14);

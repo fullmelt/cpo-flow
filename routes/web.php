@@ -1,6 +1,7 @@
 <?php
 
 use App\Cadastros\TipoDeCadastro;
+use App\Http\Controllers\Acesso\AprovacaoPorEmailController;
 use App\Http\Controllers\Acesso\ContaController;
 use App\Http\Controllers\Acesso\DoisFatoresController;
 use App\Http\Controllers\Acesso\EntrarController;
@@ -41,6 +42,14 @@ Route::middleware('guest')->group(function () {
     Route::post('esqueci-a-senha', [SenhaController::class, 'enviarLink'])->name('password.email');
     Route::get('redefinir-senha/{token}', [SenhaController::class, 'redefinir'])->name('password.reset');
     Route::post('redefinir-senha', [SenhaController::class, 'salvar'])->name('password.store');
+});
+
+// Aprovar ou recusar pelo link do lembrete, sem login: a assinatura e as regras são conferidas no controller.
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('aprovar-pelo-email/{despesa}/{usuario}', [AprovacaoPorEmailController::class, 'mostrar'])
+        ->whereNumber(['despesa', 'usuario'])->name('aprovacao-por-email');
+    Route::post('aprovar-pelo-email/{despesa}/{usuario}', [AprovacaoPorEmailController::class, 'decidir'])
+        ->whereNumber(['despesa', 'usuario']);
 });
 
 Route::post('sair', [EntrarController::class, 'sair'])->middleware('auth:web')->name('sair');
@@ -176,6 +185,7 @@ Route::middleware(AreaLogada::class)->group(function () use ($tiposDeCadastro, $
         Route::post('perfis/{perfil}', [PerfilController::class, 'update'])->whereNumber('perfil')->name('perfis.update');
         Route::post('perfis/{perfil}/exclusao', [PerfilController::class, 'destroy'])->whereNumber('perfil')->name('perfis.excluir');
         Route::post('regras-de-aprovacao', [PerfilController::class, 'regras'])->name('regras-de-aprovacao');
+        Route::post('lembretes-de-aprovacao', [PerfilController::class, 'lembretes'])->name('lembretes-de-aprovacao');
 
         Route::get('auditoria/acoes', [AuditoriaController::class, 'acoes'])->name('auditoria.acoes');
         Route::get('auditoria/acessos', [AuditoriaController::class, 'acessos'])->name('auditoria.acessos');

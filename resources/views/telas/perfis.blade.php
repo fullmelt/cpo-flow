@@ -26,6 +26,14 @@
       <p class="resumo-regras" id="regras-resumo">Carregando…</p>
     </section>
 
+    <section class="bloco" aria-labelledby="lembretes-t">
+      <div class="bloco-cab bloco-cab-quebra">
+        <h2 id="lembretes-t">Lembretes de aprovação</h2>
+        <button type="button" class="btn btn-sec" data-acao="lembretes">Configurar</button>
+      </div>
+      <p class="resumo-regras" id="lembretes-resumo">Carregando…</p>
+    </section>
+
     <section class="bloco" aria-labelledby="lista-t">
       <div class="bloco-cab">
         <h2 id="lista-t">Perfis</h2>
@@ -101,6 +109,49 @@
               </div>
               <x-campo-moeda id="regras-teto" nome="tetoAutomaticoCentavos" rotulo="Até o valor de" />
             </div>
+          </div>
+        </div>
+      </div>
+      <footer class="folha-rodape">
+        <span class="espaco"></span>
+        <button type="button" class="btn btn-sec" data-fechar>Cancelar</button>
+        <button type="submit" class="btn btn-pri">Salvar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-lembretes" class="folha folha-p" aria-labelledby="dlg-lembretes-t">
+    <form id="form-lembretes" novalidate>
+      <x-folha-cab id="dlg-lembretes" titulo="Lembretes de aprovação" />
+      <div class="folha-corpo">
+        <p class="folha-nota">Valem quando a aprovação de despesas está ligada. Cada pessoa recebe no máximo um lembrete por dia, nos dias úteis, entre 8h e 18h.</p>
+        <div class="campo">
+          <label for="lembretes-horas">Lembrar quem aprova depois de</label>
+          <select id="lembretes-horas" name="lembrarDepoisDeHoras">
+            @foreach (\App\Aprovacao\Lembretes::HORAS as $horas)
+              <option value="{{ $horas }}">{{ $horas === 0 ? 'Não lembrar' : $horas.' horas esperando' }}</option>
+            @endforeach
+          </select>
+          <p class="dica">Quem tem a permissão "Aprovar despesas" recebe por e-mail a lista do que espera por ela.</p>
+          <p class="erro" data-erro="lembrarDepoisDeHoras"></p>
+        </div>
+        <div class="campo">
+          <label for="lembretes-escalar">Avisar os administradores depois de</label>
+          <select id="lembretes-escalar" name="avisarAdministradoresDepoisDeHoras">
+            @foreach (\App\Aprovacao\Lembretes::HORAS_ESCALAR as $horas)
+              <option value="{{ $horas }}">{{ $horas === 0 ? 'Não avisar' : $horas.' horas parada' }}</option>
+            @endforeach
+          </select>
+          <p class="dica">Cada despesa parada vai uma vez só para quem administra o sistema.</p>
+          <p class="erro" data-erro="avisarAdministradoresDepoisDeHoras"></p>
+        </div>
+        <div id="lembretes-email">
+          <div class="campo">
+            <label class="caixa"><input type="checkbox" name="aprovarPeloEmail" value="1"> Permitir aprovar ou recusar pelo link do lembrete, sem entrar</label>
+            <p class="dica">Só para despesa sem alerta "Conferir" e até o valor abaixo. O link vale {{ \App\Aprovacao\Lembretes::HORAS_DO_LINK }} horas, é de uma pessoa só e deixa de valer se a despesa mudar. Abrir o link não decide nada: a pessoa confirma na página. Fica registrado no nome dela, "pelo link do e-mail". Como não pede o código do 2FA, use um valor baixo.</p>
+          </div>
+          <div id="lembretes-teto-campo">
+            <x-campo-moeda id="lembretes-teto" nome="tetoDoEmailCentavos" rotulo="Até o valor de" />
           </div>
         </div>
       </div>

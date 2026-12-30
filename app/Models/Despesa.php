@@ -121,6 +121,7 @@ class Despesa extends Model
             'aprovacao_em' => 'datetime',
             'aprovacao_automatica' => 'boolean',
             'aprovacao_pedida_em' => 'datetime',
+            'aprovacao_escalada_em' => 'datetime',
             'valor_centavos' => 'integer',
             'vencimento' => 'date',
             'competencia' => 'date',
@@ -239,6 +240,7 @@ class Despesa extends Model
         $this->aprovacao_em = null;
         $this->aprovacao_automatica = false;
         $this->aprovacao_pedida_em = $situacao === SituacaoAprovacao::Pendente ? now() : null;
+        $this->aprovacao_escalada_em = null;
         $this->motivo_recusa = null;
     }
 

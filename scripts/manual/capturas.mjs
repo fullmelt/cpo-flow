@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 // Lista das capturas do manual, na ordem em que são tiradas. Cada item: [título, async (ferramentas) => {...}].
 // O nome do arquivo é o que o capítulo cita em ![...](/ajuda/<nome>.jpg). Os dados vêm de cpo:demonstracao.
 // Para refazer só uma parte: node scripts/manual/capturar.mjs <url> public/ajuda "<título>".
@@ -250,6 +251,14 @@ export default [
         await pagina.fill('#regras-tolerancia', '5');
         await pagina.fill('#regras-teto', '3.000,00');
         await folha(pagina, foto, 'aprovacao-regras', '#dlg-regras');
+        await pagina.locator('[data-acao="lembretes"]').click();
+        await folha(pagina, foto, 'aprovacao-lembretes', '#dlg-lembretes');
+
+        // A página do link do lembrete (sem login). O link sai do mesmo banco de demonstração; só abre, não decide.
+        const link = execSync(`php artisan tinker --execute="echo App\\Aprovacao\\LinkDeAprovacao::para(App\\Models\\Despesa::where('descricao', 'Brindes para clientes')->sole(), App\\Models\\User::where('email', '${FERNANDA}')->sole(), App\\Aprovacao\\Lembretes::atuais());"`, { encoding: 'utf8' }).trim();
+        await pagina.goto(link, { waitUntil: 'networkidle' });
+        await pagina.locator('.auth-cartao').waitFor();
+        await foto('aprovacao-email', '.auth');
     }],
 
     // 07 Recorrências e integrações
