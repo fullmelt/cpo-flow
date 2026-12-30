@@ -123,6 +123,8 @@ final class DescricaoAtividade
         'despesas_pagas' => 'Já pagas',
         'linhas_ignoradas' => 'Linhas ignoradas',
         'cadastros_criados' => 'Cadastros criados',
+        'decisao' => 'Decisão',
+        'canal' => 'Por onde',
     ];
 
     /**
@@ -140,6 +142,7 @@ final class DescricaoAtividade
         'senha_alterada' => 'Senha alterada',
         'permissoes_alteradas' => 'Troca de permissões',
         'exportacao' => 'Exportação',
+        'decidida_por_email' => 'Decisão pelo link do e-mail',
     ];
 
     public static function evento(?string $evento): string

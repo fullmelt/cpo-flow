@@ -127,5 +127,30 @@ as despesas que esperavam aprovação e deixaram de precisar dela são liberadas
 automática, as recorrências que esperavam e se encaixam nela são aprovadas na hora. Cada mudança na regra, cada
 aprovação e cada recusa ficam na trilha de ações.
 
+## Lembretes e aprovar pelo e-mail
+
+*Só para administradores.* Em **Administração › Perfis e permissões**, o bloco **Lembretes de aprovação** mostra o que
+está ligado, e o botão **Configurar** abre a janela abaixo. Tudo vem desligado e só vale com a aprovação ligada.
+
+![Lembretes de aprovação](/ajuda/aprovacao-lembretes.jpg)
+
+- **Lembrar quem aprova depois de**: quem tem a permissão Aprovar despesas recebe por e-mail a lista do que espera por
+  ela há mais tempo que isso (as que ela mesma lançou não entram). No máximo um e-mail por dia por pessoa, nos dias
+  úteis, entre 8h e 18h.
+- **Avisar os administradores depois de**: uma despesa parada há mais tempo que isso vai por e-mail para quem
+  administra o sistema, uma vez só. Se ela for recusada, corrigida e voltar para a fila, a contagem recomeça.
+- **Permitir aprovar ou recusar pelo link do lembrete, sem entrar**: no lembrete, as despesas sem alerta **Conferir** e
+  de até o valor escolhido ganham o link **Decidir sem entrar**.
+
+O link abre uma página com os dados da despesa e os alertas de **Atenção**, se houver. Abrir o link não decide nada: a
+pessoa clica em **Aprovar** ou abre **Recusar**, escreve o motivo e confirma.
+
+![Aprovar pelo link do e-mail](/ajuda/aprovacao-email.jpg)
+
+O link vale 72 horas e é de uma pessoa só. Ele deixa de valer se a despesa mudar (valor, fornecedor, vencimento), se
+alguém decidir antes, se a pessoa for desativada ou perder a permissão, ou se a opção for desligada. A decisão fica no
+nome da pessoa, e a trilha de ações registra também **Decisão pelo link do e-mail**. Como o link não pede o código do
+2FA, use um valor baixo e peça para ninguém encaminhar o lembrete.
+
 Para escolher quem aprova, dê a permissão **Aprovar despesas** a um perfil (veja **Perfis e permissões** no capítulo
 Usuários) ou use o perfil pronto **Aprovador**.

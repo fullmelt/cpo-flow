@@ -55,6 +55,9 @@ Visão geral, perfis e auditoria no [README](README.md); deploy em [docs/DEPLOY.
   para todas) ou `DespesaNaTela::lista()`, nunca `Alertas::da()` por linha. Linha digitável só por `App\Support\Boleto`.
   A fila (`/aprovacoes`, `App\Aprovacao\FilaDeAprovacoes`, `Dados\AprovacaoController`) decide uma despesa pelas
   mesmas rotas da despesa (`CPO.acoesDespesa`); o lote passa por `aprovarEmLote()`, que confere a policy de cada uma.
+  Lembretes (`App\Aprovacao\Lembretes`, `cpo:lembrar-aprovacoes`). O link do e-mail sai só de
+  `LinkDeAprovacao::para()` e é validado por `LinkDeAprovacao::problema()` no GET e no POST. O GET nunca decide (leitor
+  de e-mail abre links sozinho). A decisão usa `Auth::onceUsingId()` (sem sessão) e os métodos do model.
 - Importação de planilha (`App\Planilhas`): análise e gravação no `ImportadorDePlanilha`, que a tela só chama. Leitura
   pelo `openspout/openspout` (não use PhpSpreadsheet). Coluna nova entra no enum `Campo` (rótulo, ajuda e apelidos).
   A tela (`/importar-planilha`, `Dados\ImportacaoDePlanilhaController`) envia o arquivo uma vez (`POST

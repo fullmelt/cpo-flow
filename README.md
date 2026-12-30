@@ -34,6 +34,7 @@ Uso interno do time financeiro, com 2FA obrigatório e trilha de auditoria de ac
 | 5d. Relatórios e exportação | Tabela mês a mês (gasto ou pago, por categoria, fornecedor, centro de custo ou conta) e lista de despesas em Excel ou CSV, com registro na trilha de ações | Feita |
 | 6a. Alertas e aprovação automática | Antes de aprovar ou pagar: despesa repetida, valor acima do anterior, fornecedor novo, boleto que não confere (dígito, valor, vencimento, CNPJ). Recorrência com valor perto do mês anterior aprovada pelo sistema, até um teto | Feita |
 | 6b. Fila de aprovações | Tela Aprovações: o que espera aprovação, do alerta "Conferir" ao sem alerta, com atalhos de teclado (J/K, A, R, X, O) e aprovação de várias de uma vez | Feita |
+| 6c. Lembretes e aprovar pelo e-mail | Lembrete diário a quem aprova, aviso aos administradores das despesas paradas e, opcional, aprovar ou recusar pelo link assinado do lembrete (até um valor, sem alerta "Conferir") | Feita |
 
 ## Stack
 
@@ -248,6 +249,13 @@ bloqueiam nada.
 `Dados\AprovacaoController`): as pendentes que a pessoa pode decidir, por risco e vencimento, e as que ela lançou no fim.
 O menu mostra quantas esperam. `POST /dados/aprovacoes/lote` aprova até 100 de uma vez, uma a uma (`Despesa::aprovar()`),
 e devolve as que ficaram de fora com o motivo.
+
+**Lembretes** (`App\Aprovacao\Lembretes`, em `configuracoes`; `cpo:lembrar-aprovacoes`, dias úteis, de hora em hora das
+8h às 18h): lembrete a quem aprova (no máximo um por dia, `users.lembrete_aprovacao_enviado_em`) e aviso aos
+administradores, uma vez por despesa parada (`despesas.aprovacao_escalada_em`). Tudo desligado por padrão. Com a
+aprovação pelo e-mail ligada, o lembrete leva um link assinado (`App\Aprovacao\LinkDeAprovacao`, 72 h, de uma pessoa e
+de uma versão da despesa) para `/aprovar-pelo-email/{despesa}/{usuario}`: o GET só mostra, o POST decide
+(`Acesso\AprovacaoPorEmailController`), e tudo é conferido de novo (teto, alertas, pessoa ativa, permissão, quem lançou).
 
 **Aprovação automática** (opcional, com recorrências na aprovação): despesa de recorrência até um teto, com valor dentro
 da tolerância em relação à anterior da mesma recorrência já aprovada ou paga, e sem nenhum alerta, é aprovada pelo

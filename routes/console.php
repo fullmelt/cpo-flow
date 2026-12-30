@@ -34,3 +34,13 @@ Schedule::command('cpo:avisar-vencimentos')
     ->timezone('America/Sao_Paulo')
     ->withoutOverlapping()
     ->onOneServer();
+
+// Lembretes de aprovação e aviso aos administradores (Perfis › Lembretes de aprovação). Dias úteis, no expediente;
+// cada pessoa recebe no máximo um lembrete por dia e cada despesa parada vai uma vez aos administradores.
+Schedule::command('cpo:lembrar-aprovacoes')
+    ->weekdays()
+    ->hourlyAt(20)
+    ->between('8:00', '18:00')
+    ->timezone('America/Sao_Paulo')
+    ->withoutOverlapping()
+    ->onOneServer();

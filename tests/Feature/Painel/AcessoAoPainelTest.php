@@ -248,6 +248,11 @@ class AcessoAoPainelTest extends TestCase
             $this->postJson('/dados/aprovacoes/lote', ['despesas' => [$despesa->id]])->assertForbidden();
         }
 
+        foreach (['consulta', 'financeiro', 'aprovador'] as $perfil) {
+            $this->actingAs(User::factory()->{$perfil}()->create());
+            $this->postJson('/dados/lembretes-de-aprovacao', ['lembrarDepoisDeHoras' => 24, 'avisarAdministradoresDepoisDeHoras' => 0])->assertForbidden();
+        }
+
         $this->actingAs(User::factory()->financeiro()->create());
         $this->postJson('/dados/despesas', $nova)->assertCreated();
     }
