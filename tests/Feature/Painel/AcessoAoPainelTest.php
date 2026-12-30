@@ -134,6 +134,12 @@ class AcessoAoPainelTest extends TestCase
             'lista de despesas (tela nova) para consulta' => ['consulta', '/despesas', 200],
             'lista de despesas (tela nova) para aprovador' => ['aprovador', '/despesas', 200],
             'dados da lista de despesas para consulta' => ['consulta', '/dados/despesas', 200],
+            'aprovações para consulta' => ['consulta', '/aprovacoes', 403],
+            'aprovações para financeiro' => ['financeiro', '/aprovacoes', 403],
+            'aprovações para aprovador' => ['aprovador', '/aprovacoes', 200],
+            'aprovações para administrador' => ['administrador', '/aprovacoes', 200],
+            'dados das aprovações para financeiro' => ['financeiro', '/dados/aprovacoes', 403],
+            'dados das aprovações para aprovador' => ['aprovador', '/dados/aprovacoes', 200],
         ];
     }
 
@@ -235,6 +241,11 @@ class AcessoAoPainelTest extends TestCase
             $this->postJson("/dados/despesas/{$despesa->id}/cancelamento", ['motivo' => 'x'])->assertForbidden();
             $this->postJson('/dados/mover', ['mes' => '2027-01', 'despesas' => [$despesa->id]])->assertForbidden();
             $this->postJson('/dados/cadastros/fornecedores', ['nome' => 'Y'])->assertForbidden();
+        }
+
+        foreach (['consulta', 'financeiro'] as $perfil) {
+            $this->actingAs(User::factory()->{$perfil}()->create());
+            $this->postJson('/dados/aprovacoes/lote', ['despesas' => [$despesa->id]])->assertForbidden();
         }
 
         $this->actingAs(User::factory()->financeiro()->create());

@@ -1181,3 +1181,46 @@ button.item-corpo:focus-visible { outline: 3px solid var(--acento); outline-offs
   .filtros-relatorio .campo { max-width: none; }
   .filtros-relatorio .campo:not(.campo-mes) { grid-column: 1 / -1; }
 }
+
+/* ---------------- Fila de aprovações (/aprovacoes) ---------------- */
+.bloco-cab .sub { color: var(--suave); font-size: var(--t-s); margin-top: 2px; }
+.menu-secoes a .cont { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--acento); color: var(--superficie); font-family: var(--f-numero); font-size: var(--t-xs); font-weight: 600; text-align: center; }
+.selo-sem-alerta { background: var(--pos-fundo); color: var(--pos); }
+.fila-indicadores { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.fila-indicadores:empty { display: none; }
+.fila-ind { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--superficie); border: 1px solid var(--linha); font-size: var(--t-s); }
+.fila-ind::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pos); }
+.fila-ind.risco-alto::before { background: var(--neg); }
+.fila-ind.risco-atencao::before { background: var(--aviso); }
+.fila { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.fila-item { display: grid; grid-template-columns: 28px 1fr auto; gap: 4px 12px; align-items: start; padding: 14px 16px 14px 12px; background: var(--superficie); border: 1px solid var(--linha); border-left: 4px solid var(--pos); border-radius: var(--raio); outline: none; }
+.fila-item.risco-alto { border-left-color: var(--neg); }
+.fila-item.risco-atencao { border-left-color: var(--aviso); }
+.fila-item.so-ver { border-left-color: var(--linha); opacity: .8; }
+.fila-item.foco { box-shadow: 0 0 0 2px var(--acento); }
+.fila-item.selecionado { background: var(--acento-fundo); }
+.fila-marcar { display: flex; align-items: center; justify-content: center; min-height: 28px; }
+.fila-marcar input { width: 20px; height: 20px; accent-color: var(--acento); cursor: pointer; }
+.fila-corpo { min-width: 0; }
+.fila-topo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.fila-nome { font-weight: 700; color: var(--tinta); text-decoration: none; font-size: 1rem; }
+.fila-nome:hover { text-decoration: underline; }
+.fila-valor { margin-left: auto; font-weight: 600; font-size: 1.05rem; white-space: nowrap; }
+.fila-info { color: var(--suave); font-size: var(--t-s); margin-top: 2px; }
+.fila-info .neg { color: var(--neg); font-weight: 700; }
+.fila-info .aviso, .fila-extra .demorando { color: var(--aviso); font-weight: 700; }
+.fila-obs { font-size: var(--t-s); margin-top: 4px; white-space: pre-line; }
+.fila-acoes { display: flex; flex-direction: column; gap: 6px; min-width: 104px; }
+.fila-acoes .dica { max-width: 140px; }
+.lote-lista { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; font-size: var(--t-s); max-height: 220px; overflow: auto; }
+.lote-lista li { display: flex; justify-content: space-between; gap: 12px; }
+.atalhos { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; align-items: center; margin: 0; }
+.atalhos dd { margin: 0; }
+kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 6px; background: var(--superficie-2); font-family: var(--f-numero); font-size: var(--t-xs); text-align: center; }
+#barra-lote ~ main, .pagina:has(~ #barra-lote:not([hidden])) { padding-bottom: 96px; }
+@media (max-width: 640px) {
+  .fila-item { grid-template-columns: 28px 1fr; }
+  .fila-acoes { grid-column: 2; flex-direction: row; }
+  .fila-acoes .btn { flex: 1; }
+  .fila-valor { margin-left: 0; flex-basis: 100%; }
+}

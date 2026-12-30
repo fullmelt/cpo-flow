@@ -7,8 +7,9 @@ Quando a aprovação está ligada, as despesas a partir de um valor só podem se
 
 1. O Financeiro lança a despesa. Se o valor for igual ou maior que o mínimo configurado, ela entra como **Aguardando
    aprovação**.
-2. O aprovador confere e clica em **Aprovar** ou **Recusar**: nas contas do mês, pelos botões 👍 e 👎 da linha (o filtro
-   **Em aprovação** junta as que esperam), na lista de despesas (em **Para aprovar**) ou na página da despesa.
+2. O aprovador confere e clica em **Aprovar** ou **Recusar**: na fila de **Aprovações**, nas contas do mês, pelos
+   botões 👍 e 👎 da linha (o filtro **Em aprovação** junta as que esperam), na lista de despesas (em **Para aprovar**)
+   ou na página da despesa.
 3. Aprovada, a despesa segue normalmente: o botão **Registrar pagamento** aparece.
 4. Recusada, ela não pode ser paga. Quem lançou vê o motivo, corrige e salva (ela volta para **Aguardando aprovação**)
    ou cancela.
@@ -30,8 +31,33 @@ Algumas mudanças pedem nova aprovação:
 
 *Para quem tem a permissão Aprovar despesas (perfis Aprovador e Administrador, ou outro perfil que a receba).*
 
-Na lista de despesas (menu ☰ › Financeiro › **Lista de despesas**), **Para aprovar** mostra o que está esperando, com
-o número de despesas ao lado do nome.
+O jeito mais rápido é a fila: menu ☰ › Financeiro › **Aprovações** (o número ao lado diz quantas esperam por você).
+Ela mostra primeiro as despesas com alerta **Conferir**, depois as de **Atenção** e por fim as **Sem alerta**; dentro
+de cada grupo, a que vence antes vem primeiro. Cada despesa mostra fornecedor, categoria, centro de custo, vencimento,
+quem lançou, há quanto tempo espera, se tem anexo e os alertas, sem precisar abrir a página.
+
+![Fila de aprovações](/ajuda/aprovacao-fila.jpg)
+
+- **Aprovar** e **Recusar** decidem uma despesa (aprovar pede confirmação; recusar pede o motivo).
+- Para aprovar várias de uma vez, marque as caixas (ou clique em **Selecionar as sem alerta**) e clique em **Aprovar
+  selecionadas** na barra de baixo. Se alguma tiver alerta, a confirmação diz quais. Uma que não puder ser aprovada
+  (alguém decidiu antes, por exemplo) fica de fora com o motivo, e as outras são aprovadas.
+- As que você mesmo lançou aparecem no fim, sem botões: outra pessoa aprova.
+
+| Tecla | O que faz |
+| :---: | --- |
+| **J** ou **↓** | Vai para a próxima despesa |
+| **K** ou **↑** | Volta para a anterior |
+| **A** | Aprova a despesa marcada em azul (pede confirmação; **Enter** confirma) |
+| **R** | Recusa (pede o motivo) |
+| **X** | Põe na seleção ou tira dela |
+| **O** | Abre a página da despesa |
+| **?** | Mostra os atalhos |
+
+Depois de aprovar ou recusar, a fila passa para a próxima sozinha.
+
+Na lista de despesas (menu ☰ › Financeiro › **Lista de despesas**), **Para aprovar** também mostra o que está
+esperando, com o número de despesas ao lado do nome.
 
 ![Despesas para aprovar](/ajuda/aprovacao-lista.jpg)
 
