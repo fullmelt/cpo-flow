@@ -112,6 +112,7 @@ export default [
         await pagina.locator('#vencimentos .item, #vencimentos .vazio').first().waitFor();
         await pagina.waitForTimeout(400);
         await foto('painel', null, { fullPage: true });
+        await foto('painel-desempenho', 'section:has(#desemp-t)');
         await ir('/relatorios');
         await pagina.locator('.tabela-cruzada').waitFor();
         await pagina.waitForTimeout(300);

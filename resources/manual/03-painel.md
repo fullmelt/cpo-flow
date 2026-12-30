@@ -46,6 +46,27 @@ O mês escolhido fica em negrito no gráfico dos 12 meses, com o valor em cima d
 valores exatos. Quando há muitas categorias ou centros de custo, as menores se juntam numa barra
 "Outras".
 
+## Desempenho do processo
+
+Cartões que mostram se o processo está andando rápido, para o mês e o centro de custo escolhidos:
+
+![Desempenho do processo](/ajuda/painel-desempenho.jpg)
+
+- **Tempo até aprovar**: a mediana entre pedir a aprovação e aprovar, nas despesas aprovadas à mão no mês (metade
+  levou menos que isso). As aprovadas automaticamente não entram.
+- **Paradas há mais de 24 horas**: despesas esperando aprovação agora, há mais de um dia. Para quem aprova, o cartão
+  abre a fila de aprovações.
+- **Aprovadas automaticamente**: quanto das aprovações do mês o sistema fez sozinho
+  (veja o capítulo Aprovação).
+- **Pagas no prazo**: pagamentos do mês feitos até o vencimento, sem os estornados.
+- **Acréscimos por atraso**: quanto se pagou a mais que o valor da despesa (multa, juros) nos pagamentos feitos depois
+  do vencimento. O gráfico **Acréscimos por atraso** mostra os 12 meses até o mês escolhido.
+- **Faturas sem conferência**: faturas lançadas no mês que o sistema leu e lançou sozinho, sem ninguém conferir.
+- **Lançadas pelo sistema**: despesas da competência criadas sem ninguém digitar (recorrência, fatura, integração).
+
+Cada número conta num mês próprio: aprovação pela data da decisão, pagamento pela data do pagamento, fatura pela data
+do lançamento e despesa pela competência. "—" quer dizer que não houve nada no mês para calcular.
+
 ## Próximos vencimentos
 
 A lista no fim da página mostra as despesas em aberto (a pagar ou aguardando valor) que vencem nos próximos 30 dias,

@@ -45,6 +45,20 @@
         </section>
       </div>
 
+      <section aria-labelledby="desemp-t">
+        <div class="titulo-secao">
+          <h2 id="desemp-t">Desempenho do processo</h2>
+          <p class="cartao-sub" id="desemp-sub"></p>
+        </div>
+        <ul class="indicadores" id="desempenho"></ul>
+      </section>
+
+      <section class="cartao" aria-labelledby="g-acr-t">
+        <h2 id="g-acr-t">Acréscimos por atraso</h2>
+        <p class="cartao-sub">Quanto se pagou a mais que o valor da despesa (juros, multa) nos pagamentos feitos depois do vencimento, pela data do pagamento.</p>
+        <div class="grafico grafico-colunas" id="g-acr"></div>
+      </section>
+
       <section class="cartao" aria-labelledby="venc-t">
         <h2 id="venc-t">Próximos vencimentos</h2>
         <p class="cartao-sub" id="venc-sub"></p>

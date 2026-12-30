@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CentroCusto;
 use App\Models\Despesa;
 use App\Models\FaturaRecebida;
+use App\Painel\Desempenho;
 use App\Painel\Resumo;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -71,6 +72,7 @@ class PainelController extends Controller
             'porCategoria' => self::barras($resumo->porCategoria()),
             'porCentroDeCusto' => self::barras($resumo->porCentroDeCusto()),
             'vencimentos' => $this->vencimentos($resumo),
+            'desempenho' => $this->desempenho(Desempenho::do($resumo), $podeVerFaturas),
             'links' => [
                 'atrasadas' => $atrasadas['quantidade'] > 0 ? route('despesas', ['aba' => 'atrasadas']) : null,
                 'faturas' => $podeVerFaturas ? route('faturas') : null,
@@ -91,6 +93,29 @@ class PainelController extends Controller
         }
 
         return $barras;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function desempenho(Desempenho $desempenho, bool $podeVerFaturas): array
+    {
+        return [
+            'aprovacao' => $desempenho->aprovacao() + ['horasParada' => Desempenho::HORAS_PARADA],
+            'pagamentos' => $desempenho->pagamentos(),
+            'acrescimosPorMes' => collect($desempenho->acrescimosPorMes())
+                ->map(fn (int $total, string $chave): array => [
+                    'mes' => $chave,
+                    'rotulo' => CarbonImmutable::createFromFormat('!Y-m', $chave)->locale('pt_BR')->translatedFormat('M/y'),
+                    'total' => $total,
+                ])
+                ->values(),
+            'faturas' => $podeVerFaturas ? $desempenho->faturas() : null,
+            'lancamentos' => $desempenho->lancamentos(),
+            'links' => [
+                'aprovacoes' => request()->user()->can('despesas.aprovar') ? route('aprovacoes') : null,
+            ],
+        ];
     }
 
     /**

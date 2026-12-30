@@ -1233,3 +1233,8 @@ kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px soli
 .recusar-email summary { cursor: pointer; font-weight: 700; color: var(--acento); padding: 6px 0; }
 .recusar-email[open] summary { margin-bottom: 10px; }
 .recusar-email textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--linha); border-radius: var(--raio-p); background: var(--superficie); color: var(--tinta); font: inherit; }
+
+/* ---------------- Painel: desempenho do processo ---------------- */
+.titulo-secao { margin: 8px 0 10px; }
+.titulo-secao h2 { font-size: var(--t-l); font-weight: 800; }
+.titulo-secao .cartao-sub { margin-top: 2px; }
